@@ -85,13 +85,6 @@ module.exports = {
     agentUpgrade: integrateAgentTools ? 'security' : false
   },
   agentRules: integrateAgentTools,
-  // suppress deprecation warnings of bootstrap sass
-  // https://github.com/twbs/bootstrap/issues/40962
-  sassOptions: {
-    charset: false,
-    quietDeps: true,
-    silenceDeprecations: ['legacy-js-api', 'color-functions']
-  },
   reactStrictMode: true,
   productionBrowserSourceMaps: true,
   generateBuildId: commitHash ? async () => commitHash : undefined,

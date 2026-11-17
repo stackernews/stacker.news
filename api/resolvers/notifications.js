@@ -478,7 +478,7 @@ export default {
       if (!subscription) throw new GqlInputError('subscription not found')
       if (subscription.inserted) {
         console.log(`[webPush] created subscription for user ${me.id}: endpoint=${endpoint}`)
-        await sendPushSubscriptionReply(subscription)
+        sendPushSubscriptionReply(subscription).catch(console.error)
       }
 
       // if the browser is replacing the subscription, we delete the old one

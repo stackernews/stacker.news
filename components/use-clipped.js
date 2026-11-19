@@ -19,9 +19,8 @@ export default function useClipped (containerRef) {
       resizeObserver.observe(node)
     }
 
-    // when media is loaded from autolinks, scrollHeight changes but box size may not
-    // which ResizeObserver doesn't detect, so we need to capture load events from media
-    // and recheck when media loads.
+    // when media loads, scrollHeight changes but box size may not,
+    // which ResizeObserver doesn't detect, so we capture load events from media and recheck
     function handleMediaLoad (e) {
       if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') {
         checkClipped()

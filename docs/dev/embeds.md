@@ -1,0 +1,66 @@
+# Embeds
+
+A link that stands alone in its paragraph is rendered as an embed when we
+support its site. There are two kinds of embeds.
+
+- Iframe embeds (YouTube, Spotify, Rumble, Wavlake, PeerTube) are rendered by
+  `components/embed.js` straight from the link. Nothing is fetched or saved on
+  our side.
+- Card embeds (X and nostr) are fetched on the server, saved with the item, and
+  rendered by `EmbedCard` in `components/embed-card.js`.
+
+# Card Embeds
+
+## How a link becomes a card
+
+1. `AutoLinkExtension` in `lib/lexical/exts/autolink.js` calls `parseEmbedUrl`
+   from `lib/url.js` on every link that stands alone in its paragraph. For a
+   supported link, `parseEmbedUrl` returns its `provider` and `id`, and the link
+   is replaced by an `EmbedNode`. The extension runs in the editor and on the
+   server.
+2. When an item is created or edited, the `embeds` job in `worker/embeds.js`
+   fetches the data of every card link in the item's text and in the url of a
+   link post. It saves the data in the `Embed` table, one row per provider and
+   id, and links the item to its rows through the `ItemEmbed` table.
+3. When an item is read, the loader made by `createItemEmbedsLoader` in
+   `api/loaders.js` loads the saved data of the item. The `lexicalState` and
+   `html` resolvers pass it to `lexicalStateLoader`, and `ItemContextExtension`
+   in `lib/lexical/exts/item-context.js` sets it on each `EmbedNode`. A link
+   post renders the embed of its url below the text, and that embed gets its
+   data from the `urlEmbed` field of the item.
+4. `EmbedCard` renders the card from the saved data. When there is no saved
+   data, for example in the editor or on items saved before the job existed, it
+   asks the `embed` query for the data. If the query returns nothing too, the
+   card shows a plain link.
+
+Until the client renders the card, the server HTML shows a skeleton written by
+`EmbedNode.exportDOM`.
+
+## Embed data
+
+Every provider returns the same shape, described by the `EmbedData` typedef in
+`lib/embeds/index.js`. A few rules apply to all providers.
+
+- The text is a list of segments: `{ text }` for plain text and
+  `{ text, href }` for a link. The card renders them in order. A provider never
+  returns HTML.
+- Images go through `embedAvatar` and `embedPicture` in `lib/embeds/images.js`.
+  They return imgproxy paths without the host, and the card adds the host when
+  it renders them, so saved data keeps working if the imgproxy host changes.
+  Both return `null` for a url that is not safe to show, and the provider then
+  leaves that image out.
+- A media item has `src` and `src2x` from `embedPicture`, and can have `width`,
+  `height` and `alt`. For a video, the picture is the poster, `video` is the url
+  of an mp4 file and `loop` is true for gifs.
+- `preview` is a link preview with `href`, `title`, `domain` and `image`.
+- A field that a post can have but doesn't have is `null`. A field that a kind
+  of post never has is left out.
+
+Some parts of the card are written for X only:
+
+- Only the X provider sets `truncated` and `poll`. When they are true, the card
+  adds a "show more on X" or a "see the poll on X" link.
+- The card plays `video` in an iframe that sends no referrer, because X refuses
+  video requests from other sites.
+
+A new provider that needs these has to change the card first.

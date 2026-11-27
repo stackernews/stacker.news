@@ -348,13 +348,13 @@ model Upload {
 }
 
 model Embed {
-  id         Int         @id @default(autoincrement())
-  createdAt  DateTime    @default(now()) @map("created_at")
-  updatedAt  DateTime    @default(now()) @updatedAt @map("updated_at")
-  provider   String
-  providerId String
-  data       Json
-  itemEmbeds ItemEmbed[]
+  id           Int         @id @default(autoincrement())
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at")
+  provider     String
+  providerId   String
+  providerData Json
+  itemEmbeds   ItemEmbed[]
 
   @@unique([provider, providerId])
 }

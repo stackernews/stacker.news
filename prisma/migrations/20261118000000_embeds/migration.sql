@@ -5,7 +5,7 @@ CREATE TABLE "Embed" (
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "provider" TEXT NOT NULL,
     "providerId" TEXT NOT NULL,
-    "data" JSONB NOT NULL,
+    "providerData" JSONB NOT NULL,
 
     CONSTRAINT "Embed_pkey" PRIMARY KEY ("id")
 );

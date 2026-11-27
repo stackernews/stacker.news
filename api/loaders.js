@@ -1,5 +1,6 @@
 import DataLoader from 'dataloader'
 import { embedKey } from '@/lib/url'
+import { normalizeEmbed } from '@/lib/embeds'
 
 export function createUserLoader (models) {
   return new DataLoader(async (ids) => {
@@ -24,7 +25,7 @@ export function createItemEmbedsLoader (models) {
       select: {
         itemId: true,
         embed: {
-          select: { provider: true, providerId: true, data: true }
+          select: { provider: true, providerId: true, providerData: true }
         }
       }
     })
@@ -32,11 +33,15 @@ export function createItemEmbedsLoader (models) {
     // items without embeds still resolve to {}
     const embedsByItem = new Map(itemIds.map(id => [id, {}]))
 
-    // {'provider:id': data }
+    // { 'provider:id': embedData }
     for (const { itemId, embed } of itemEmbeds) {
-      const key = embedKey({ provider: embed.provider, id: embed.providerId })
+      const link = { provider: embed.provider, id: embed.providerId }
+      const embedData = normalizeEmbed(link, embed.providerData)
+      // provider data that has nothing to show is left out, so the card asks the embed query instead
+      if (!embedData) continue
+
       const embeds = embedsByItem.get(itemId)
-      embeds[key] = embed.data
+      embeds[embedKey(link)] = embedData
     }
 
     return itemIds.map(id => embedsByItem.get(id))

@@ -19,17 +19,19 @@ support its site. There are two kinds of embeds.
    is replaced by an `EmbedNode`. The extension runs in the editor and on the
    server.
 2. When an item is created or edited, the `embeds` job in `worker/embeds.js`
-   fetches the data of every card link in the item's text and in the url of a
-   link post. It saves the data in the `Embed` table, one row per provider and
-   id, and links the item to its rows through the `ItemEmbed` table.
+   fetches the provider data of every card link in the item's text and in the
+   url of a link post, as X or the relays return it. It saves the provider data
+   in the `Embed` table, one row per provider and id, and links the item to its
+   rows through the `ItemEmbed` table.
 3. When an item is read, the loader made by `createItemEmbedsLoader` in
-   `api/loaders.js` loads the saved data of the item. The `lexicalState` and
-   `html` resolvers pass it to `lexicalStateLoader`, and `ItemContextExtension`
-   in `lib/lexical/exts/item-context.js` sets it on each `EmbedNode`. A link
-   post renders the embed of its url below the text, and that embed gets its
-   data from the `urlEmbed` field of the item.
-4. `EmbedCard` renders the card from the saved data. When there is no saved
-   data, for example in the editor or on items saved before the job existed, it
+   `api/loaders.js` loads the saved provider data of the item and turns it into
+   embed data with `normalizeEmbed` from `lib/embeds/index.js`. The
+   `lexicalState` and `html` resolvers pass it to `lexicalStateLoader`, and
+   `ItemContextExtension` in `lib/lexical/exts/item-context.js` sets it on each
+   `EmbedNode`. A link post renders the embed of its url below the text, and
+   that embed gets its data from the `urlEmbed` field of the item.
+4. `EmbedCard` renders the card from that data. When there is no saved data,
+   for example in the editor or on items saved before the job existed, it
    asks the `embed` query for the data. If the query returns nothing too, the
    card shows a plain link.
 
@@ -46,9 +48,8 @@ Every provider returns the same shape, described by the `EmbedData` typedef in
   returns HTML.
 - Images go through `embedAvatar` and `embedPicture` in `lib/embeds/images.js`.
   They return imgproxy paths without the host, and the card adds the host when
-  it renders them, so saved data keeps working if the imgproxy host changes.
-  Both return `null` for a url that is not safe to show, and the provider then
-  leaves that image out.
+  it renders them. Both return `null` for a url that is not safe to show, and
+  the provider then leaves that image out.
 - A media item has `src` and `src2x` from `embedPicture`, and can have `width`,
   `height` and `alt`. For a video, the picture is the poster, `video` is the url
   of an mp4 file and `loop` is true for gifs.

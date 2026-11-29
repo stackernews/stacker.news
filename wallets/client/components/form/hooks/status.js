@@ -28,7 +28,9 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   const saved = hash === savedDraftHash(wallet, key)
 
   const status = (() => {
-    if (enabled === false && meaningful) return TestStatus.DISABLED
+    if (enabled === false && meaningful) {
+      if (saved) return TestStatus.DISABLED
+    }
     if (!meaningful) return TestStatus.NOT_SET
     if (tested && test.outcome === 'testing') return TestStatus.TESTING
     if (saved) return TestStatus.SAVED

@@ -11,16 +11,14 @@ export async function embeds ({ data: { id }, models }) {
   // the link of a link post is drawn as an embed below the text
   if (item.url) urls.push(item.url)
 
-  // a link written twice is fetched once
   const links = new Map()
   for (const url of urls) {
     const embed = fetchableEmbed(url)
     if (embed) links.set(embedKey(embed), { url, provider: embed.provider, providerId: embed.id })
   }
 
-  // no links to fetch
+  // an edit can remove the last link, so clear the old rows
   if (links.size === 0) {
-    // delete existing data if any
     await models.itemEmbed.deleteMany({ where: { itemId: id } })
     return
   }

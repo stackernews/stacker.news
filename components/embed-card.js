@@ -37,15 +37,14 @@ function ExternalLink ({ href, ...props }) {
   return <a href={url} {...getLinkAttributes(url)} {...props} />
 }
 
-// card for tweets and nostr events
 export default function EmbedCard ({ src, provider, data, full, className }) {
   // skip the query if the embed data is saved on the item.
   // the query doesn't run during ssr, because a slow relay would delay the page
-  const query = useQuery(EMBED, { variables: { url: src }, ssr: false, skip: !!data })
+  const { data: fetched, loading } = useQuery(EMBED, { variables: { url: src }, ssr: false, skip: !!data })
   const { Icon, container, expandLabel } = PROVIDERS[provider]
 
   // the same skeleton is in the item html, see EmbedNode.exportDOM
-  if (query.loading) {
+  if (loading) {
     return (
       <div className={classNames('sn-embed-skeleton', container, className)}>
         <div className='clouds' />
@@ -55,7 +54,7 @@ export default function EmbedCard ({ src, provider, data, full, className }) {
     )
   }
 
-  const card = data ?? query.data?.embed
+  const card = data ?? fetched?.embed
   // no embed data (not found, restricted or unreachable), show a plain link
   if (!card) {
     return (
@@ -78,7 +77,6 @@ export default function EmbedCard ({ src, provider, data, full, className }) {
   )
 }
 
-// collapses the body of a long post
 function Collapsible ({ label, full, children }) {
   const ref = useRef(null)
   const clipped = useClipped(ref)

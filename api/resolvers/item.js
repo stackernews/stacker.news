@@ -1403,7 +1403,8 @@ export default {
     },
     // embed of a link post
     urlEmbed: async (item, args, { itemEmbedsLoader }) => {
-      const embed = item.url && fetchableEmbed(item.url)
+      if (!item.url) return null
+      const embed = fetchableEmbed(item.url)
       if (!embed) return null
 
       const embeds = await itemEmbedsLoader.load(item.id)

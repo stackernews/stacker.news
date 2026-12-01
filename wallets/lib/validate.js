@@ -6,7 +6,8 @@ import { isInvoicableMacaroon, isInvoiceMacaroon } from '@/lib/macaroon'
 import { NOSTR_PUBKEY_HEX } from '@/lib/nostr'
 import { isOnionHost } from '@/lib/url'
 import { lightningAddressValidator } from '@/lib/validate'
-import { decodeBech32 as clinkDecodeBech32, OfferPriceType } from '@shocknet/clink-sdk'
+import { OfferPriceType } from '@shocknet/clink-sdk'
+import { clinkDecodeBech32 } from '@/wallets/lib/patches/clink-bech32'
 import { string, array } from '@/lib/yup'
 
 export const externalLightningAddressValidator = lightningAddressValidator

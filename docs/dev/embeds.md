@@ -32,8 +32,8 @@ support its site. There are two kinds of embeds.
    that embed gets its data from the `urlEmbed` field of the item.
 4. `EmbedCard` renders the card from that data. When there is no saved data,
    for example in the editor or on items saved before the job existed, it
-   asks the `embed` query for the data. If the query returns nothing too, the
-   card shows a plain link.
+   runs the `embed` query to get the data. If the query returns nothing too,
+   the card shows a plain link.
 
 Until the client renders the card, the server HTML shows a skeleton written by
 `EmbedNode.exportDOM`.
@@ -61,7 +61,7 @@ Some parts of the card are written for X only:
 
 - Only the X provider sets `truncated` and `poll`. When they are true, the card
   adds a "show more on X" or a "see the poll on X" link.
-- The card plays `video` in an iframe that sends no referrer, because X refuses
-  video requests from other sites.
+- The card plays `video` in an iframe that sends no referrer, because X rejects
+  video requests that have a referrer from another site.
 
 A new provider that needs these has to change the card first.

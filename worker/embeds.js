@@ -2,8 +2,8 @@ import { extractUrls } from '@/lib/md'
 import { fetchableEmbed, getProviderData, normalizeEmbed } from '@/lib/embeds'
 import { embedKey } from '@/lib/url'
 
-// saves the provider data of the tweets and nostr links in an item, as X or the relays return it,
-// so the item can show them without fetching, and a change to how they're shown doesn't need them fetched again
+// saves the provider data of the tweets and nostr links in an item, so the item can show them without fetching.
+// the data is saved as X or the relays return it, so we can change how embeds are shown without fetching again
 export async function embeds ({ data: { id }, models }) {
   const item = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })
 
@@ -23,12 +23,12 @@ export async function embeds ({ data: { id }, models }) {
     return
   }
 
-  // a link that is not found, has nothing to show anymore (like a tweet X now hides) or fails
-  // keeps the provider data it had.
   // the links are fetched at the same time, because nostr lookups only share relay connections while they overlap
   const failed = []
   await Promise.all([...links].map(async ([key, { url, provider, providerId }]) => {
     try {
+      // the saved provider data is kept if the link is not found, has nothing to show anymore
+      // (like a tweet X now hides) or the fetch fails
       const providerData = await getProviderData(url)
       if (!providerData) return
 

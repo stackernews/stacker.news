@@ -37,7 +37,7 @@ export function createItemEmbedsLoader (models) {
     for (const { itemId, embed } of itemEmbeds) {
       const link = { provider: embed.provider, id: embed.providerId }
       const embedData = normalizeEmbed(link, embed.providerData)
-      // provider data that has nothing to show is left out, so the card asks the embed query instead
+      // provider data that has nothing to show is left out, so the card runs the embed query instead
       if (!embedData) continue
 
       const embeds = embedsByItem.get(itemId)

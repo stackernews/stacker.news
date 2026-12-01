@@ -132,7 +132,8 @@ export default function TerritoryForm ({ sub }) {
           postTypes: sub?.postTypes || POST_TYPES,
           billingType: sub?.billingType || 'MONTHLY',
           billingAutoRenew: sub?.billingAutoRenew || false,
-          nsfw: sub?.nsfw || false
+          nsfw: sub?.nsfw || false,
+          anonOnly: sub?.anonOnly || false
         }}
         schema={schema}
         onSubmit={onSubmit}
@@ -294,6 +295,22 @@ export default function TerritoryForm ({ sub }) {
                   </div>
           }
                 name='nsfw'
+                groupClassName='ms-1'
+              />
+              <BootstrapForm.Label>anonymous only</BootstrapForm.Label>
+              <Checkbox
+                inline
+                label={
+                  <div className='d-flex align-items-center'>anon only
+                    <Info>
+                      <ol>
+                        <li>Limit all posts and comments in this territory to anonymous submissions only</li>
+                        <li>Logged-in stackers must switch to anon mode before posting or replying here</li>
+                      </ol>
+                    </Info>
+                  </div>
+                }
+                name='anonOnly'
                 groupClassName='ms-1'
               />
             </>

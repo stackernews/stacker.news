@@ -36,6 +36,7 @@ export function TerritoryDetails ({ sub, children, className, show, truncated })
           {sub.name}
           {sub.status === 'STOPPED' && <Badge className='ms-2' bg='danger'>archived</Badge>}
           {(sub.nsfw) && <Badge className='ms-2' bg='secondary'>nsfw</Badge>}
+          {(sub.anonOnly) && <Badge className='ms-2' bg='secondary'>anon only</Badge>}
         </small>
       }
     >

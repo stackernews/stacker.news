@@ -431,11 +431,11 @@ export const UPSERT_SUB = gql`
   mutation upsertSub($oldName: String, $name: String!, $desc: String, $baseCost: Int!,
     $replyCost: Int!, $postsSatsFilter: Int,
     $postTypes: [String!]!, $billingType: String!,
-    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $sendProtocolId: Int) {
+    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $anonOnly: Boolean!, $sendProtocolId: Int) {
       upsertSub(oldName: $oldName, name: $name, desc: $desc, baseCost: $baseCost,
         replyCost: $replyCost, postsSatsFilter: $postsSatsFilter,
         postTypes: $postTypes, billingType: $billingType,
-        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, sendProtocolId: $sendProtocolId) {
+        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, anonOnly: $anonOnly, sendProtocolId: $sendProtocolId) {
       ...PayInFields
     }
   }`
@@ -445,11 +445,11 @@ export const UNARCHIVE_TERRITORY = gql`
   mutation unarchiveTerritory($name: String!, $desc: String, $baseCost: Int!,
     $replyCost: Int!, $postsSatsFilter: Int,
     $postTypes: [String!]!, $billingType: String!,
-    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $sendProtocolId: Int) {
+    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $anonOnly: Boolean!, $sendProtocolId: Int) {
       unarchiveTerritory(name: $name, desc: $desc, baseCost: $baseCost,
         replyCost: $replyCost, postsSatsFilter: $postsSatsFilter,
         postTypes: $postTypes, billingType: $billingType,
-        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, sendProtocolId: $sendProtocolId) {
+        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, anonOnly: $anonOnly, sendProtocolId: $sendProtocolId) {
       ...PayInFields
     }
   }`

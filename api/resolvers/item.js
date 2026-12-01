@@ -1,3 +1,4 @@
+import { enforceAnonOnly, newlyAddedSubNames } from './anonOnly'
 import { ensureProtocol, removeTracking, stripTrailingSlash } from '@/lib/url'
 import { snFetch } from '@/lib/fetch'
 import { decodeCursor } from '@/lib/cursor'
@@ -1498,6 +1499,13 @@ export const updateItem = async (parent, { forward, hash, hmac, sendProtocolId, 
   } else {
     item.forwardUsers = await getForwardUsers(models, forward)
   }
+
+  if (!old.bio && !old.parentId) {
+    const addedSubNames = newlyAddedSubNames(old.subNames, item.subNames)
+    if (addedSubNames.length > 0) {
+      await enforceAnonOnly({ models, item: { subNames: addedSubNames }, me })
+    }
+  }
   // note for the future: could also check MediaNodes directly via Lexical
   item.uploadIds = uploadIdsFromText(item.text)
 
@@ -1508,6 +1516,7 @@ export const updateItem = async (parent, { forward, hash, hmac, sendProtocolId, 
 }
 
 export const createItem = async (parent, { forward, sendProtocolId, ...item }, { me, models, lnd }) => {
+  await enforceAnonOnly({ models, item, me })
   item.userId = me ? Number(me.id) : USER_ID.anon
 
   item.forwardUsers = await getForwardUsers(models, forward)

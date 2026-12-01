@@ -25,7 +25,8 @@ export default gql`
       postTypes: [String!]!,
       billingType: String!, billingAutoRenew: Boolean!,
       sendProtocolId: Int,
-      nsfw: Boolean!): PayIn!
+      nsfw: Boolean!,
+      anonOnly: Boolean = false): PayIn!
     paySub(name: String!, sendProtocolId: Int): PayIn!
     toggleMuteSub(name: String!): Boolean!
     toggleSubSubscription(name: String!): Boolean!
@@ -35,7 +36,8 @@ export default gql`
       postTypes: [String!]!,
       billingType: String!, billingAutoRenew: Boolean!,
       sendProtocolId: Int,
-      nsfw: Boolean!): PayIn!
+      nsfw: Boolean!,
+      anonOnly: Boolean = false): PayIn!
     upsertSubBranding(subName: String!, branding: SubBrandingInput!): Sub!
   }
 
@@ -62,6 +64,7 @@ export default gql`
     status: String!
     meMuteSub: Boolean!
     nsfw: Boolean!
+    anonOnly: Boolean!
     nitems(when: String, from: String, to: String): Int!
     meSubscription: Boolean!
 

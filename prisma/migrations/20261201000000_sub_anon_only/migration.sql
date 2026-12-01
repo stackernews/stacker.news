@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Sub" ADD COLUMN "anonOnly" BOOLEAN NOT NULL DEFAULT false;

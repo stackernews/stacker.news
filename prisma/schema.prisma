@@ -692,6 +692,7 @@ model Sub {
   billPaidUntil    DateTime?
   postsSatsFilter  Int         @default(10)
   nsfw             Boolean     @default(false)
+  anonOnly         Boolean     @default(false)
 
   parent                  Sub?                      @relation("ParentChildren", fields: [parentName], references: [name])
   children                Sub[]                     @relation("ParentChildren")

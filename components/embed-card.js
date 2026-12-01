@@ -1,11 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@apollo/client/react'
 import classNames from 'classnames'
 import Button from '@/components/ui/button'
 import { EMBED } from '@/fragments/items'
 import { getLinkAttributes, sanitizeUrl } from '@/lib/url'
+import { UNKNOWN_LINK_REL } from '@/lib/constants'
 import { timeSince } from '@/lib/time'
 import { useMe } from './me'
+import { CarouselProvider, useEditableCarousel } from './carousel'
 import useClipped from './use-clipped'
 import TwitterIcon from '@/svgs/twitter-fill.svg'
 import NostrIcon from '@/svgs/nostr.svg'
@@ -37,7 +39,7 @@ function ExternalLink ({ href, ...props }) {
   return <a href={url} {...getLinkAttributes(url)} {...props} />
 }
 
-export default function EmbedCard ({ src, provider, data, full, className }) {
+export default function EmbedCard ({ src, provider, data, full, editable, className }) {
   // skip the query if the embed data is saved on the item.
   // the query doesn't run during ssr, because a slow relay would delay the page
   const { data: fetched, loading } = useQuery(EMBED, { variables: { url: src }, ssr: false, skip: !!data })
@@ -72,7 +74,7 @@ export default function EmbedCard ({ src, provider, data, full, className }) {
       <ExternalLink href={card.href} className={classNames(styles.source, 'absolute top-3 right-3')} aria-label='open original'>
         <Icon className={classNames(styles.icon, 'size-4.5 shrink-0')} />
       </ExternalLink>
-      <Post {...card} full={full} expandLabel={expandLabel} />
+      <Post {...card} full={full} editable={editable} expandLabel={expandLabel} />
     </div>
   )
 }
@@ -100,7 +102,7 @@ function Collapsible ({ label, full, children }) {
   )
 }
 
-function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll, media, preview, quote, full, expandLabel }) {
+function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll, media, preview, quote, full, editable, expandLabel }) {
   const body = (
     <>
       {(text.length > 0 || truncated || poll) &&
@@ -112,9 +114,12 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
           {poll && <>{'\n\n'}<ExternalLink href={href}>see the poll on X</ExternalLink></>}
         </div>}
       {media.length > 0 &&
-        <div className={classNames(styles.media, 'grid gap-0.5 overflow-hidden rounded-xl')}>
-          {media.map((item, i) => <Media key={i} href={href} {...item} />)}
-        </div>}
+        // keeps embed pictures separate from item pictures
+        <CarouselProvider>
+          <div className={classNames(styles.media, 'grid gap-0.5 overflow-hidden rounded-xl')}>
+            {media.map((item, i) => <Media key={i} href={href} editable={editable} {...item} />)}
+          </div>
+        </CarouselProvider>}
       {preview &&
         <ExternalLink href={preview.href} className={classNames(styles.preview, 'block overflow-hidden rounded-xl text-reset')}>
           {preview.image && <Picture {...preview.image} className='block w-full h-auto max-h-64 object-cover' />}
@@ -125,7 +130,7 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
         </ExternalLink>}
       {quote &&
         <div className={classNames(styles.card, CARD)}>
-          <Post {...quote} full />
+          <Post {...quote} full editable={editable} />
         </div>}
     </>
   )
@@ -155,14 +160,33 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
   )
 }
 
-function Media ({ href, src, src2x, width, height, alt, video, loop }) {
+function Media ({ href, src, src2x, width, height, alt, video, loop, editable }) {
   const { me } = useMe()
   const [playing, setPlaying] = useState(false)
+  const { showCarousel, addMedia, confirmMedia, removeMedia } = useEditableCarousel(editable)
 
-  const picture = <Picture src={src} src2x={src2x} width={width} height={height} alt={alt} />
+  // the larger size is shown full screen, "view original" in the carousel menu opens the post
+  const fullSrc = proxied(src2x ?? src)
+  // a picture that fails to load is left out of the carousel
+  const picture = <Picture src={src} src2x={src2x} width={width} height={height} alt={alt} onError={() => removeMedia(fullSrc)} />
 
-  // videos can't be proxied, they load from X only after play is clicked.
-  // with imgproxyOnly the video player is instead a link to the tweet
+  useEffect(() => {
+    if (video) return
+    addMedia({ src: fullSrc, originalSrc: sanitizeUrl(href), rel: UNKNOWN_LINK_REL })
+    confirmMedia(fullSrc)
+    return () => removeMedia(fullSrc)
+  }, [video, fullSrc, href, addMedia, confirmMedia, removeMedia])
+
+  if (!video && !editable) {
+    return (
+      <button type='button' className='block w-full p-0 border-0 bg-transparent cursor-zoom-in' aria-label={alt ? undefined : 'view picture'} onClick={() => showCarousel({ src: fullSrc })}>
+        {picture}
+      </button>
+    )
+  }
+
+  // in the editor, a picture links to the post.
+  // videos can't be proxied, they load from X only after play is clicked, so with imgproxyOnly a video links to the tweet too
   if (!video || me?.privates?.imgproxyOnly) {
     return <ExternalLink href={href}>{picture}</ExternalLink>
   }

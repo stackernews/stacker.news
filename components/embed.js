@@ -47,11 +47,11 @@ const SpotifyEmbed = function SpotifyEmbed ({ src, className }) {
   )
 }
 
-const Embed = memo(function Embed ({ src, provider, id, meta, data, full, className }) {
+const Embed = memo(function Embed ({ src, provider, id, meta, data, full, editable, className }) {
   const embedClass = className || `sn-embed--${provider}`
 
   if (provider === 'twitter' || provider === 'nostr') {
-    return <EmbedCard src={src} provider={provider} data={data} full={full} className={embedClass} />
+    return <EmbedCard src={src} provider={provider} data={data} full={full} editable={editable} className={embedClass} />
   }
 
   if (provider === 'wavlake') {

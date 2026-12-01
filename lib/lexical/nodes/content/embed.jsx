@@ -181,7 +181,7 @@ export class EmbedNode extends DecoratorBlockNode {
     $setState(this, dataState, data)
   }
 
-  decorate (_editor, config) {
+  decorate (editor, config) {
     const Embed = require('@/components/embed').default
 
     const className = {
@@ -201,6 +201,7 @@ export class EmbedNode extends DecoratorBlockNode {
           src={this.__src || ''}
           meta={this.__meta || {}}
           data={this.getData()}
+          editable={editor.isEditable()}
           className={config.theme?.embeds?.[this.__provider]?.embed}
         />
       </BlockWithAlignableContents>

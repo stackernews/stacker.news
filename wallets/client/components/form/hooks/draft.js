@@ -62,6 +62,17 @@ export function draftHash (protocol, draft) {
   return stableObjectHash({ ...draftConfig(protocol, draft), enabled: draft?.enabled })
 }
 
+// Content hash of a draft's connection fields only (excluding enabled), used to
+// check that disabling a protocol hasn't altered its saved connection details.
+export function draftConfigHash (protocol, draft) {
+  return stableObjectHash(draftConfig(protocol, draft))
+}
+
+// A saved protocol's draft restored from its immutable persisted config.
+export function savedDraft (protocol, { enabled = protocol.enabled } = {}) {
+  return { ...draftConfig(protocol, protocol.config), enabled }
+}
+
 // Whether a draft has anything worth saving. A fieldless protocol (WebLN) is
 // meaningful when enabled; a field-based one when any field has a value.
 export function isMeaningfulDraft (protocol, draft) {

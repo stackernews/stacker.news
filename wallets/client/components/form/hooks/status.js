@@ -1,6 +1,6 @@
-import { isWallet, protocolKey } from '@/wallets/lib/util'
+import { isWallet, protocolFields, protocolKey } from '@/wallets/lib/util'
 import { DIRTY_TEST_STATUSES, SAVEABLE_TEST_STATUSES, TestStatus } from './tests'
-import { draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
+import { draftHash, draftConfigHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
 
 // One protocolStatus per visible protocol. Saved protocols are always visible
 // (you configure from a template), so this covers removals too.
@@ -26,9 +26,17 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   // wallet, since SAVED is never mirrored into the test map.
   const tested = test?.draftHash === hash
   const saved = hash === savedDraftHash(wallet, key)
+  const fields = protocolFields(protocol)
+  const allFieldsGenerated = fields.length > 0 && fields.every(field => field.generated)
+  const configMatchesSaved = draftConfigHash(protocol, draft) === savedConfigHash(wallet, key)
+  // Disabling skips validation/testing, so only allow it when connection details
+  // still match the last save (or for newly generated Spark templates during setup).
+  const canSaveDisabled = isSavedProtocol(protocol) ? configMatchesSaved : allFieldsGenerated
 
   const status = (() => {
-    if (enabled === false && meaningful) return TestStatus.DISABLED
+    if (enabled === false && meaningful) {
+      return canSaveDisabled ? TestStatus.DISABLED : TestStatus.DISABLED_CHANGED
+    }
     if (!meaningful) return TestStatus.NOT_SET
     if (tested && test.outcome === 'testing') return TestStatus.TESTING
     if (saved) return TestStatus.SAVED
@@ -100,17 +108,30 @@ export function summarize (statuses) {
 // config is immutable, so SAVED is derived straight from wallet.protocols. A
 // saved protocol comes from the DB possibly-sparse, so flatten it to a draft
 // ({ enabled, ...config }) before hashing.
-function savedDraftHash (wallet, key) {
+function savedProtocolRecord (wallet, key) {
   if (!isWallet(wallet)) return undefined
   const saved = wallet.protocols.find(p => protocolKey(p) === key)
   if (!saved) return undefined
   const draft = { enabled: saved.enabled, ...saved.config }
   if (!isMeaningfulDraft(saved, draft)) return undefined
-  return draftHash(saved, draft)
+  return { saved, draft }
+}
+
+function savedDraftHash (wallet, key) {
+  const record = savedProtocolRecord(wallet, key)
+  return record ? draftHash(record.saved, record.draft) : undefined
+}
+
+function savedConfigHash (wallet, key) {
+  const record = savedProtocolRecord(wallet, key)
+  return record ? draftConfigHash(record.saved, record.draft) : undefined
 }
 
 function statusBlockerMessage (status) {
   if (status === TestStatus.TESTING) return 'wait for test to finish'
   if (status === TestStatus.FAILED) return 'fix failed test before saving'
+  if (status === TestStatus.DISABLED_CHANGED) {
+    return 'cannot save changed connection details while disabled; re-enable to edit or test'
+  }
   return 'run capability tests before saving'
 }

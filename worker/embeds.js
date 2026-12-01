@@ -46,6 +46,10 @@ export async function embeds ({ data: { id }, models }) {
     }
   }))
 
+  // if the item was edited while we fetched, the job of that edit saves the links of the new text
+  const current = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })
+  if (current.text !== item.text || current.url !== item.url) return
+
   // link the item to the saved data of each link, whether it was saved now or earlier
   const saved = await models.embed.findMany({
     where: { OR: [...links.values()].map(({ provider, providerId }) => ({ provider, providerId })) },

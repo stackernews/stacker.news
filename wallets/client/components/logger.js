@@ -162,7 +162,7 @@ function Context ({ context }) {
           return (
             <Fragment key={i}>
               <div>{key}:</div>
-              <div className='break-words'>{value}</div>
+              <div className='wrap-anywhere'>{value}</div>
             </Fragment>
           )
         })}

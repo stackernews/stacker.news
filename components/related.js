@@ -12,7 +12,7 @@ export default function Related ({ item, compact = false, ...props }) {
   return (
     <AccordionItem
       keepMounted // need to preserve pending zaps while collapsed
-      header={<div className='font-bold'>related posts</div>}
+      header={<div className='text-xs font-medium'>related posts</div>}
       body={
         <Items
           compact={compact}

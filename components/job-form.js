@@ -71,7 +71,7 @@ export default function JobForm ({ item }) {
           </div>
           <div className='flex'>
             <Checkbox
-              label={<div className='font-bold'>remote</div>} name='remote' hiddenLabel
+              label={<div className='font-semibold'>remote</div>} name='remote' hiddenLabel
               groupClassName={styles.inlineCheckGroup}
             />
           </div>
@@ -80,7 +80,7 @@ export default function JobForm ({ item }) {
           topLevel
           label='description'
           name='text'
-          minRows={6}
+          minRows={5}
           required
         />
         <Input

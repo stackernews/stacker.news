@@ -65,7 +65,7 @@ const DomainGuidelines = ({ domain }) => {
     return (
       <div className='flex items-center gap-2 flex-wrap'>
         <span className={styles.record}>
-          <small className='font-bold text-muted flex items-center gap-1 relative'>
+          <small className='font-semibold text-muted flex items-center gap-1 relative'>
             host
             <CopyButton
               value={record?.recordName}
@@ -75,7 +75,7 @@ const DomainGuidelines = ({ domain }) => {
           <pre>{record?.recordName}</pre>
         </span>
         <span className={styles.record}>
-          <small className='font-bold text-muted flex items-center gap-1 relative'>
+          <small className='font-semibold text-muted flex items-center gap-1 relative'>
             value
             <CopyButton
               value={record?.recordValue}

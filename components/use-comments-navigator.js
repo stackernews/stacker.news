@@ -210,7 +210,7 @@ export function CommentsNavigator () {
           aria-label={`next comment (${commentCount} unread)`}
           title={`${commentCount} unread comments`}
           onClick={e => { if (e.detail === 0) scrollToComment() }}
-          className={navLinkClasses({ className: `${styles.commentNavigator} w-full px-1 font-bold` })}
+          className={navLinkClasses({ className: `${styles.commentNavigator} w-full px-1 font-semibold` })}
         >
           <span className={`${styles.newCommentDot} shrink-0`} />
           <span aria-hidden>{commentCount > 99 ? '99+' : commentCount}</span>

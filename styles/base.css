@@ -3,8 +3,8 @@
 @layer base {
   body {
     font-family: var(--sn-font-sans-serif);
-    font-size: var(--text-base, 0.93rem);
-    line-height: var(--text-base--line-height, 1.75);
+    font-size: var(--text-base);
+    line-height: 1.75;
   }
 
   /* preflight removes list markers */
@@ -43,7 +43,7 @@
   h3 { font-size: 1.5rem; }
   h4 { font-size: 1.25rem; }
   h5 { font-size: 1.125rem; }
-  h6 { font-size: var(--text-base, 0.93rem); }
+  h6 { font-size: var(--text-base); }
 
   /* preflight covers the 1px top border and color: inherit */
   hr {
@@ -52,7 +52,14 @@
   }
 
   small {
-    font-size: 0.875em;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  /* bold text in posts and comments stays 700 through .sn-text__bold */
+  b,
+  strong {
+    font-weight: 600;
   }
 
   code {

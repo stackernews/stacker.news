@@ -13,8 +13,8 @@
   background: transparent;
   color: var(--sn-grey);
   font-family: var(--sn-font-monospace);
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: .875rem;
+  font-weight: 600;
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;

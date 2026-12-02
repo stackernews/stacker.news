@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 import styles from './badge.module.css'
 
-const BASE = 'inline-block align-middle ms-0.5 font-bold leading-none text-center whitespace-nowrap rounded-md'
+const BASE = 'inline-block align-baseline ms-0.5 font-medium text-center whitespace-nowrap rounded-md'
 
 function badgeClasses ({ variant = 'grey', className } = {}) {
   return cn(styles.badge, variant && styles[variant], BASE, className)

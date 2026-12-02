@@ -204,7 +204,7 @@ function Bulletinification ({ n }) {
     <div className='flex'>
       {n.bulletin.iconType === 'MAP' ? <div style={{ fontSize: '2rem', alignSelf: 'center' }}><MapIcon className='self-center mx-1' width={64} height={100} /></div> : null}
       <div className='ms-4 p-1'>
-        <div className='font-bold pb-2'>{n.bulletin.title}</div>
+        <div className='font-semibold pb-2'>{n.bulletin.title}</div>
         {n.bulletin.html && n.bulletin.lexicalState && <Text html={n.bulletin.html} state={n.bulletin.lexicalState} />}
       </div>
     </div>
@@ -229,7 +229,7 @@ function CowboyHat ({ n }) {
     <div className='flex'>
       <div style={{ fontSize: '2rem' }}><Icon className='fill-muted' height={40} width={40} /></div>
       <div className='ms-1 p-1'>
-        <span className='font-bold'>{body}</span>
+        <span className='font-semibold'>{body}</span>
         <div><small className={classNames(styles.blurb, 'inline-block')}>{blurb(n)}</small></div>
       </div>
     </div>
@@ -244,7 +244,7 @@ function Horse ({ n }) {
     <div className='flex'>
       <div style={{ fontSize: '2rem', alignSelf: 'center' }}><Icon className='fill-muted' height={40} width={40} /></div>
       <div className='ms-1 p-1'>
-        <span className='font-bold'>you {found ? 'found a' : 'lost your'} horse</span>
+        <span className='font-semibold'>you {found ? 'found a' : 'lost your'} horse</span>
         <div><small className={classNames(styles.blurb, 'inline-block')}>{blurb(n)}</small></div>
       </div>
     </div>
@@ -259,7 +259,7 @@ function Gun ({ n }) {
     <div className='flex'>
       <div style={{ fontSize: '2rem', alignSelf: 'center' }}><Icon className='fill-muted' height={40} width={40} /></div>
       <div className='ms-1 p-1'>
-        <span className='font-bold'>you {found ? 'found a' : 'lost your'} gun</span>
+        <span className='font-semibold'>you {found ? 'found a' : 'lost your'} gun</span>
         <div><small className={classNames(styles.blurb, 'inline-block')}>{blurb(n)}</small></div>
       </div>
     </div>
@@ -332,7 +332,7 @@ function RevenueNotification ({ n }) {
 function SubStatus ({ n }) {
   const dueDate = nextBillingWithGrace(n.sub)
   return (
-    <div className={`font-bold ${n.sub.status === 'ACTIVE' ? 'text-success' : 'text-danger'} `}>
+    <div className={`font-semibold ${n.sub.status === 'ACTIVE' ? 'text-success' : 'text-danger'} `}>
       {n.sub.status === 'ACTIVE'
         ? 'your territory is active again'
         : (n.sub.status === 'GRACE'
@@ -370,7 +370,7 @@ function NostrZap ({ nostrNote, earnedSats, sortTime }) {
   const { npub, content, note } = nostrZapDetails(nostrNote.note)
 
   return (
-    <div className='font-bold text-nostr'>
+    <div className='font-semibold text-nostr'>
       <NostrIcon width={24} height={24} className='fill-nostr me-1' />{numWithUnits(earnedSats)} zap from
       {// eslint-disable-next-line
         <Link className='mx-1 text-reset underline' target='_blank' href={`https://njump.me/${npub}`} rel={UNKNOWN_LINK_REL}>
@@ -414,7 +414,7 @@ function WalletReceiveNotification ({ n, metadata, action }) {
   const payerSig = getPayerSig(metadata.lud18Data)
 
   return (
-    <div className='font-bold text-info'>
+    <div className='font-semibold text-info'>
       <Check className='fill-info me-1' />{numWithUnits(n.earnedSats, { abbreviate: false, unitSingular: 'sat was', unitPlural: 'sats were' })} {action}
       <small className='text-muted ms-1 font-normal' suppressHydrationWarning>{timeSince(new Date(n.sortTime))}</small>
       {(metadata.comment || payerSig) &&
@@ -600,7 +600,7 @@ function PayInWithdrawal ({ n }) {
   }
 
   return (
-    <div className='font-bold text-info'>
+    <div className='font-semibold text-info'>
       <Check className='fill-info me-1' />
       {numWithUnits(amount, { abbreviate: false, unitSingular: 'sat was ', unitPlural: 'sats were ' })}
       {actionString}
@@ -626,7 +626,7 @@ function Referral ({ n }) {
   }
   return (
     <>
-      <small className='font-bold text-success'>
+      <small className='font-semibold text-success'>
         <UserAdd className='fill-success me-1' height={21} width={21} style={{ transform: 'rotateY(180deg)' }} />someone joined SN because {referralSource}
         <small className='text-muted ms-1 font-normal' suppressHydrationWarning>{timeSince(new Date(n.sortTime))}</small>
       </small>
@@ -741,7 +741,7 @@ function TerritoryPost ({ n }) {
 
 function TerritoryTransfer ({ n }) {
   return (
-    <div className='font-bold text-info '>
+    <div className='font-semibold text-info '>
       ~{n.sub.name} was transferred to you
       <small className='text-muted ms-1 font-normal' suppressHydrationWarning>{timeSince(new Date(n.sortTime))}</small>
     </div>

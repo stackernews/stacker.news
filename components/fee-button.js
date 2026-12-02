@@ -213,7 +213,7 @@ export function FreebieCheckbox () {
 function FreebieDialog ({ freeCommentsLeft }) {
   return (
     <>
-      <div className='font-bold'>if you don't have enough sats, this one is on us</div>
+      <div className='font-semibold'>if you don't have enough sats, this one is on us</div>
       <ul className='mt-2'>
         <li>Free items have limited visibility and can only earn cowboy credits.</li>
         {freeCommentsLeft !== null && (
@@ -269,7 +269,7 @@ function Receipt ({ lines, total }) {
       </tbody>
       <tfoot>
         <tr>
-          <td className='font-bold'>{numWithUnits(total, { abbreviate: false, format: true })}</td>
+          <td className='font-semibold'>{numWithUnits(total, { abbreviate: false, format: true })}</td>
           <td align='right' className='font-light'>total fee</td>
         </tr>
       </tfoot>
@@ -286,7 +286,7 @@ function AnonInfo () {
       onClick={
         (e) =>
           showModal(onClose =>
-            <div><div className='font-bold text-center'>You are posting without an account</div>
+            <div><div className='font-semibold text-center'>You are posting without an account</div>
               <ol className='my-4'>
                 <li>You'll pay by invoice</li>
                 <li>Your content will be content-joined (get it?!) under the <Link href='/anon' target='_blank'>@anon</Link> account</li>

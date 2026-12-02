@@ -258,7 +258,7 @@ function HeaderHeader ({ user }) {
         <HeaderNym user={user} isMe={isMe} />
         <Satistics user={user} />
         <Button
-          className='font-bold ms-0' onClick={() => {
+          className='font-semibold ms-0' onClick={() => {
             copy(`${user.name}@stacker.news`)
               .then(() => {
                 toaster.success(`copied ${user.name}@stacker.news to clipboard`)
@@ -270,7 +270,7 @@ function HeaderHeader ({ user }) {
                 <a className='flex m-auto p-4' style={{ background: 'white', maxWidth: 'fit-content' }} href={`lightning:${lnurlp}`}>
                   <QRCodeSVG className='flex m-auto' value={lnurlp} size={300} />
                 </a>
-                <div className='text-center font-bold text-muted mt-4'>click or scan</div>
+                <div className='text-center font-semibold text-muted mt-4'>click or scan</div>
               </>
             ))
           }}

@@ -66,8 +66,8 @@ function UserItemsHeader ({ type, name }) {
       initial={{ type, by, when, from: '', to: '' }}
       onSubmit={select}
     >
-      <div className='text-muted font-bold flex items-center flex-wrap gap-x-2'>
-        <div className='text-muted font-bold mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-2'>
+      <div className='text-muted font-semibold flex items-center flex-wrap gap-x-2'>
+        <div className='text-muted font-semibold mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-2'>
           <Select
             groupClassName='mb-0'
             name='type'

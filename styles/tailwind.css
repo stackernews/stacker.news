@@ -23,11 +23,9 @@
   --breakpoint-xl: 1200px;
   --breakpoint-2xl: 1400px;
 
-  --font-weight-bolder: bolder;
-
-  /* body type, other sizes use the stock scale */
-  --text-base: .93rem;
-  --text-base--line-height: 1.75;
+  /* text and controls are 14px; meta, badges and labels use text-xs (12px). body overrides this line height */
+  --text-base: .875rem;
+  --text-base--line-height: 1.25rem;
 
   /* page width, sized from the reading column: 512px of post text (~80 chars, most titles on one line)
      + 27px upvote gutter + 15px right inset = 554px main column, + 24px gap + 280px sidebar + 2 * 16px gutters
@@ -58,9 +56,10 @@
   color: inherit;
 }
 
-/* bootstrap-era small text */
+/* .small came from bootstrap; it sizes text like <small> */
 @utility small {
-  font-size: .875em;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
 }
 
 /* ios zooms focused controls under 16px */

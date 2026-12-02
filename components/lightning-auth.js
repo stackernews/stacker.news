@@ -54,7 +54,7 @@ function LightningExplainer ({ text, children, backButton, stacked }) {
         <h3 className='w-full pb-2'>
           {text || 'Login'} with Lightning
         </h3>
-        <div className='font-bold text-muted pb-6'>This is the most private way to use Stacker News. Just open your Lightning wallet and scan the QR code.</div>
+        <div className='font-semibold text-muted pb-6'>This is the most private way to use Stacker News. Just open your Lightning wallet and scan the QR code.</div>
         <div className={classNames('grid grid-cols-1 gap-8 w-full text-muted', !stacked && 'lg:grid-cols-2')}>
           <div className='mb-6'>
             <AccordionItem

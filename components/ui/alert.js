@@ -21,5 +21,5 @@ export function AlertHeading ({ className, ...props }) {
 }
 
 export function AlertLink ({ className, ...props }) {
-  return <a className={cn('font-bold text-reset', className)} {...props} />
+  return <a className={cn('font-semibold text-reset', className)} {...props} />
 }

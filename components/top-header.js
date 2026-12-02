@@ -46,8 +46,8 @@ export default function TopHeader ({ sub, cat }) {
         initial={{ what, by, when, from: '', to: '' }}
         onSubmit={top}
       >
-        <div className='text-muted font-bold my-1 flex items-center flex-wrap gap-x-2'>
-          <div className='text-muted font-bold mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-2'>
+        <div className='text-muted font-semibold my-1 flex items-center flex-wrap gap-x-2'>
+          <div className='text-muted font-semibold mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-2'>
             <Select
               groupClassName='mb-0'
               onChange={(formik, e) => top({ ...formik?.values, what: e.target.value })}

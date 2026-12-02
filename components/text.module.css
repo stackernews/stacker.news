@@ -1,10 +1,10 @@
 @layer components {
 
 .text {
-    font-size: 94%;
+    font-size: .875rem;
     font-family: inherit;
     word-break: break-word;
-    line-height: 140%;
+    line-height: 1.375rem;
     overflow-y: hidden;
     position: relative;
     max-height: 200vh;
@@ -39,9 +39,6 @@
 }
 
 @media screen and (min-width: 767px) {
-    .text {
-        line-height: 130%;
-    }
     .text img {
         min-width: 30% !important;
     }

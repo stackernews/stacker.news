@@ -102,7 +102,7 @@ export default function AdvPostForm ({ children, item, storageKeyPrefix, keepMou
 
   return (
     <AccordionItem
-      header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>options</div>}
+      header={<div className='text-xs font-semibold'>options</div>}
       show={show}
       keepMounted={keepMounted}
       body={

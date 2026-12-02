@@ -60,15 +60,15 @@ function UserGrowthTotals ({ totals }) {
     <div className='grid grid-cols-2 md:grid-cols-3 gap-x-6 my-6'>
       <div className='text-center mb-4'>
         <div className='text-muted small'>total stacked</div>
-        <div className='font-bold text-lg'>{numWithUnits(Math.floor(totals.stacking))}</div>
+        <div className='font-semibold text-lg'>{numWithUnits(Math.floor(totals.stacking))}</div>
       </div>
       <div className='text-center mb-4'>
         <div className='text-muted small'>total spent</div>
-        <div className='font-bold text-lg'>{numWithUnits(Math.floor(totals.spending))}</div>
+        <div className='font-semibold text-lg'>{numWithUnits(Math.floor(totals.spending))}</div>
       </div>
       <div className='text-center mb-4'>
         <div className='text-muted small'>spend actions</div>
-        <div className='font-bold text-lg'>{new Intl.NumberFormat().format(totals.items)}</div>
+        <div className='font-semibold text-lg'>{new Intl.NumberFormat().format(totals.items)}</div>
       </div>
     </div>
   )
@@ -95,15 +95,15 @@ export default function Growth ({ ssrData }) {
       <UserGrowthTotals totals={growthTotals} />
       <div className='grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mt-4'>
         <div>
-          <div className='text-center text-muted font-bold'>sats stacked</div>
+          <div className='text-center text-muted font-semibold'>sats stacked</div>
           <WhenAreaChart data={stackingGrowth} />
         </div>
         <div>
-          <div className='text-center text-muted font-bold'>sats spent</div>
+          <div className='text-center text-muted font-semibold'>sats spent</div>
           <WhenAreaChart data={spendingGrowth} />
         </div>
         <div className='md:col-span-2'>
-          <div className='text-center text-muted font-bold'>spend counts</div>
+          <div className='text-center text-muted font-semibold'>spend counts</div>
           <WhenLineChart data={itemGrowth} />
         </div>
       </div>

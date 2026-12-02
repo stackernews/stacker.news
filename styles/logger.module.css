@@ -3,7 +3,7 @@
 .container {
     width: 100%;
     padding-right: 1em;
-    font-size: x-small;
+    font-size: .75rem;
     font-family: var(--sn-font-monospace);
     color: var(--sn-grey);
 }
@@ -54,13 +54,13 @@
 }
 
 .level {
-    font-weight: bold;
+    font-weight: 600;
     text-transform: uppercase;
 }
 
 .tag {
     vertical-align: top;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .message {

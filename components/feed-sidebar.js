@@ -24,7 +24,7 @@ function TopTerritories () {
   return (
     <div className='flex flex-col gap-4'>
       <nav aria-label='top territories' aria-busy={!territories && !error}>
-        <h2 className='mb-0 text-base font-bold text-muted' title='ranked by sats stacked in the past day'>top territories</h2>
+        <h2 className='mb-0 text-xs font-medium text-muted' title='ranked by sats stacked in the past day'>top territories</h2>
         {!territories
           ? (error ? <div className='small text-muted'>couldn't load territories</div> : <TopTerritoriesSkeleton />)
           : territories.length === 0

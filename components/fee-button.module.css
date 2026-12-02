@@ -19,7 +19,7 @@
 }
 
 .freebieCheckbox {
-    margin: 0;
+    --sn-form-group-margin: 0;
     white-space: nowrap;
 }
 

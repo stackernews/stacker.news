@@ -1,8 +1,9 @@
 @layer components {
 
+/* .group sets margin-bottom in the same layer and which one wins depends on load order, so set its variable instead */
 .usernameForm {
     width: 300px;
-    margin-bottom: 0;
+    --sn-form-group-margin: 0;
 }
 
 .userimg {

@@ -63,7 +63,7 @@ export function LoginWithNymButton ({ className, callbackUrl, disabled }) {
         variant='success'
         onClick={() => account && router.push(callbackUrl)}
         disabled={disabled || !account}
-        className={cn('min-w-0 grow rounded-e-none', className)}
+        className={cn('flex items-center justify-center min-w-0 grow rounded-e-none', className)}
         title={title}
       >
         <SNIcon width={20} height={20} className='me-4 shrink-0' />

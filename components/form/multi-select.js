@@ -48,7 +48,7 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
             setOpen(false); helpers.setValue?.(vals); onChange?.(formik, vals)
           }}
         >
-          <Combobox.InputGroup className={cn(inputClasses({ size, className }), 'flex items-center gap-1.5 cursor-text w-auto min-w-50', styles.control)} data-invalid={invalid ? '' : undefined}>
+          <Combobox.InputGroup className={cn(inputClasses({ size, className }), 'flex items-center gap-1.5 cursor-text w-auto min-w-50 bg-none', styles.control)} data-invalid={invalid ? '' : undefined}>
             <Combobox.Chips className='flex flex-wrap items-center gap-1.5 flex-1 min-w-0'>
               <Combobox.Value>
                 {vals => (

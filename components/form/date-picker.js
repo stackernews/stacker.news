@@ -118,7 +118,7 @@ export function DateTimeInput ({ label, groupClassName, name, className, ...prop
           id={props.id || name}
           showTimeSelect
           dateFormat='Pp'
-          className={cn(inputClasses(), className)}
+          className={cn(inputClasses(), 'bg-none', className)}
           customInput={<input data-invalid={invalid ? '' : undefined} aria-invalid={!!invalid} />}
           selected={(field.value && new Date(field.value)) || null}
           value={(field.value && new Date(field.value)) || null}

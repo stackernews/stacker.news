@@ -9,6 +9,7 @@ import removeMd from 'remove-markdown'
 import { abbrNum, numWithUnits } from '@/lib/format'
 import { searchHref } from '@/lib/search'
 import { SubPreviewTrigger } from '@/components/sub-preview-card'
+import { useBranding } from '@/components/territory-branding'
 import SearchHighlight from '@/components/search-highlight'
 import styles from './search.module.css'
 import { avatarSrc } from '@/lib/user'
@@ -165,6 +166,9 @@ export function Row ({ item, onScope }) {
 }
 
 export function Tile ({ item, onScope, previewHandle }) {
+  const branding = useBranding()
+  // tiles are territories, and a custom domain redirects /~name to its own front page
+  const href = branding && item.name !== branding.subName ? `${process.env.NEXT_PUBLIC_URL}${item.value}` : item.value
   const textClassName = cn('flex flex-col min-w-0 py-2 px-3', onScope && 'pe-(--scope-width)')
   const text = (
     <>
@@ -176,7 +180,7 @@ export function Tile ({ item, onScope, previewHandle }) {
   return (
     <AutocompleteTile
       value={item}
-      render={<Link href={item.value} prefetch={false} />}
+      render={<Link href={href} prefetch={false} />}
       className={item.muted && styles.muted}
       action={onScope && <ScopeButton item={item} onScope={onScope} />}
     >

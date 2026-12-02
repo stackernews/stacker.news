@@ -73,7 +73,8 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                       </Combobox.Chip>
                     ))}
                     {/* size=1 so the input grows with the row instead of its default 20ch */}
-                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' />
+                    {/* with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open */}
+                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={e => { if (e.key === 'Enter' && open) e.preventDefault() }} />
                   </>
                 )}
               </Combobox.Value>

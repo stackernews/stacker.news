@@ -27,6 +27,8 @@ export function Draggable ({ children, index }) {
         }
       )}
       draggable
+      // a base ui drawer otherwise claims the touchmove, so touch reordering never starts
+      data-base-ui-swipe-ignore
       data-index={index}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}

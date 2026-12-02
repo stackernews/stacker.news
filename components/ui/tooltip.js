@@ -13,7 +13,8 @@ export function TooltipProvider ({ children }) {
 export default function Tooltip ({ children, content, side = 'bottom', delay, closeDelay, disabled, className }) {
   if (!content) return children
   return (
-    <BaseTooltip.Root disabled={disabled}>
+    // not hoverable: presses on the portaled popup bubble to the trigger's React ancestors (zap, links)
+    <BaseTooltip.Root disabled={disabled} disableHoverablePopup>
       <BaseTooltip.Trigger render={children} delay={delay ?? 0} closeDelay={closeDelay} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={6} className={styles.positioner}>

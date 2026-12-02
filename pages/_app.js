@@ -1,3 +1,5 @@
+import '@fontsource-variable/ibm-plex-sans/wght.css'
+import '@fontsource-variable/ibm-plex-sans/wght-italic.css'
 import '@/styles/tokens.css'
 import '@/wallets/client/tokens.css'
 import '@/styles/tailwind.css'

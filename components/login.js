@@ -63,7 +63,7 @@ export function authErrorMessage (error, signin) {
       <>
         {message}
         <br />
-        If you are new to Stacker News, please <Link className='font-bold' href='/signup'>sign up</Link> first.
+        If you are new to Stacker News, please <Link className='font-semibold' href='/signup'>sign up</Link> first.
       </>
     )
   }
@@ -135,7 +135,7 @@ export default function Login ({ providers, callbackUrl, multiAuth, error, text,
               <Tooltip key={provider.id} content='not available for account switching yet' disabled={!multiAuth}>
                 <div className='w-full'>
                   <EmailLoginForm text={text} callbackUrl={callbackUrl} multiAuth={multiAuth} />
-                  <div className='my-4 mt-6 text-center text-muted font-bold'>or</div>
+                  <div className='my-4 mt-6 text-center text-muted font-semibold'>or</div>
                 </div>
               </Tooltip>
             )

@@ -34,14 +34,14 @@ export default function Toc ({ text, readerRef, containerRef }) {
   return (
     <>
       {container && createPortal(
-        <AccordionCard show header={<small className='text-muted font-bold'>table of contents</small>}>
+        <AccordionCard show header={<small className='text-muted font-medium'>table of contents</small>}>
           <nav aria-label='table of contents'>
             <ol className='m-0 list-none px-0 py-2'>
               {toc.map(h => (
                 <li key={h.key} style={{ paddingLeft: `${(h.depth - 1) * 8}px` }}>
                   <a
                     href={`#${h.slug}`}
-                    className={cn('block py-1 text-sm text-muted hover:text-reset wrap-break-word', h.depth === 1 && 'font-bold')}
+                    className={cn('block py-1 text-sm text-muted hover:text-reset wrap-break-word', h.depth === 1 && 'font-semibold')}
                     onClick={() => onHeadingClick(h.slug)}
                   >
                     {h.text}

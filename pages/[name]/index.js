@@ -85,7 +85,7 @@ export function BioForm ({ handleDone, bio, me }) {
           <SNInput
             topLevel
             name='text'
-            minRows={6}
+            minRows={5}
           />
           <ItemButtonBar createText='save' onCancel={handleDone} />
         </Form>

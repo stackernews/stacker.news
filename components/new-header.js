@@ -39,7 +39,7 @@ export default function NewHeader ({ type, sub }) {
 
   return (
     <div className='flex-wrap'>
-      <div className='text-muted font-bold my-1 flex justify-start items-center'>
+      <div className='text-muted font-semibold my-1 flex justify-start items-center'>
         <Select
           groupClassName='mb-2'
           name='type'

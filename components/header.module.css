@@ -16,7 +16,8 @@
 }
 
 .navSort {
-    text-transform: uppercase;
+    font-size: .875rem;
+    line-height: 1.25rem;
     font-weight: normal;
     letter-spacing: 0.05em;
 }

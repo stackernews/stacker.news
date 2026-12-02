@@ -15,7 +15,7 @@ export default function PastBounties ({ item }) {
   return (
     <AccordionItem
       keepMounted // need to preserve pending zaps while collapsed
-      header={<div className='font-bold'>{item.user.name}'s bounties</div>}
+      header={<div className='text-xs font-semibold'>{item.user.name}'s bounties</div>}
       body={
         <Items
           variables={variables}

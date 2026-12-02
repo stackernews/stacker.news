@@ -270,7 +270,7 @@ export default function TerritoryForm ({ sub }) {
           </>}
         <AccordionItem
           keepMounted // keeps the sat filter in sync while collapsed
-          header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>options</div>}
+          header={<div className='text-xs font-semibold'>options</div>}
           body={
             <>
               <Input

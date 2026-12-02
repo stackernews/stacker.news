@@ -46,7 +46,7 @@ function RewardDay ({ total, sources, time, meRewards }) {
   }, [sources])
   return (
     <div className='py-4 w-full grid' key={time} style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
-      <h4 className='font-bold text-muted ps-0'>
+      <h4 className='font-semibold text-muted ps-0'>
         {time && <div className='text-muted italic text-base font-normal pb-1'>On {dayMonthYear(time)} at 12a CT</div>}
         {total} sats were rewarded
       </h4>
@@ -55,7 +55,7 @@ function RewardDay ({ total, sources, time, meRewards }) {
       </div>
       {meRewards &&
         <div className='justify-self-center max-w-full'>
-          <h4 className='font-bold text-muted'>
+          <h4 className='font-semibold text-muted'>
             you earned {meRewards.total} sats ({fixedDecimal(meRewards.total * 100 / total, 2)}%)
           </h4>
           <div>

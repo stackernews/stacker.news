@@ -28,7 +28,7 @@ export function scopeHint (item) {
 
 function Chip ({ prefix, name, onRemove }) {
   return (
-    <span className={cn(styles.chip, 'flex items-center gap-1 min-w-0 max-w-40 h-5 ps-2 pe-1.5 -ms-1 rounded-sm text-xs font-bold')} onMouseDown={keepFocus}>
+    <span className={cn(styles.chip, 'flex items-center gap-1 min-w-0 max-w-40 h-5 ps-2 pe-1.5 -ms-1 rounded-sm text-xs font-semibold')} onMouseDown={keepFocus}>
       <span className='truncate' title={`${prefix}${name}`}>
         <span className='text-muted font-normal'>{prefix}</span>{name}
       </span>

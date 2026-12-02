@@ -116,7 +116,7 @@ export default forwardRef(function Reply ({
                   if (text?.trim()) {
                     showModal(onClose => (
                       <>
-                        <p className='font-bolder'>Are you sure? You will lose your work</p>
+                        <p className='font-semibold'>Are you sure? You will lose your work</p>
                         <div className='flex justify-end'>
                           <Button
                             variant='info' onClick={() => {
@@ -161,7 +161,7 @@ export default forwardRef(function Reply ({
                 name='text'
                 autoFocus={reply && !replyOpen}
                 required
-                minRows={6}
+                minRows={5}
                 appendValue={quote}
                 lengthOptions={{ maxLength: MAX_COMMENT_TEXT_LENGTH }}
                 placeholder={placeholder}

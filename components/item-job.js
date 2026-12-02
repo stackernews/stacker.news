@@ -100,7 +100,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
                 <>
                   <wbr />
                   <span> \ </span>
-                  <Link href={`/items/${item.id}/edit`} className='text-reset font-bold'>
+                  <Link href={`/items/${item.id}/edit`} className='text-reset font-semibold'>
                     edit
                   </Link>
                   <PayInInfo item={item} {...props} />
@@ -131,7 +131,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
             >
               apply {isEmail && <EmailIcon className='ms-1' />}
             </a>
-            {isEmail && <div className='ms-4 self-center text-muted font-bold'>{item.url}</div>}
+            {isEmail && <div className='ms-4 self-center text-muted font-semibold'>{item.url}</div>}
           </div>
           {children}
         </div>

@@ -34,7 +34,7 @@ export function TerritoryDetails ({ sub, children, className, show, truncated })
       className={className}
       show={show}
       header={
-        <small className='text-muted font-bold items-center flex min-w-0 flex-wrap gap-y-1'>
+        <small className='text-muted font-semibold items-center flex min-w-0 flex-wrap gap-y-1'>
           <span className='min-w-0 wrap-break-word'>{sub.name}</span>
           {sub.status === 'STOPPED' && <Badge variant='danger' className='ms-2'>archived</Badge>}
           {(sub.nsfw) && <Badge variant='secondary' className='ms-2'>nsfw</Badge>}
@@ -61,7 +61,7 @@ export function TerritoryInfoSkeleton ({ children, className }) {
 export function TerritoryInfo ({ sub, includeLink, truncated }) {
   return (
     <>
-      {includeLink && <Link className='font-bold' href={`/~${sub.name}`}>~{sub.name}</Link>}
+      {includeLink && <Link className='font-semibold' href={`/~${sub.name}`}>~{sub.name}</Link>}
       <div className='py-2 empty:hidden'>
         <Text state={sub.lexicalState} html={sub.html}>{truncated ? sub.desc : undefined}</Text>
       </div>
@@ -73,17 +73,17 @@ export function TerritoryInfo ({ sub, includeLink, truncated }) {
               @{sub.user.name}<Badges badgeClassName='fill-muted' height={12} width={12} user={sub.user} />
             </Link>
             <span> on </span>
-            <span className='font-bold' suppressHydrationWarning>{new Date(sub.createdAt).toDateString()}</span>
+            <span className='font-semibold' suppressHydrationWarning>{new Date(sub.createdAt).toDateString()}</span>
           </div>}
         <div className='flex flex-wrap'>
           <div className='text-muted'>
             <span>post cost </span>
-            <span className='font-bold'>{numWithUnits(sub.baseCost)}</span>
+            <span className='font-semibold'>{numWithUnits(sub.baseCost)}</span>
           </div>
           <span className='px-1'> \ </span>
           <div className='text-muted'>
             <span>reply cost </span>
-            <span className='font-bold'>{numWithUnits(sub.replyCost)}</span>
+            <span className='font-semibold'>{numWithUnits(sub.replyCost)}</span>
           </div>
         </div>
         {/* TODO: Show custom domain if it exists */}

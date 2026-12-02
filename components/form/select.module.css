@@ -5,7 +5,7 @@
   display: inline-block;
   background-color: var(--sn-click-to-context-color);
   color: var(--sn-dropdown-item-color);
-  font-weight: bold;
+  font-weight: 600;
   font-size: .7875rem;
   border: none;
   border-radius: .375rem;

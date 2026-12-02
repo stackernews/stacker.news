@@ -38,7 +38,7 @@ export function DiscussionForm ({
         topLevel
         label={<>{textLabel} <small className='text-muted ms-2'>optional</small></>}
         name='text'
-        minRows={6}
+        minRows={5}
         hint={EditInfo}
       />
       <AdvPostForm storageKeyPrefix={storageKeyPrefix} item={item} />

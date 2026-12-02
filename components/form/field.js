@@ -4,7 +4,7 @@ import styles from './field.module.css'
 // keep in sync with the Button sizes or input groups misalign
 const SIZES = {
   sm: 'px-2 py-1 text-sm',
-  md: 'px-4 py-1.5 text-base'
+  md: 'px-4 py-1.5 text-base leading-6.5'
 }
 
 export const inputClasses = ({ valid, size = 'md', className } = {}) =>

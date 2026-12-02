@@ -1,9 +1,9 @@
 @layer components {
 
-/* scale with the surrounding text */
 .badge {
-  font-size: .75em;
-  padding: .35em .65em;
+  font-size: .75rem;
+  line-height: 1rem;
+  padding: 0 .375rem;
   color: var(--sn-badge-color, #fff);
   background-color: var(--sn-badge-bg, transparent);
 }

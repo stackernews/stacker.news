@@ -61,8 +61,8 @@ export default function Referrals ({ ssrData }) {
 
   return (
     <CenterLayout footerLinks>
-      <div className='font-bold text-muted text-center pt-12 pb-4 flex items-center justify-center flex-wrap'>
-        <h4 className='font-bold text-muted text-center flex items-center justify-center'>
+      <div className='font-semibold text-muted text-center pt-12 pb-4 flex items-center justify-center flex-wrap'>
+        <h4 className='font-semibold text-muted text-center flex items-center justify-center'>
           {numWithUnits(totalSats, { abbreviate: false })} in the last
           <Select
             groupClassName='mb-0 mx-2'

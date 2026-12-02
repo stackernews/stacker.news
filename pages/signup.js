@@ -18,7 +18,7 @@ function SignUpHeader ({ domainData }) {
       <h3 className='w-full pb-2'>
         Sign up {domainData && ` to ${domainData.title}`}
       </h3>
-      <div className='font-bold text-muted w-full text-start pb-6 leading-normal'>We saved you a seat, pardner.</div>
+      <div className='font-semibold text-muted w-full text-start pb-6 leading-normal'>We saved you a seat, pardner.</div>
     </>
   )
 }
@@ -27,7 +27,7 @@ function SignUpFooter ({ callbackUrl, domain }) {
   const query = { ...(domain && { domain }), callbackUrl }
 
   return (
-    <small className='font-bold text-muted pt-6'>Been here before? <Link href={{ pathname: '/login', query }}>log in</Link></small>
+    <small className='font-semibold text-muted pt-6'>Been here before? <Link href={{ pathname: '/login', query }}>log in</Link></small>
   )
 }
 

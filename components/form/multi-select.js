@@ -59,14 +59,14 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                           ? (
                             <button
                               type='button'
-                              className='font-bold text-[85%] px-1.5 py-0.5'
+                              className='font-semibold text-xs px-1.5 py-0.5'
                               onMouseDown={e => { e.preventDefault(); e.stopPropagation() }}
                               onClick={e => { e.stopPropagation(); onValueClick(v) }}
                             >
                               {v}
                             </button>
                             )
-                          : <span className='font-bold text-[85%] px-1.5 py-0.5'>{v}</span>}
+                          : <span className='font-semibold text-xs px-1.5 py-0.5'>{v}</span>}
                         <Combobox.ChipRemove aria-label={`remove ${v}`} className='flex items-center px-1 max-md:px-2 max-md:py-1.5'>
                           <CloseIcon width={14} height={14} className='fill-muted' />
                         </Combobox.ChipRemove>

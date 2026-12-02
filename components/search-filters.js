@@ -45,7 +45,7 @@ export default function SearchFilters () {
   }
 
   return (
-    <div className='flex flex-wrap items-center gap-x-2 my-2 text-muted font-bold'>
+    <div className='flex flex-wrap items-center gap-x-2 my-2 text-muted font-semibold'>
       <div className='flex flex-wrap items-center gap-x-1.5 gap-y-2 mb-2'>
         <FilterSelect
           name='what'

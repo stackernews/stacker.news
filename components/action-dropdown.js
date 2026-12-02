@@ -9,7 +9,8 @@ export default function ActionDropdown ({ children, positionMethod }) {
   }
   return (
     <Menu className={classNames('pointer', styles.dropdown)}>
-      <MenuTrigger aria-label='item actions' nativeButton={false} render={<span><MoreIcon className='fill-muted ms-1' height={16} width={16} /></span>} />
+      {/* keep the page's text selection for quote reply; preventing pointerdown instead would suppress base ui's mousedown open */}
+      <MenuTrigger aria-label='item actions' nativeButton={false} onMouseDown={e => e.preventDefault()} render={<span><MoreIcon className='fill-muted ms-1' height={16} width={16} /></span>} />
       <MenuPopup positionMethod={positionMethod}>{children}</MenuPopup>
     </Menu>
   )

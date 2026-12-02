@@ -5,7 +5,7 @@
 }
 
 .headline {
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 1.9rem;
   margin-bottom: var(--wt-gap-md);
@@ -43,14 +43,14 @@
 }
 .wordIndex {
   font-family: var(--sn-font-monospace);
-  font-size: 0.8rem;
+  font-size: .75rem;
   color: var(--sn-grey);
   min-width: 2ch;
   flex-shrink: 0;
 }
 .wordText {
   font-family: var(--sn-font-monospace);
-  font-size: 0.95rem;
+  font-size: .875rem;
   word-break: break-word;
 }
 .cardActions {
@@ -75,7 +75,7 @@
 }
 
 .footnote {
-  font-size: 0.8rem;
+  font-size: .75rem;
   color: var(--sn-grey);
   line-height: 1.5;
   max-width: 440px;
@@ -94,7 +94,7 @@
   background: transparent;
   color: var(--sn-grey);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -125,7 +125,7 @@
   border-radius: var(--wt-radius-sm);
   color: var(--sn-danger);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .confirmationErrorVisible {
@@ -136,7 +136,7 @@
   --surface-row-ring-color: var(--sn-danger);
 }
 .slotLabel {
-  font-size: 0.8rem;
+  font-size: .75rem;
   color: var(--sn-grey);
   flex-shrink: 0;
 }
@@ -161,7 +161,7 @@
   --chip-radius: var(--wt-radius-xs);
   --chip-padding: 0.45rem 0.9rem;
   --chip-color: var(--sn-body-color);
-  font-size: 0.9rem;
+  font-size: .875rem;
   cursor: pointer;
 }
 .bankChipUsed {
@@ -183,7 +183,7 @@
   -webkit-text-security: disc;
 }
 .counter {
-  font-size: 0.8rem;
+  font-size: .75rem;
   color: var(--sn-grey);
 }
 @media (max-width: 575px) {

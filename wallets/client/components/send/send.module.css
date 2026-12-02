@@ -32,7 +32,7 @@
 }
 .detectedValue {
   min-width: 0;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -57,7 +57,7 @@
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.75rem;
   background: linear-gradient(to bottom, rgb(0 0 0 / 75%), transparent);
-  font-weight: 800;
+  font-weight: 600;
 }
 .scannerStage {
   flex: 1;
@@ -115,8 +115,8 @@
 }
 .scannerHint {
   color: rgb(255 255 255 / 72%);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: .875rem;
+  font-weight: 600;
   text-align: center;
 }
 .scannerError {
@@ -126,7 +126,7 @@
   height: 100%;
   padding: 2rem;
   color: rgb(255 255 255 / 75%);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -138,8 +138,8 @@
   margin-top: 0.75rem;
 }
 .toggleChipLabel {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: .75rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
@@ -164,8 +164,8 @@
   gap: 0.65rem;
 }
 .maxFeeLabel {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1;
 }
@@ -178,12 +178,12 @@
 }
 .maxFeeAmount {
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.04em;
 }
 .maxFeeUnit {
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .maxFeeIcon {
   margin-left: 0.15rem;
@@ -194,7 +194,7 @@
   min-width: 180px;
 }
 .submit small {
-  font-size: 0.875em;
+  font-size: .75rem;
   font-weight: 400;
 }
 .footer {

@@ -10,7 +10,7 @@
   border: 0;
   background: transparent;
   color: var(--text-button-color, var(--sn-grey));
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--text-button-line-height, normal);
   text-decoration: none;
   --focus-ring-offset: 4px;
@@ -50,7 +50,7 @@
   border-radius: var(--chip-radius, var(--wt-radius-pill));
   background: var(--chip-bg, var(--sn-body-bg));
   color: var(--chip-color, var(--sn-grey));
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 .chip:hover,
@@ -94,7 +94,7 @@
 
 .walletRowMeta {
   gap: var(--wt-gap-xs);
-  font-size: 0.8rem;
+  font-size: .75rem;
   line-height: 1.2;
 }
 

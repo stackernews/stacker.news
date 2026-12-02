@@ -21,7 +21,7 @@ export function SelectedWalletPanel ({ entry, templates }) {
   return (
     <div className={classNames(styles.panel, styles.walletMainFlushChild, 'flex flex-col items-center')}>
       <div className='w-full hidden md:flex items-start justify-between gap-6'>
-        <div className={classNames(styles.selectedWalletIdentity, 'inline-flex items-center font-bold')}>
+        <div className={classNames(styles.selectedWalletIdentity, 'inline-flex items-center font-semibold')}>
           <WalletIcon entry={entry} />
           {spec.showName && <span>{entry.name}</span>}
         </div>
@@ -54,7 +54,7 @@ export function WalletDetailsList ({ entry, onSelect }) {
   return (
     <div className={styles.stackSection}>
       {items.map(item => (
-        <Link key={item.key} href={item.href} className={classNames(styles.surfaceRow, styles.surfaceRowHover, 'flex items-center font-bold')} onClick={onSelect}>
+        <Link key={item.key} href={item.href} className={classNames(styles.surfaceRow, styles.surfaceRowHover, 'flex items-center font-semibold')} onClick={onSelect}>
           {item.label}
         </Link>
       ))}

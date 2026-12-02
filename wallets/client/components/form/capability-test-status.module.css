@@ -4,7 +4,7 @@
 
 .status {
   padding-top: 0.15rem;
-  font-size: 0.9rem;
+  font-size: .875rem;
   color: var(--state-color, var(--sn-grey));
 }
 .tested {

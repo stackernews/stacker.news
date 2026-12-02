@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import Tooltip from '@/components/ui/tooltip'
 import CowboyHatIcon from '@/svgs/cowboy.svg'
@@ -82,21 +81,13 @@ export default function Badges ({ user, badge, bot, showWalletBadges, interactiv
 }
 
 function SNBadge ({ user, badge, overlayText, badgeClassName, IconForBadge, height = 16, width = 16, sizeDelta = 0, style, interactive }) {
-  let Wrapper = Fragment
-
-  if (overlayText) {
-    Wrapper = ({ children }) => (
-      <BadgeTooltip overlayText={overlayText} interactive={interactive}>{children}</BadgeTooltip>
-    )
-  }
-
   return (
-    <Wrapper>
+    <BadgeTooltip overlayText={overlayText} interactive={interactive}>
       <span className='inline-flex items-center justify-center' style={style}>
         <IconForBadge className={badgeClassName} height={height + sizeDelta} width={width + sizeDelta} />
         <span className='sr-only'>{overlayText}</span>
       </span>
-    </Wrapper>
+    </BadgeTooltip>
   )
 }
 

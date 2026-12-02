@@ -13,7 +13,7 @@
 }
 
 .grey {
-  --sn-badge-color: var(--sn-grey);
+  --sn-badge-color: var(--sn-body-secondary-color);
   --sn-badge-bg: var(--sn-click-to-context-color);
 }
 

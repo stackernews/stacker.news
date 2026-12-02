@@ -75,9 +75,12 @@ html, body {
   }
 }
 
+/* layered so module rules (notification .fresh/.reply corners) can override the radius */
+@layer base {
 .clickToContext {
   border-radius: 0.4rem;
   cursor: pointer;
+}
 }
 
 .clickToContext:hover {

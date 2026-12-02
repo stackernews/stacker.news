@@ -25,8 +25,8 @@
   margin: 0;
   color: var(--sn-grey);
   cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: .75rem;
+  font-weight: 600;
   line-height: 1;
 }
 .toggleLabel {

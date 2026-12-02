@@ -57,7 +57,7 @@ function WalletDetailHeader ({ wallet, title }) {
   return (
     <header className={styles.walletPageHeading}>
       <h1>{title}</h1>
-      <div className={classNames(styles.walletActionWallet, 'inline-flex items-center text-muted font-bold')}>
+      <div className={classNames(styles.walletActionWallet, 'inline-flex items-center text-muted font-semibold')}>
         <WalletLayoutImageOrName name={wallet.name} height='24px' />
       </div>
     </header>
@@ -96,7 +96,7 @@ export function WalletPageHeading ({ title, wallet, identity, aside, href }) {
       <div className={styles.walletPageHeading}>
         <h1>{title}</h1>
         {identityNode && (
-          <div className={classNames(styles.walletActionWallet, 'inline-flex items-center text-muted font-bold')}>
+          <div className={classNames(styles.walletActionWallet, 'inline-flex items-center text-muted font-semibold')}>
             {href ? <Link href={href} className='text-reset'>{identityNode}</Link> : identityNode}
           </div>
         )}
@@ -143,7 +143,7 @@ export function WalletGuide ({ name }) {
   if (!guideUrl) return null
 
   return (
-    <Link href={guideUrl} className='text-center text-reset font-bold underline' target='_blank' rel='noreferrer'>
+    <Link href={guideUrl} className='text-center text-reset font-semibold underline' target='_blank' rel='noreferrer'>
       <InfoIcon width={18} height={18} className='mx-1' />
       guide
     </Link>

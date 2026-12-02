@@ -19,7 +19,7 @@ export function BalanceRow ({ balanceState }) {
     } else {
       content = (
         <span
-          className={classNames('font-bold text-warning', error === 'permanent' && 'text-danger')}
+          className={classNames('font-semibold text-warning', error === 'permanent' && 'text-danger')}
           title={message}
         >!
         </span>

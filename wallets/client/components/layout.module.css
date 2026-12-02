@@ -12,7 +12,7 @@
   margin: 0;
   color: var(--sn-body-color);
   font-size: clamp(2rem, 3.5vw, 2.9rem);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 0.95;
 }
 
@@ -109,13 +109,13 @@
 .walletActionAvailableAmount {
   color: var(--sn-body-color);
   font-size: clamp(1.25rem, 2.4vw, 1.65rem);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 0.95;
 }
 .walletActionAvailableLabel {
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: .75rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
   line-height: 1.1;
   margin-top: 0.18rem;
@@ -124,7 +124,7 @@
 .walletActionWallet {
   gap: var(--wt-gap-sm);
   min-width: 0;
-  font-size: 0.9rem;
+  font-size: .875rem;
 }
 
 @media (width < 768px) {

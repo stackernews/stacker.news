@@ -80,10 +80,6 @@
   box-shadow: var(--sn-focus-ring-success);
 }
 
-textarea.control {
-  line-height: 1rem;
-}
-
 textarea.passwordInput {
   resize: none;
 }

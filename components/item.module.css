@@ -64,14 +64,14 @@ a.title:visited {
 }
 
 .pin {
-    fill: #a5a5a5;
+    fill: var(--sn-icon-idle);
     margin-right: .4rem;
     margin-left: -.2rem;
     flex-shrink: 0;
 }
 
 .dontLike {
-    fill: #a5a5a5;
+    fill: var(--sn-icon-idle);
     flex-shrink: 0;
     cursor: pointer;
     margin-right: 2px;

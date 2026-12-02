@@ -42,7 +42,11 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
         <Combobox.Root
           multiple autoHighlight name={field.name} items={options} value={currentValue}
           open={open} onOpenChange={setOpen}
-          onValueChange={vals => { setOpen(false); helpers.setValue?.(vals); onChange?.(formik, vals) }}
+          onValueChange={(vals, { reason }) => {
+            // base ui clears every chip on escape while the popup is closed
+            if (reason === 'escape-key') return
+            setOpen(false); helpers.setValue?.(vals); onChange?.(formik, vals)
+          }}
         >
           <Combobox.InputGroup className={cn(inputClasses({ size, className }), 'flex items-center gap-1.5 cursor-text w-auto min-w-50', styles.control)} data-invalid={invalid ? '' : undefined}>
             <Combobox.Chips className='flex flex-wrap items-center gap-1.5 flex-1 min-w-0'>

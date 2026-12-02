@@ -107,8 +107,8 @@ export function InputInner ({
                 className={inputClasses({
                   valid: isValid,
                   size,
-                  // pe-10 makes room for the validation icon
-                  className: cn('flex-1 w-auto min-w-0', ((!hideError && invalid) || isValid) && 'pe-10', className)
+                  // leading-4 overrides text-base's line-height on textareas, pe-10 makes room for the validation icon
+                  className: cn('flex-1 w-auto min-w-0', as === 'textarea' && 'leading-4', ((!hideError && invalid) || isValid) && 'pe-10', className)
                 })}
               />
               {(isClient && clear && field.value && !props.readOnly) && (

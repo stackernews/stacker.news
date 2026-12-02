@@ -109,6 +109,9 @@ export default function useModal () {
               ref={popupRef}
               // focus the popup itself so we don't open a mobile keyboard or show a focus ring on open
               initialFocus={popupRef}
+              // showModal blurred the opener, so on close leave focus on the body instead of base ui's
+              // fallback, an element focused when some earlier popup opened (e.g. the search input)
+              finalFocus={false}
               className={cn(
                 styles.popup,
                 fullScreen && styles.fullScreen,

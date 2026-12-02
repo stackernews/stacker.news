@@ -29,6 +29,7 @@ export function useSubs ({ prependSubs = DEFAULT_PREPEND_SUBS, sub, filterSubs =
     ? {}
     : {
         pollInterval: EXTRA_LONG_POLL_INTERVAL_MS,
+        fetchPolicy: 'cache-and-network',
         nextFetchPolicy: 'cache-first'
       })
 

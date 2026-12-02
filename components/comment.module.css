@@ -17,14 +17,14 @@
 }
 
 .pin {
-    fill: #a5a5a5;
+    fill: var(--sn-icon-idle);
     margin-left: .2rem;
     margin-right: .3rem;
     flex-shrink: 0;
 }
 
 .dontLike {
-    fill: #a5a5a5;
+    fill: var(--sn-icon-idle);
     margin-right: 2px;
     margin-top: 9px;
     cursor: pointer;
@@ -68,6 +68,9 @@
 .children {
     margin-top: 0;
     margin-left: 15px;
+    /* swap the parent comment's two backgrounds, so replies alternate at every depth */
+    --sn-comment-ground-in: var(--sn-comment-ground-out);
+    --sn-comment-ground-out-in: var(--sn-comment-ground);
 }
 
 .comments {
@@ -110,7 +113,9 @@
     border-radius: .4rem;
     padding-top: .5rem;
     padding-left: .7rem;
-    background-color: var(--sn-comment-bg);
+    --sn-comment-ground: var(--sn-comment-ground-in, var(--sn-comment-ground-a));
+    --sn-comment-ground-out: var(--sn-comment-ground-out-in, var(--sn-comment-ground-b));
+    background-color: var(--sn-comment-ground);
 }
 
 .op {

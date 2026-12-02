@@ -1,7 +1,7 @@
 @layer components {
 
 .upvote {
-    fill: #a5a5a5;
+    fill: var(--sn-icon-idle);
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -62,7 +62,7 @@
 
 @keyframes pulse {
 	0% {
-		fill: #a5a5a5;
+		fill: var(--sn-icon-idle);
 	}
 }
 

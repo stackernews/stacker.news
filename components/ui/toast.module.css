@@ -151,7 +151,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;                      /* long bodies wrap instead of overflowing */
-  font-size: small;
+  font-size: .875rem;
 }
 
 .description {

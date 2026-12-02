@@ -28,8 +28,8 @@ export function UserAnalyticsHeader ({ pathname = null, label = 'for', sub }) {
   const when = router.query.when || 'day'
 
   return (
-    <div className='text-muted font-bold my-0 flex items-center flex-wrap'>
-      <div className='text-muted font-bold mb-2 flex items-center'>
+    <div className='text-muted font-semibold my-0 flex items-center flex-wrap'>
+      <div className='text-muted font-semibold mb-2 flex items-center'>
         {sub && (
           <>
             stacker analytics in

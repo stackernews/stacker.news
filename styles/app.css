@@ -203,6 +203,12 @@ html, body {
 
 .react-datepicker {
   background-color: var(--sn-input-bg) !important;
+  font-size: 0.75rem !important;
+}
+
+.react-datepicker__current-month {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
 }
 
 .react-datepicker__header {

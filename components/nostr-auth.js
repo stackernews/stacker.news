@@ -27,7 +27,7 @@ const sanitizeURL = (s) => {
 function NostrError ({ message }) {
   return (
     <>
-      <h4 className='font-bold text-danger pb-1'>error</h4>
+      <h4 className='font-semibold text-danger pb-1'>error</h4>
       <div className='text-muted pb-6'>{message}</div>
     </>
   )
@@ -207,7 +207,7 @@ export function NostrAuth ({ text, callbackUrl, multiAuth }) {
             >
               {text || 'Login'} with browser extension
             </Button>
-            <div className='text-center text-muted font-bold my-4'>or</div>
+            <div className='text-center text-muted font-semibold my-4'>or</div>
             <Form
               initial={{ token: '' }}
               onSubmit={values => {

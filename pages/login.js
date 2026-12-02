@@ -77,7 +77,7 @@ function LoginFooter ({ callbackUrl, domain }) {
   const query = { ...(domain && { domain }), callbackUrl }
 
   return (
-    <small className='font-bold text-muted pt-6'>New to town? <Link href={{ pathname: '/signup', query }}>sign up</Link></small>
+    <small className='font-semibold text-muted pt-6'>New to town? <Link href={{ pathname: '/signup', query }}>sign up</Link></small>
   )
 }
 
@@ -87,7 +87,7 @@ function LoginHeader ({ domainData }) {
       <h3 className='w-full pb-2'>
         Log in {domainData && ` to ${domainData.title}`}
       </h3>
-      <div className='font-bold text-muted w-full text-start pb-6 leading-normal'>Nothing wrestles up a smile like a familiar face.</div>
+      <div className='font-semibold text-muted w-full text-start pb-6 leading-normal'>Nothing wrestles up a smile like a familiar face.</div>
     </>
   )
 }

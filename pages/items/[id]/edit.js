@@ -55,7 +55,7 @@ function PostEditForm ({ item }) {
 
   const [,, editThreshold] = useCanEdit(item)
   const EditInfo = editThreshold && item.paidAt && !item.bio && !item.isJob
-    ? <div className='text-muted font-bold font-mono mt-1'><Countdown date={editThreshold} /></div>
+    ? <div className='text-muted font-semibold font-mono mt-1'><Countdown date={editThreshold} /></div>
     : null
 
   let FormType = DiscussionForm

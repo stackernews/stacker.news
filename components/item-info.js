@@ -387,7 +387,7 @@ export function PayInInfo ({ item, updatePayIn, disableRetry, setDisableRetry })
     <>
       <span> \ </span>
       <span
-        className='text-reset font-bold'
+        className='text-reset font-semibold'
         onClick={onClick}
       >
         <Component />
@@ -404,7 +404,7 @@ function EditInfo ({ item, edit, canEdit, setCanEdit, toggleEdit, editText, edit
       <>
         <span> \ </span>
         <span
-          className='text-reset pointer font-bold font-mono'
+          className='text-reset pointer font-semibold font-mono'
           onClick={() => toggleEdit ? toggleEdit() : router.push(`/items/${item.id}/edit`)}
         >
           <span>{editText || 'edit'} </span>
@@ -425,7 +425,7 @@ function EditInfo ({ item, edit, canEdit, setCanEdit, toggleEdit, editText, edit
       <>
         <span> \ </span>
         <span
-          className='text-reset pointer font-bold font-mono'
+          className='text-reset pointer font-semibold font-mono'
           onClick={() => toggleEdit ? toggleEdit() : router.push(`/items/${item.id}`)}
         >
           <span>cancel </span>

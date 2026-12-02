@@ -82,7 +82,7 @@ export function TerritoryBillingLine ({ sub }) {
   return (
     <div className='text-muted'>
       <span>billing {sub.billingAutoRenew ? 'automatically renews' : 'due'} </span>
-      <span className='font-bold' suppressHydrationWarning>{pastDue ? 'past due' : dueDate ? timeSince(dueDate) : 'never again'}</span>
+      <span className='font-semibold' suppressHydrationWarning>{pastDue ? 'past due' : dueDate ? timeSince(dueDate) : 'never again'}</span>
     </div>
   )
 }

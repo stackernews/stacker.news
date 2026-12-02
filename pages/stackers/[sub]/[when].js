@@ -82,20 +82,20 @@ function GrowthTotals ({ totals, sub }) {
     <div className='grid grid-cols-2 md:grid-cols-4 gap-x-6 my-6'>
       <div className='text-center mb-4'>
         <div className='text-muted small'>total stacked</div>
-        <div className='font-bold text-lg'>{numWithUnits(Math.floor(totals.stacking))}</div>
+        <div className='font-semibold text-lg'>{numWithUnits(Math.floor(totals.stacking))}</div>
       </div>
       <div className='text-center mb-4'>
         <div className='text-muted small'>total spent</div>
-        <div className='font-bold text-lg'>{numWithUnits(Math.floor(totals.spending))}</div>
+        <div className='font-semibold text-lg'>{numWithUnits(Math.floor(totals.spending))}</div>
       </div>
       <div className='text-center mb-4'>
         <div className='text-muted small'>spend actions</div>
-        <div className='font-bold text-lg'>{new Intl.NumberFormat().format(totals.items)}</div>
+        <div className='font-semibold text-lg'>{new Intl.NumberFormat().format(totals.items)}</div>
       </div>
       {sub === 'all' && totals.registrations !== null && (
         <div className='text-center mb-4'>
           <div className='text-muted small'>registrations</div>
-          <div className='font-bold text-lg'>{new Intl.NumberFormat().format(totals.registrations)}</div>
+          <div className='font-semibold text-lg'>{new Intl.NumberFormat().format(totals.registrations)}</div>
         </div>
       )}
     </div>
@@ -125,27 +125,27 @@ export default function Growth ({ ssrData }) {
       <GrowthTotals totals={growthTotals} sub={sub} />
       <div className='grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mt-4'>
         <div>
-          <div className='text-center text-muted font-bold'>sats stacked</div>
+          <div className='text-center text-muted font-semibold'>sats stacked</div>
           <WhenAreaChart data={stackingGrowth} />
         </div>
         <div>
-          <div className='text-center text-muted font-bold'>sats spent</div>
+          <div className='text-center text-muted font-semibold'>sats spent</div>
           <WhenAreaChart data={spendingGrowth} />
         </div>
         <div>
-          <div className='text-center text-muted font-bold'>unique stackers</div>
+          <div className='text-center text-muted font-semibold'>unique stackers</div>
           <WhenLineChart data={stackerGrowth} />
         </div>
         <div>
-          <div className='text-center text-muted font-bold'>unique spenders</div>
+          <div className='text-center text-muted font-semibold'>unique spenders</div>
           <WhenLineChart data={spenderGrowth} />
         </div>
         <div>
-          <div className='text-center text-muted font-bold'>spend counts</div>
+          <div className='text-center text-muted font-semibold'>spend counts</div>
           <WhenLineChart data={itemGrowth} />
         </div>
         <div>
-          {sub === 'all' && <div className='text-center text-muted font-bold'>registrations</div>}
+          {sub === 'all' && <div className='text-center text-muted font-semibold'>registrations</div>}
           <WhenAreaChart data={registrationGrowth} />
         </div>
       </div>

@@ -12,14 +12,14 @@
 }
 
 .username {
-    font-weight: bold;
+    font-weight: 600;
     font-size: 150%;
     line-height: 1.25rem;
     display: flex;
 }
 
 .social {
-    font-weight: bold;
+    font-weight: 600;
     display: flex;
     align-items: center;
 }
@@ -36,7 +36,7 @@
 .hidden::after {
     content: 'only visible to you';
     position: absolute;
-    font-size: 75%;
+    font-size: .75rem;
     bottom: 0;
     left: 0;
     padding: .05rem .5rem;

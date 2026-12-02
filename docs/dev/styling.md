@@ -34,7 +34,7 @@ utilities.
 `cn()` combines conditional class names and resolves Tailwind conflicts. Standard
 Tailwind groups already recognize theme classes such as `text-primary`.
 Extend `tailwind-merge` only for custom utility names that it cannot classify, such
-as `text-reset` or `font-bolder`.
+as `text-reset` or `text-touch`.
 
 ## Where styles belong
 

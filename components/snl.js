@@ -25,7 +25,7 @@ export default function Snl ({ ignorePreference }) {
   return (
     <div className='flex'>
       <Alert
-        variant='info' className='font-bold mb-4 flex items-center'
+        variant='info' className='font-semibold mb-4 flex items-center'
         onClose={() => {
           setShow(undefined)
           window.localStorage.setItem('snl', new Date())

@@ -60,7 +60,7 @@ export default function CommentEdit ({ comment, editThreshold, onSuccess, onCanc
         >
           <SNInput
             name='text'
-            minRows={6}
+            minRows={5}
             autoFocus
             required
           />

@@ -113,7 +113,7 @@ export default function PayBounty ({ children, item }) {
       className={styles.pay} onClick={() => {
         showModal(onClose => (
           <>
-            <div className='text-center font-bold text-muted'>
+            <div className='text-center font-semibold text-muted'>
               Pay this bounty to {item.user.name}?
             </div>
             <div className='text-center text-muted mt-2'>

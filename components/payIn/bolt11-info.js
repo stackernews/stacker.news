@@ -156,7 +156,7 @@ function NostrZapRequest ({ zap }) {
 
   return (
     <ExpandableDetailPill label='Nostr zap request' icon={<NostrIcon width={16} height={16} className='fill-nostr' />}>
-      <div className='font-bold text-nostr small'>
+      <div className='font-semibold text-nostr small'>
         from{' '}
         <Link className='text-reset underline' target='_blank' href={`https://njump.me/${npub}`} rel='noreferrer nofollow noopener'>
           {npub.slice(0, 10)}...

@@ -119,10 +119,7 @@ const normalizeColorOverride = (value, fallback) =>
   value && value !== fallback ? value : null
 
 const SectionHeading = ({ children, className = '' }) => (
-  <div
-    className={`text-muted uppercase mt-6 mb-2 ${className}`}
-    style={{ fontWeight: 'bold', fontSize: '82%', letterSpacing: '0.04em' }}
-  >
+  <div className={`text-muted uppercase mt-6 mb-2 text-xs font-semibold tracking-[.04em] ${className}`}>
     {children}
   </div>
 )
@@ -261,7 +258,7 @@ export default function TerritoryBranding ({ sub }) {
       <AccordionItem
         show={hasDomain}
         keepMounted // preserve unsaved domain and branding while collapsed
-        header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>advanced</div>}
+        header={<div className='text-xs font-semibold'>advanced</div>}
         body={
           <>
             <TerritoryDomains

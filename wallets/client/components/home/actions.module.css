@@ -23,7 +23,7 @@
   padding: 1rem 0 1.25rem;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .bar {
     width: 100%;
     margin: auto 0 0;

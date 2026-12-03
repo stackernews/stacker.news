@@ -110,7 +110,7 @@
   background: var(--sn-body-bg);
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .formResponsiveReset :global(input),
   .formResponsiveReset :global(textarea),
   .formResponsiveReset :global(select) {

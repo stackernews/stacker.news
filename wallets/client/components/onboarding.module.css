@@ -141,7 +141,7 @@
   gap: 0.75rem;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .page {
     justify-content: flex-start;
     gap: 2rem;

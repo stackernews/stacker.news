@@ -99,9 +99,9 @@ height (`h-8`), so a menu opens the same distance below the bar from any of them
 Modules define appearance and transitions. Base UI handles focus, dismissal,
 keyboard navigation, and delayed unmounting where supported. Menu, popover, and
 tooltip components add the shared `motion` class from `popup-motion.module.css`
-in JavaScript; tooltip retains its instant-open override. Menus and the mention
-and suggest listboxes share `menuClasses()` and `itemClasses()` from
-`components/ui/menu.js`; a `MenuItem` takes an `icon`, a `trailing` hint and a
+in JavaScript; tooltip retains its instant-open override. Menus, the mention and
+suggest listboxes, and combobox popups share `menuClasses()` and `itemClasses()`
+from `components/ui/menu.js`; a `MenuItem` takes an `icon`, a `trailing` hint and a
 `tone` (`danger` or `zap`). Close buttons use `closeClasses()` from
 `components/ui/close.js`.
 

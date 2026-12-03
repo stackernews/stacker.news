@@ -138,15 +138,19 @@ async function loadSatsFilters (me, userLoader) {
 // Each returns { filters: [...], queries: [...] } for spreading into
 // the filter and termQuery arrays.
 
-function nymClauses (nym) {
+async function nymClauses (nym, models) {
   if (!nym) return { filters: [], queries: [] }
   const name = nym.slice(1).toLowerCase()
   if (!name) return { filters: [], queries: [] } // guard: bare "@" with no name
-  const pattern = `*${name}*`
+  // a real nym means that stacker only; anything else is probably a partial or misspelled nym,
+  // so match it as a substring. users.name is citext, so this lookup ignores case
+  const exists = await models.user.findUnique({ where: { name }, select: { id: true } })
   // Strict author-only filter for @nym searches.
   // case_insensitive: keyword field stores original case; queries are lowercased
   return {
-    filters: [{ wildcard: { 'user.name': { value: pattern, case_insensitive: true } } }],
+    filters: [exists
+      ? { term: { 'user.name': { value: name, case_insensitive: true } } }
+      : { wildcard: { 'user.name': { value: `*${name}*`, case_insensitive: true } } }],
     queries: []
   }
 }
@@ -864,7 +868,7 @@ export default {
       const neuralText = [(spellCorrected || query), ...quotes].filter(Boolean).join(' ').trim().slice(0, MAX_NEURAL_TEXT_LENGTH)
 
       const { postsSatsFilter, commentsSatsFilter } = await loadSatsFilters(me, userLoader)
-      const nymParts = nymClauses(nym)
+      const nymParts = await nymClauses(nym, models)
       const territoryParts = territoryClauses(territory)
       const quoteParts = quoteClauses(quotes)
 
@@ -1004,7 +1008,7 @@ export default {
       }
     },
 
-    quickSearch: async (parent, { q }, { me, search, userLoader }) => {
+    quickSearch: async (parent, { q }, { me, models, search, userLoader }) => {
       await validateSchema(searchSchema, { q })
 
       const { query, quotes, nym, url, territory } = queryParts(q)
@@ -1013,11 +1017,12 @@ export default {
       if (should.length === 0) return { posts: [], comments: [] }
 
       const { postsSatsFilter, commentsSatsFilter } = await loadSatsFilters(me, userLoader)
+      const nymParts = await nymClauses(nym, models)
       const filtersFor = what => [
         typeFilter(what, me?.id),
         statusFilter(),
         satsInvestmentFilter({ what, postsSatsFilter, commentsSatsFilter, meId: me?.id }),
-        ...nymClauses(nym).filters,
+        ...nymParts.filters,
         ...territoryClauses(territory).filters,
         ...quoteParts.filters
       ].filter(Boolean)

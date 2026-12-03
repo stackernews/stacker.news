@@ -91,12 +91,37 @@ the component you're working on.
 Popups, including navigation menus, render into `body` through portals. Base UI
 positions each popup relative to its trigger.
 
+Popups without an arrow (menus, comboboxes, the search panel) open
+`DROPDOWN_OFFSET` (6 px) from their trigger; arrowed ones open their arrow's
+height away, so the tip touches the trigger. Controls in one bar share one
+height (`h-8`), so a menu opens the same distance below the bar from any of them.
+
 Modules define appearance and transitions. Base UI handles focus, dismissal,
 keyboard navigation, and delayed unmounting where supported. Menu, popover, and
 tooltip components add the shared `motion` class from `popup-motion.module.css`
-in JavaScript; tooltip retains its instant-open override. Compact account/editor
-menu items use `MenuItem variant='compact'` and `MenuItemText`. Close buttons use
-`closeClasses()` from `components/ui/close.js`.
+in JavaScript; tooltip retains its instant-open override. Menus and the mention
+and suggest listboxes share `menuClasses()` and `itemClasses()` from
+`components/ui/menu.js`; a `MenuItem` takes an `icon` and a `trailing` hint.
+Close buttons use `closeClasses()` from `components/ui/close.js`.
+
+### Menu groups and icons
+
+Wrap a menu's rows in `MenuGroup`s; the hairline between two groups comes from
+CSS, and a group whose rows all render nothing takes no space. Item menus keep
+their groups in this order, showing only the ones that have rows:
+
+- about the item: copy link, crosspost, nostr note, details, opentimestamp, view payment
+- for you: quote reply, bookmark, subscribe
+- your judgment: downzap or zap, mute territory, mute stacker
+- manage: pin
+- delete
+
+Territory and profile menus follow the same order, so mute always ends them.
+
+Icons go on every row of a group or on none, and only where the icon is the
+thing the row picks: an avatar or an editor format. Rows that
+act (subscribe, mute, delete) are words. A `MenuItem` with `target='_blank'`
+ends in an arrow on its own, so every row that opens another site shows it.
 
 ### Shared arrows
 

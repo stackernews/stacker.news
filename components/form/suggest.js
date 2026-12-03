@@ -3,7 +3,7 @@ import { useLazyQuery } from '@apollo/client/react'
 import { USER_SUGGESTIONS } from '@/fragments/users'
 import { isAbortError } from '@/lib/error'
 import { cn } from '@/lib/cn'
-import { menuClasses, itemClasses } from '@/components/ui/menu'
+import { menuClasses, ListboxOption } from '@/components/ui/menu'
 import { FormGroup } from './field'
 import { InputInner } from './input'
 
@@ -79,16 +79,15 @@ export function InputUserSuggest ({ label, groupClassName, ...props }) {
             className={cn(menuClasses(), 'absolute start-0 top-0 z-dropdown')}
           >
             {suggestions.array.map((v, i) =>
-              <div
+              <ListboxOption
                 id={`${listboxId}-${i}`}
                 key={v.name}
-                role='option'
-                aria-selected={suggestions.index === i}
-                className={itemClasses({ active: suggestions.index === i })}
+                highlighted={suggestions.index === i}
+                onMouseEnter={() => setSuggestions(suggestions => ({ ...suggestions, index: i }))}
                 onClick={() => select(v.name)}
               >
-                {v.name}
-              </div>)}
+                @{v.name}
+              </ListboxOption>)}
           </div>
         </div>
       )}

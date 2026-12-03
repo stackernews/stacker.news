@@ -329,6 +329,8 @@ export default {
         return true
       }
 
+      const itemSortTimeSql = Prisma.sql`COALESCE("Item"."paidAt", "Item".created_at)`
+
       const [newUserSubs] = await models.$queryRaw(Prisma.sql`
         SELECT EXISTS(
           SELECT *
@@ -336,11 +338,12 @@ export default {
           JOIN "Item" ON "UserSubscription"."followeeId" = "Item"."userId"
           ${whereSql(
             Prisma.sql`"UserSubscription"."followerId" = ${me.id}::INTEGER`,
-            Prisma.sql`"Item".created_at > ${lastChecked}::TIMESTAMP`,
+            Prisma.sql`${itemSortTimeSql} > ${lastChecked}::TIMESTAMP`,
             Prisma.sql`(
-              ("Item"."parentId" IS NULL AND "UserSubscription"."postsSubscribedAt" IS NOT NULL AND "Item".created_at >= "UserSubscription"."postsSubscribedAt")
-              OR ("Item"."parentId" IS NOT NULL AND "UserSubscription"."commentsSubscribedAt" IS NOT NULL AND "Item".created_at >= "UserSubscription"."commentsSubscribedAt")
+              ("Item"."parentId" IS NULL AND "UserSubscription"."postsSubscribedAt" IS NOT NULL AND ${itemSortTimeSql} >= "UserSubscription"."postsSubscribedAt")
+              OR ("Item"."parentId" IS NOT NULL AND "UserSubscription"."commentsSubscribedAt" IS NOT NULL AND ${itemSortTimeSql} >= "UserSubscription"."commentsSubscribedAt")
             )`,
+            Prisma.sql`"Item"."deletedAt" IS NULL`,
             paidItemSql(me),
             activeOrMineSql(me),
             itemFilter,
@@ -357,9 +360,11 @@ export default {
           JOIN "Item" ON "Item"."subNames" @> ARRAY["SubSubscription"."subName"]::CITEXT[]
           ${whereSql(
             Prisma.sql`"SubSubscription"."userId" = ${me.id}::INTEGER`,
-            Prisma.sql`"Item".created_at > ${lastChecked}::TIMESTAMP`,
+            Prisma.sql`${itemSortTimeSql} > ${lastChecked}::TIMESTAMP`,
+            Prisma.sql`${itemSortTimeSql} >= "SubSubscription".created_at`,
             Prisma.sql`"Item"."parentId" IS NULL`,
             Prisma.sql`"Item"."userId" <> ${me.id}::INTEGER`,
+            Prisma.sql`"Item"."deletedAt" IS NULL`,
             paidItemSql(me),
             activeOrMineSql(me),
             itemFilter,

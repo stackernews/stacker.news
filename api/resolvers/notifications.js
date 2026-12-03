@@ -81,6 +81,16 @@ export default {
 
       const queries = []
 
+      const itemFilter = await filterSql(null, null, null, ctx)
+      const itemVisibilityFilters = [
+        Prisma.sql`"Item"."deletedAt" IS NULL`,
+        paidItemSql(me),
+        itemFilter,
+        muteSql(me),
+        activeOrMineSql(me)
+      ]
+      const itemSortTimeSql = Prisma.sql`COALESCE("Item"."paidAt", "Item".created_at)`
+
       const itemDrivenQueries = []
 
       // Thread subscriptions
@@ -94,7 +104,8 @@ export default {
             Prisma.sql`r.created_at >= "ThreadSubscription".created_at`,
             Prisma.sql`r.created_at < ${decodedCursor.time}::TIMESTAMP`,
             Prisma.sql`r."userId" <> ${me.id}::INTEGER`,
-            meFull.noteAllDescendants ? null : Prisma.sql`r.level = 1`
+            meFull.noteAllDescendants ? null : Prisma.sql`r.level = 1`,
+            ...itemVisibilityFilters
           )}
           ORDER BY "sortTime" DESC
           LIMIT ${LIMIT}::INTEGER`
@@ -103,18 +114,19 @@ export default {
       // User subscriptions
       // Only include posts or comments created after the corresponding subscription was enabled, not _all_ from history
       itemDrivenQueries.push(
-        Prisma.sql`SELECT "Item".*, "Item".created_at AS "sortTime", ${'FollowActivity'}::TEXT AS type
+        Prisma.sql`SELECT "Item".*, ${itemSortTimeSql} AS "sortTime", ${'FollowActivity'}::TEXT AS type
           FROM "Item"
           JOIN "UserSubscription" ON "Item"."userId" = "UserSubscription"."followeeId"
           ${whereSql(
-            Prisma.sql`"Item".created_at < ${decodedCursor.time}::TIMESTAMP`,
+            Prisma.sql`${itemSortTimeSql} < ${decodedCursor.time}::TIMESTAMP`,
             Prisma.sql`"UserSubscription"."followerId" = ${me.id}::INTEGER`,
             Prisma.sql`(
-              ("Item"."parentId" IS NULL AND "UserSubscription"."postsSubscribedAt" IS NOT NULL AND "Item".created_at >= "UserSubscription"."postsSubscribedAt")
-              OR ("Item"."parentId" IS NOT NULL AND "UserSubscription"."commentsSubscribedAt" IS NOT NULL AND "Item".created_at >= "UserSubscription"."commentsSubscribedAt")
-            )`
+              ("Item"."parentId" IS NULL AND "UserSubscription"."postsSubscribedAt" IS NOT NULL AND ${itemSortTimeSql} >= "UserSubscription"."postsSubscribedAt")
+              OR ("Item"."parentId" IS NOT NULL AND "UserSubscription"."commentsSubscribedAt" IS NOT NULL AND ${itemSortTimeSql} >= "UserSubscription"."commentsSubscribedAt")
+            )`,
+            ...itemVisibilityFilters
           )}
-          ORDER BY "sortTime" DESC
+          ORDER BY "sortTime" DESC, "Item".id DESC
           LIMIT ${LIMIT}::INTEGER`
       )
 
@@ -122,7 +134,7 @@ export default {
       // Gate the time-ordered item scan on a non-empty subscription set and
       // bound it to the oldest possible territory notification.
       itemDrivenQueries.push(
-        Prisma.sql`SELECT "TerritoryItem".*, "TerritoryItem".created_at AS "sortTime", ${'TerritoryPost'}::TEXT AS type
+        Prisma.sql`SELECT "TerritoryItem".*, COALESCE("TerritoryItem"."paidAt", "TerritoryItem".created_at) AS "sortTime", ${'TerritoryPost'}::TEXT AS type
           FROM (
             SELECT MIN(created_at) AS "oldestCreatedAt"
             FROM "SubSubscription"
@@ -139,16 +151,17 @@ export default {
                 ON "SubSubscription"."userId" = ${me.id}::INTEGER
                 AND "SubSubscription"."subName" = "ItemSub"."subName"
               WHERE "ItemSub"."itemId" = "Item".id
-              AND "Item".created_at >= "SubSubscription".created_at
+              AND ${itemSortTimeSql} >= "SubSubscription".created_at
               LIMIT 1
             ) "SubscribedTerritory" ON true
             ${whereSql(
-              Prisma.sql`"Item".created_at < ${decodedCursor.time}::TIMESTAMP`,
-              Prisma.sql`"Item".created_at >= "TerritorySubscriptionBounds"."oldestCreatedAt"`,
+              Prisma.sql`${itemSortTimeSql} < ${decodedCursor.time}::TIMESTAMP`,
+              Prisma.sql`${itemSortTimeSql} >= "TerritorySubscriptionBounds"."oldestCreatedAt"`,
               Prisma.sql`"Item"."userId" <> ${me.id}::INTEGER`,
-              Prisma.sql`"Item"."parentId" IS NULL`
+              Prisma.sql`"Item"."parentId" IS NULL`,
+              ...itemVisibilityFilters
             )}
-            ORDER BY "Item".created_at DESC
+            ORDER BY ${itemSortTimeSql} DESC, "Item".id DESC
             LIMIT ${LIMIT}::INTEGER
           ) "TerritoryItem"`
       )
@@ -160,9 +173,10 @@ export default {
             FROM "Mention"
             JOIN "Item" ON "Mention"."itemId" = "Item".id
             ${whereSql(
-              Prisma.sql`"Item".created_at < ${decodedCursor.time}::TIMESTAMP`,
+              Prisma.sql`"Mention".created_at < ${decodedCursor.time}::TIMESTAMP`,
               Prisma.sql`"Mention"."userId" = ${me.id}::INTEGER`,
-              Prisma.sql`"Item"."userId" <> ${me.id}::INTEGER`
+              Prisma.sql`"Item"."userId" <> ${me.id}::INTEGER`,
+              ...itemVisibilityFilters
             )}
             ORDER BY "sortTime" DESC
             LIMIT ${LIMIT}::INTEGER`
@@ -171,13 +185,14 @@ export default {
       // item mentions
       if (meFull.noteItemMentions) {
         itemDrivenQueries.push(
-          Prisma.sql`SELECT "Referrer".*, "ItemMention".created_at AS "sortTime", ${'ItemMention'}::TEXT AS type
+          Prisma.sql`SELECT "Item".*, "ItemMention".created_at AS "sortTime", ${'ItemMention'}::TEXT AS type
             FROM "ItemMention"
-            JOIN "Item" "Referrer" ON "ItemMention"."referrerId" = "Referrer".id
+            JOIN "Item" ON "ItemMention"."referrerId" = "Item".id
             ${whereSql(
               Prisma.sql`"ItemMention".created_at < ${decodedCursor.time}::TIMESTAMP`,
-              Prisma.sql`"Referrer"."userId" <> ${me.id}::INTEGER`,
-              Prisma.sql`"ItemMention"."refereeUserId" = ${me.id}::INTEGER`
+              Prisma.sql`"Item"."userId" <> ${me.id}::INTEGER`,
+              Prisma.sql`"ItemMention"."refereeUserId" = ${me.id}::INTEGER`,
+              ...itemVisibilityFilters
             )}
             ORDER BY "sortTime" DESC
             LIMIT ${LIMIT}::INTEGER`
@@ -191,13 +206,7 @@ export default {
           FROM (
             ${Prisma.join(itemDrivenQueries.map(query => Prisma.sql`(${query})`), ' UNION ALL ')}
           ) as "Item"
-          ${whereSql(
-            Prisma.sql`"Item".created_at < ${decodedCursor.time}::TIMESTAMP`,
-            Prisma.sql`"Item"."deletedAt" IS NULL`,
-            paidItemSql(me),
-            await filterSql(null, null, null, ctx),
-            muteSql(me),
-            activeOrMineSql(me))}
+          WHERE "Item"."sortTime" < ${decodedCursor.time}::TIMESTAMP
           ORDER BY id ASC, CASE
             WHEN type = 'Mention' THEN 1
             WHEN type = 'Reply' THEN 2

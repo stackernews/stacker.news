@@ -69,7 +69,8 @@ function ToolbarDropdown ({ icon, tooltip, options, onAction, arrow = true, show
 
   return (
     <ActionTooltip notForm overlayText={tooltip} placement='top' showDelay={showDelay} disable={dropdownOpen}>
-      <Menu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+      {/* opening the sheet hides the keyboard; picking a row focuses the editor again, which shows it */}
+      <Menu sheetTitle={tooltip} open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <MenuTrigger
           aria-label={tooltip}
           // preventDefault keeps the lexical selection but also suppresses base ui's mousedown open, so toggle on click

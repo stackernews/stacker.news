@@ -21,7 +21,7 @@ export function Drawer ({ show, onHide, placement = 'end', className, children }
               styles.popup,
               styles[placement],
               placement === 'end' ? 'h-full w-64' : 'w-full rounded-t-2xl',
-              'flex flex-col overflow-y-auto',
+              'flex flex-col',
               className
             )}
           >
@@ -53,5 +53,5 @@ export function DrawerTitle ({ children }) {
 
 // Content keeps clicks and text selection from starting a swipe
 export function DrawerBody ({ className, children }) {
-  return <BaseDrawer.Content className={cn('p-8 grow', className)}>{children}</BaseDrawer.Content>
+  return <BaseDrawer.Content className={cn('p-8 grow overflow-y-auto', className)}>{children}</BaseDrawer.Content>
 }

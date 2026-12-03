@@ -14,6 +14,9 @@ export function Drawer ({ show, onHide, placement = 'end', className, children }
         <BaseDrawer.Backdrop className={styles.backdrop} />
         <BaseDrawer.Viewport className={cn(styles.viewport, placement === 'end' ? 'justify-end' : 'items-end')}>
           <BaseDrawer.Popup
+            // there's no Drawer.Trigger and safari/ios/firefox-mac don't focus the opener on click, so on close
+            // leave focus on the body instead of base ui's fallback, an element focused when some earlier popup opened
+            finalFocus={false}
             className={cn(
               styles.popup,
               styles[placement],

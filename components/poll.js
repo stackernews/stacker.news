@@ -23,7 +23,7 @@ const PollButton = ({ v, item }) => {
       <Button
         disabled={isSubmitting}
         variant='outline-info'
-        className={classNames(styles.pollButton, 'block rounded-4xl leading-4', isSubmitting && 'pulse')}
+        className={classNames(styles.pollButton, 'block border-2 rounded-4xl leading-4', isSubmitting && 'pulse')}
         onClick={me
           ? async () => {
             setIsSubmitting(true)

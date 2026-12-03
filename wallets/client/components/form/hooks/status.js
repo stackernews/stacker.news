@@ -1,6 +1,6 @@
-import { isWallet, protocolKey } from '@/wallets/lib/util'
+import { isWallet, protocolFields, protocolKey } from '@/wallets/lib/util'
 import { DIRTY_TEST_STATUSES, SAVEABLE_TEST_STATUSES, TestStatus } from './tests'
-import { draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
+import { configHash, draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
 
 // One protocolStatus per visible protocol. Saved protocols are always visible
 // (you configure from a template), so this covers removals too.
@@ -26,10 +26,18 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   // wallet, since SAVED is never mirrored into the test map.
   const tested = test?.draftHash === hash
   const saved = hash === savedDraftHash(wallet, key)
+  // Disabling skips capability testing, so a saved protocol can only be saved
+  // disabled when its connection details match the last saved config. New Spark
+  // template capabilities (all generated fields) remain disableable during setup.
+  const savedConfigUnchanged = configHash(protocol, draft) === savedConfigHash(wallet, key)
+  const canDisable = savedConfigUnchanged ||
+    (!isWallet(wallet) && protocolFields(protocol).every(f => f.generated))
 
   const status = (() => {
-    if (enabled === false && meaningful) return TestStatus.DISABLED
     if (!meaningful) return TestStatus.NOT_SET
+    if (enabled === false) {
+      return canDisable ? TestStatus.DISABLED : TestStatus.NEEDS_TEST
+    }
     if (tested && test.outcome === 'testing') return TestStatus.TESTING
     if (saved) return TestStatus.SAVED
     if (tested && test.outcome === 'passed') return TestStatus.TESTED
@@ -75,7 +83,7 @@ export function summarize (statuses) {
     // Any meaningful protocol that isn't saveable is in a dirty test state
     // (NEEDS_TEST/TESTING/FAILED), so the dirty check covers "untested" too.
     const dirty = statuses.find(s => DIRTY_TEST_STATUSES.has(s.status))
-    if (dirty) return statusBlockerMessage(dirty.status)
+    if (dirty) return statusBlockerMessage(dirty)
     if (meaningful.length === 0 && pendingRemoval.length === 0) {
       return 'configure at least one capability'
     }
@@ -109,7 +117,17 @@ function savedDraftHash (wallet, key) {
   return draftHash(saved, draft)
 }
 
-function statusBlockerMessage (status) {
+function savedConfigHash (wallet, key) {
+  if (!isWallet(wallet)) return undefined
+  const saved = wallet.protocols.find(p => protocolKey(p) === key)
+  if (!saved) return undefined
+  const draft = { enabled: saved.enabled, ...saved.config }
+  if (!isMeaningfulDraft(saved, draft)) return undefined
+  return configHash(saved, saved.config)
+}
+
+function statusBlockerMessage ({ status, enabled }) {
+  if (enabled === false) return 'connection details changed since last save'
   if (status === TestStatus.TESTING) return 'wait for test to finish'
   if (status === TestStatus.FAILED) return 'fix failed test before saving'
   return 'run capability tests before saving'

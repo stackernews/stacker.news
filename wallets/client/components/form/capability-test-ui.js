@@ -7,6 +7,7 @@ import { isTemplate, protocolFields, protocolKey, protocolLogName } from '@/wall
 import { useFormikContext } from 'formik'
 import { useProtocolStatus } from './hooks/context'
 import { hasEmptyRequiredField } from './capability-test-status'
+import { isSavedProtocol, savedProtocolDraft } from './hooks/draft'
 import { TestStatus } from './hooks/tests'
 import ClipboardIcon from '@/svgs/clipboard-line.svg'
 const styles = { ...sharedStyles, ...testUiStyles }
@@ -65,7 +66,14 @@ export function CapabilityStateRow ({ protocol, onRemove, onCancel }) {
             type='checkbox'
             role='switch'
             checked={enabled}
-            onChange={(e) => formik.setFieldValue(`${key}.enabled`, e.target.checked)}
+            onChange={(e) => {
+              const nextEnabled = e.target.checked
+              if (!nextEnabled && isSavedProtocol(protocol)) {
+                formik.setFieldValue(key, savedProtocolDraft(protocol, { enabled: false }))
+                return
+              }
+              formik.setFieldValue(`${key}.enabled`, nextEnabled)
+            }}
           />
           <span className={styles.toggleTrack} aria-hidden='true' />
           <span className={styles.toggleLabel}>{enabled ? 'enabled' : 'disabled'}</span>

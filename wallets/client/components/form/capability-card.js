@@ -8,7 +8,7 @@ import { useProtocolStatus } from './hooks/context'
 import { CapabilityStatus } from './capability-test-status'
 import { CapabilityError, CapabilityStateRow, CapabilityTestRow } from './capability-test-ui'
 import { WalletProtocolFormField } from './protocol-fields'
-import { emptyDraft, isSavedProtocol } from './hooks/draft'
+import { emptyDraft, isSavedProtocol, savedProtocolDraft } from './hooks/draft'
 import { useCapabilityTest } from './hooks/use-capability-testing'
 const styles = { ...sharedStyles, ...cardStyles }
 
@@ -33,7 +33,9 @@ export function CapabilityCard ({ title, subtitle, icon, tone, protocols, select
   const deactivateDrafts = useCallback((candidates, { disableSaved = false } = {}) => {
     for (const candidate of candidates) {
       if (isSavedProtocol(candidate)) {
-        if (disableSaved) formik.setFieldValue(`${protocolKey(candidate)}.enabled`, false)
+        if (disableSaved) {
+          formik.setFieldValue(protocolKey(candidate), savedProtocolDraft(candidate, { enabled: false }))
+        }
         continue
       }
       formik.setFieldValue(protocolKey(candidate), emptyDraft(candidate))

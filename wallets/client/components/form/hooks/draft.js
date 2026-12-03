@@ -55,6 +55,23 @@ export function draftConfig (protocol, draft) {
     (acc, field) => ({ ...acc, [field.name]: draft?.[field.name] || '' }), {})
 }
 
+// A draft reset back to a saved protocol's persisted config, with an optional
+// enabled override (e.g. discarding unvalidated or autofilled edits when
+// disabling or switching away from a saved protocol).
+export function savedProtocolDraft (protocol, { enabled = protocol.enabled } = {}) {
+  return {
+    ...draftConfig(protocol, protocol.config),
+    enabled: enabled ?? defaultEnabled(protocol)
+  }
+}
+
+// A content hash of a draft's connection config without its enabled flag.
+// Used to verify that disabling a saved protocol does not persist modified or
+// autofilled credentials.
+export function configHash (protocol, draft) {
+  return stableObjectHash(draftConfig(protocol, draft))
+}
+
 // A content hash of a draft — its config plus enabled flag. Two drafts with the
 // same config and enabled flag hash equal regardless of origin — this is how
 // "did the draft revert to what's saved / what we tested" is answered.

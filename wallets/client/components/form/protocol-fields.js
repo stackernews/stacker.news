@@ -20,7 +20,8 @@ export function WalletProtocolFormField ({ protocol, type, onNwcLud16, ...props 
   const { validate: fieldValidate, encrypt, editable, generated, help, share, ...fieldProps } = props
   const [upperHint, bottomHint] = Array.isArray(fieldProps.hint) ? fieldProps.hint : [null, fieldProps.hint]
   const parsedHelp = normalizeHelp(help)
-  const readOnly = generated || (editable === false && !!protocol.config?.[fieldProps.name])
+  const disabled = formik.values[key]?.enabled === false
+  const readOnly = disabled || generated || (editable === false && !!protocol.config?.[fieldProps.name])
   const name = `${key}.${fieldProps.name}`
   const validate = useMemo(
     () => makeFieldValidator(fieldSchema({ name: fieldProps.name, required: fieldProps.required, validate: fieldValidate })),
@@ -72,7 +73,7 @@ export function WalletProtocolFormField ({ protocol, type, onNwcLud16, ...props 
   if (share) {
     const siblingKey = protocolKey({ name: protocol.name, send: !protocol.send })
     onBlur = (e) => {
-      if (!formik.values[siblingKey]?.[fieldProps.name]) {
+      if (!formik.values[siblingKey]?.[fieldProps.name] && formik.values[siblingKey]?.enabled !== false) {
         formik.setFieldValue(`${siblingKey}.${fieldProps.name}`, e.target.value)
       }
     }

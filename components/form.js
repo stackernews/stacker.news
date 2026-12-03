@@ -1254,7 +1254,7 @@ function PasswordInputBase ({ newPass, qr, copy, readOnly, append, under, value,
         {copy && (
           <CopyButton icon value={value} />
         )}
-        {qr && (
+        {qr && !readOnly && (
           <PasswordScanner
             text="Where'd you learn to square dance?"
             onScan={setValue}
@@ -1263,7 +1263,7 @@ function PasswordInputBase ({ newPass, qr, copy, readOnly, append, under, value,
         {append}
       </>
     )
-  }, [showPass, copy, value, setValue, qr, append])
+  }, [showPass, copy, value, setValue, qr, readOnly, append])
 
   const style = props.style ? { ...props.style } : {}
   if (props.as === 'textarea') {

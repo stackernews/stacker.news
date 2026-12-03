@@ -70,11 +70,8 @@ export function LoginWithNymButton ({ className, callbackUrl, disabled }) {
         <span className='truncate min-w-0'>{title}</span>
       </Button>
       {(accounts.length > 1 || !account) && (
-        <Menu className='flex shrink-0'>
-          <MenuTrigger
-            title='select account'
-            className={buttonClasses({ variant: 'success', className: 'rounded-s-none w-10 px-0' })}
-          >
+        <Menu sheetTitle='select account' className='flex shrink-0'>
+          <MenuTrigger title='select account' className={buttonClasses({ variant: 'success', className: 'rounded-s-none w-10 px-0' })}>
             <ArrowDownIcon width={16} height={16} />
           </MenuTrigger>
           <MenuPopup align='end'>

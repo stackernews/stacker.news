@@ -13,7 +13,7 @@
   vertical-align: middle;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .page {
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }

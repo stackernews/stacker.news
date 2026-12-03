@@ -127,7 +127,7 @@
   font-size: 0.9rem;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .walletPageHeading h1 {
     font-size: clamp(1.8rem, 9vw, 2.45rem);
   }

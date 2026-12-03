@@ -81,7 +81,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .hero,
   .heroUnavailable {
     padding: 3.5rem 0;

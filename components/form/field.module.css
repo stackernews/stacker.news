@@ -103,6 +103,16 @@ textarea.passwordInput {
   border-end-end-radius: 0;
 }
 
+/* one border per seam: addons drop their side of it, so the control keeps its
+   own border there and its focus/invalid color shows */
+.inputGroup > .addon:first-child {
+  border-inline-end-width: 0;
+}
+
+.inputGroup > .addon:not(:first-child) {
+  border-inline-start-width: 0;
+}
+
 .clearButton {
   background-color: var(--sn-input-bg);
   border: 1px solid var(--sn-border-color);

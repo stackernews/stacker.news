@@ -30,7 +30,8 @@
   --text-base--line-height: 1.75;
 
   /* page width, sized from the reading column: 512px of post text (~80 chars, most titles on one line)
-     + 27px upvote gutter + 15px right inset = 554px main column, + 24px gap + 280px sidebar + 2 * 16px gutters */
+     + 27px upvote gutter + 15px right inset = 554px main column, + 24px gap + 280px sidebar + 2 * 16px gutters
+     (the sidebar narrows to 240px below this width, see components/layout.js) */
   --container-page: 890px;
 }
 

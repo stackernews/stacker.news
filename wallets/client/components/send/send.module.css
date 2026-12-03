@@ -213,7 +213,7 @@
   color: var(--sn-body-color);
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .fields {
     width: 100%;
     max-width: 100%;

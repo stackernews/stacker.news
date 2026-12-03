@@ -74,7 +74,7 @@
   min-height: 54px;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .card {
     min-width: 0;
     padding: 1.25rem;

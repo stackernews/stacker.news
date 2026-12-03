@@ -63,7 +63,7 @@
   opacity: 0.9;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .page {
     min-height: 100%;
     width: 100%;

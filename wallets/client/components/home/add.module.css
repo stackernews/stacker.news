@@ -44,7 +44,7 @@
   gap: 0.4rem;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .panel {
     overflow: visible;
     border: 0;

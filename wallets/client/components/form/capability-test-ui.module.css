@@ -71,7 +71,7 @@
   white-space: pre-wrap;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
   .testRow {
     min-width: 0;
   }

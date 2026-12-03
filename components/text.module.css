@@ -78,6 +78,11 @@
     margin-top: 0 !important;
 }
 
+.text>*:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
 .text blockquote {
     padding-top: 0 !important;
     padding-bottom: 0 !important;

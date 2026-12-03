@@ -10,9 +10,10 @@ import styles from './range.module.css'
 export function Slider ({ className, ...props }) {
   return (
     <BaseSlider.Root {...props}>
-      <BaseSlider.Control className={cn('flex w-full items-center py-2 touch-none select-none', className)}>
+      {/* like a native range: a vertical swipe over the track scrolls the page; horizontal drags and drags on the thumb still slide */}
+      <BaseSlider.Control className={cn('flex w-full items-center py-2 touch-pan-y select-none', className)}>
         <BaseSlider.Track className={cn(styles.track, 'w-full relative select-none')}>
-          <BaseSlider.Thumb className={cn(styles.thumb, 'select-none')} />
+          <BaseSlider.Thumb className={cn(styles.thumb, 'touch-none select-none')} />
         </BaseSlider.Track>
       </BaseSlider.Control>
     </BaseSlider.Root>

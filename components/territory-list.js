@@ -8,6 +8,7 @@ import { useData } from './use-data'
 import { useMe } from './me'
 import Info from './info'
 import ActionDropdown from './action-dropdown'
+import { MenuGroup } from '@/components/ui/menu'
 import { TerritoryInfo, ToggleSubSubscriptionDropdownItem, MuteSubDropdownItem } from './territory-header'
 
 // all of this nonsense is to show the stat we are sorting by first
@@ -77,8 +78,12 @@ export default function TerritoryList ({ ssrData, query, variables, destructureD
                   <Info className='flex'><TerritoryInfo sub={sub} /></Info>
                   {me && subActionDropdown && (
                     <ActionDropdown>
-                      <ToggleSubSubscriptionDropdownItem sub={sub} />
-                      <MuteSubDropdownItem sub={sub} />
+                      <MenuGroup>
+                        <ToggleSubSubscriptionDropdownItem sub={sub} />
+                      </MenuGroup>
+                      <MenuGroup>
+                        <MuteSubDropdownItem sub={sub} />
+                      </MenuGroup>
                     </ActionDropdown>
                   )}
                 </div>

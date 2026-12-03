@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { menuClasses, itemClasses } from '@/components/ui/menu'
+import { menuClasses, ListboxOption } from '@/components/ui/menu'
 import { cn } from '@/lib/cn'
 import { useApolloClient } from '@apollo/client/react'
 import { LexicalTypeaheadMenuPlugin, MenuOption } from '@lexical/react/LexicalTypeaheadMenuPlugin'
@@ -126,10 +126,11 @@ export default function MentionsPlugin () {
     return suggestions.map(s => new MentionOption(s.name))
   }, [suggestions])
 
+  const trigger = query?.[0] || '@'
+
   const onSelect = useCallback((selectedOption, nodeToReplace, closeMenu) => {
     editor.update(() => {
       if (nodeToReplace) {
-        const trigger = query?.[0] || '@'
         const isMarkdown = isMarkdownMode(editor)
         if (isMarkdown) {
           const mention = `${trigger}${selectedOption.key} `
@@ -144,7 +145,7 @@ export default function MentionsPlugin () {
       }
       closeMenu()
     })
-  }, [editor, query])
+  }, [editor, trigger])
 
   return (
     <LexicalTypeaheadMenuPlugin
@@ -161,16 +162,17 @@ export default function MentionsPlugin () {
             // plain listbox, lexical owns the keyboard
             <div role='listbox' className={cn(menuClasses(), styles.suggestionsMenu)} onMouseDown={e => e.preventDefault()}>
               {options.map((o, i) => (
-                <div
-                  key={o.key} role='option' aria-selected={selectedIndex === i}
-                  className={itemClasses({ active: selectedIndex === i })}
+                <ListboxOption
+                  key={o.key}
+                  highlighted={selectedIndex === i}
+                  onMouseEnter={() => setHighlightedIndex(i)}
                   onClick={() => {
                     setHighlightedIndex(i)
                     selectOptionAndCleanUp(o)
                   }}
                 >
-                  {o.name}
-                </div>
+                  {trigger}{o.name}
+                </ListboxOption>
               ))}
             </div>, anchorElementRef.current)
           : null}

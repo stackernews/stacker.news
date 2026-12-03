@@ -1,6 +1,7 @@
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { cn } from '@/lib/cn'
 import { popoverClasses } from './popover'
+import { DROPDOWN_OFFSET } from './menu'
 import popoverStyles from './popover.module.css'
 import styles from './autocomplete.module.css'
 
@@ -9,7 +10,7 @@ export const Autocomplete = BaseAutocomplete
 export function AutocompletePopup ({ className, children, ...props }) {
   return (
     <BaseAutocomplete.Portal>
-      <BaseAutocomplete.Positioner sideOffset={6} {...props} className={popoverStyles.positioner}>
+      <BaseAutocomplete.Positioner sideOffset={DROPDOWN_OFFSET} {...props} className={popoverStyles.positioner}>
         <BaseAutocomplete.Popup className={popoverClasses({ className: cn('w-(--anchor-width) max-w-none rounded-md', className) })}>
           {children}
         </BaseAutocomplete.Popup>

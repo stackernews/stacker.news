@@ -142,8 +142,10 @@ export function useCommentsNavigator () {
       return
     }
 
-    // smoothly scroll to the start of the comment
-    node.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // smoothly scroll the start of the comment to just below the sticky header. the offset is
+    // explicit because the page's scroll-padding is off while the nav (this button included) has focus
+    const header = document.querySelector('[data-sn-navigation]')
+    window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 0) - 5, behavior: 'smooth' })
 
     // clear the outline class after the animation ends
     node.addEventListener('animationend', () => {

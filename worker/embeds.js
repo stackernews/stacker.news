@@ -28,32 +28,38 @@ export async function embeds ({ data: { id }, models }) {
     return
   }
 
+  // a saved link is never fetched again, so its data can't be replaced by a worse answer,
+  // like a note without its author's profile
+  const where = { OR: [...links.values()].map(({ provider, providerId }) => ({ provider, providerId })) }
+  const saved = await models.embed.findMany({ where, select: { provider: true, providerId: true } })
+  const savedKeys = new Set(saved.map(({ provider, providerId }) => embedKey({ provider, id: providerId })))
+  const missing = [...links].filter(([key]) => !savedKeys.has(key))
+
   // the links are fetched in batches, because relays limit how many lookups one connection can have open.
   // the links of a batch are fetched at the same time, so they share the relay connections
   const failed = []
   const saveLink = async ([key, { url, provider, providerId }]) => {
     try {
-      // the saved provider data is kept if the link is not found, has nothing to show anymore
-      // (like a tweet X now hides) or the fetch fails
+      // a link that is not found or has nothing to show (like a tweet X hides) is not saved
       const providerData = await getProviderData(url)
       if (!providerData) return
 
       const embedData = normalizeEmbed({ provider, id: providerId }, providerData)
       if (!embedData) return
 
+      // another job can save the same link while we fetch, the empty update keeps its data
       await models.embed.upsert({
         where: { provider_providerId: { provider, providerId } },
         create: { provider, providerId, providerData },
-        update: { providerData }
+        update: {}
       })
     } catch (err) {
       console.error('error fetching embed:', key, err)
       failed.push(key)
     }
   }
-  const entries = [...links]
-  for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-    await Promise.all(entries.slice(i, i + BATCH_SIZE).map(saveLink))
+  for (let i = 0; i < missing.length; i += BATCH_SIZE) {
+    await Promise.all(missing.slice(i, i + BATCH_SIZE).map(saveLink))
   }
 
   // if the item was edited while we fetched, the job of that edit saves the links of the new text
@@ -61,13 +67,10 @@ export async function embeds ({ data: { id }, models }) {
   if (current.text !== item.text || current.url !== item.url) return
 
   // link the item to the saved data of each link, whether it was saved now or earlier
-  const saved = await models.embed.findMany({
-    where: { OR: [...links.values()].map(({ provider, providerId }) => ({ provider, providerId })) },
-    select: { id: true }
-  })
+  const rows = await models.embed.findMany({ where, select: { id: true } })
   await models.$transaction([
     models.itemEmbed.deleteMany({ where: { itemId: id } }),
-    models.itemEmbed.createMany({ data: saved.map(embed => ({ itemId: id, embedId: embed.id })) })
+    models.itemEmbed.createMany({ data: rows.map(row => ({ itemId: id, embedId: row.id })) })
   ])
 
   // the data we got is saved, now throw so the job retries the failed links

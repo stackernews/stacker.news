@@ -13,6 +13,7 @@
 }
 
 .item {
+  --sn-menu-fill: var(--sn-toolbar-active);
   color: var(--sn-body-color);
   cursor: pointer;
   outline: 0;
@@ -21,13 +22,13 @@
 /* hover and keyboard both set data-highlighted, a tap only gets :active */
 .item[data-highlighted],
 .item:active {
-  background-color: var(--sn-toolbar-active);
+  background-color: var(--sn-menu-fill);
 }
 
 /* rows outside a menu (the phone drawer) have no data-highlighted */
 @media (hover: hover) {
   .plain:hover {
-    background-color: var(--sn-toolbar-active);
+    background-color: var(--sn-menu-fill);
   }
 }
 
@@ -86,6 +87,26 @@
   color: var(--sn-brand-color);
   font-weight: 500;
   text-shadow: 0 0 10px var(--sn-primary);
+}
+
+.danger,
+.danger .icon,
+.danger .trailing {
+  color: var(--sn-danger-text);
+}
+
+.danger {
+  --sn-menu-fill: var(--sn-danger-tint);
+}
+
+.zap,
+.zap .icon,
+.zap .trailing {
+  color: var(--sn-zap-text);
+}
+
+.zap {
+  --sn-menu-fill: var(--sn-zap-tint);
 }
 
 /* an empty group takes no space, and the hairline is only drawn between two groups that have rows */

@@ -101,8 +101,9 @@ keyboard navigation, and delayed unmounting where supported. Menu, popover, and
 tooltip components add the shared `motion` class from `popup-motion.module.css`
 in JavaScript; tooltip retains its instant-open override. Menus and the mention
 and suggest listboxes share `menuClasses()` and `itemClasses()` from
-`components/ui/menu.js`; a `MenuItem` takes an `icon` and a `trailing` hint.
-Close buttons use `closeClasses()` from `components/ui/close.js`.
+`components/ui/menu.js`; a `MenuItem` takes an `icon`, a `trailing` hint and a
+`tone` (`danger` or `zap`). Close buttons use `closeClasses()` from
+`components/ui/close.js`.
 
 ### Menu groups and icons
 

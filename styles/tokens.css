@@ -65,6 +65,12 @@
   --sn-note-reply: rgba(0, 0, 0, 0.04);
   --sn-note-fresh: rgba(0, 124, 190, 0.5);
 
+  /* the colored menu rows: -text is the color adjusted to read on the page background, -tint fills a highlighted row */
+  --sn-danger-text: #c03221;
+  --sn-danger-tint: rgba(192, 50, 33, 0.10);
+  --sn-zap-text: #4f6e00;
+  --sn-zap-tint: rgba(92, 128, 1, 0.10);
+
   /* focus ring shared by form controls and dismiss buttons */
   --sn-focus-ring: 0 0 0 .25rem color-mix(in srgb, var(--sn-primary) 25%, transparent);
   --sn-focus-ring-danger: 0 0 0 .25rem color-mix(in srgb, var(--sn-danger) 25%, transparent);
@@ -111,6 +117,10 @@
   --sn-link-visited: #56798E;
   --sn-note-reply: rgba(255, 255, 255, 0.05);
   --sn-note-fresh: rgba(0, 124, 190, 0.75);
+  --sn-danger-text: #ef6b5c;
+  --sn-danger-tint: rgba(239, 107, 92, 0.14);
+  --sn-zap-text: #86ab2f;
+  --sn-zap-tint: rgba(134, 171, 47, 0.14);
 
   --sn-body-bg: #121214;
   --sn-body-color: #f0f0f0;

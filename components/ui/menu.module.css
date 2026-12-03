@@ -25,7 +25,7 @@
   background-color: var(--sn-menu-fill);
 }
 
-/* rows outside a menu (the phone drawer) have no data-highlighted */
+/* rows outside a menu (the phone drawer, the sheet) have no data-highlighted */
 @media (hover: hover) {
   .plain:hover {
     background-color: var(--sn-menu-fill);
@@ -73,6 +73,13 @@
 .zap {
   color: var(--sn-zap-text);
   --sn-menu-fill: var(--sn-zap-tint);
+}
+
+/* past its max width (max-w-lg) the sheet no longer reaches the screen's sides */
+@media (min-width: 32rem) {
+  .sheet {
+    border-inline: 1px solid var(--sn-border-color-translucent);
+  }
 }
 
 /* the negative margin extends the filter and its hairline to the popup's edges */

@@ -119,7 +119,8 @@ export function DateTimeInput ({ label, groupClassName, name, className, ...prop
           showTimeSelect
           dateFormat='Pp'
           className={cn(inputClasses(), 'bg-none', className)}
-          customInput={<input data-invalid={invalid ? '' : undefined} aria-invalid={!!invalid} />}
+          customInput={<input data-invalid={invalid ? '' : undefined} />}
+          ariaInvalid={invalid ? 'true' : undefined}
           selected={(field.value && new Date(field.value)) || null}
           value={(field.value && new Date(field.value)) || null}
           onChange={val => helpers.setValue(val)}

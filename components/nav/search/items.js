@@ -4,7 +4,7 @@ import SearchIcon from '@/svgs/search-line.svg'
 import HistoryIcon from '@/svgs/history-line.svg'
 import ScopeArrow from '@/svgs/arrow-left-up-line.svg'
 import { cn } from '@/lib/cn'
-import userStyles from '@/components/user-header.module.css'
+import UserImage from '@/components/user-image'
 import removeMd from 'remove-markdown'
 import { abbrNum, numWithUnits } from '@/lib/format'
 import { searchHref } from '@/lib/search'
@@ -12,7 +12,6 @@ import { SubPreviewTrigger } from '@/components/sub-preview-card'
 import { useBranding } from '@/components/territory-branding'
 import SearchHighlight from '@/components/search-highlight'
 import styles from './search.module.css'
-import { avatarSrc } from '@/lib/user'
 import { timeSince } from '@/lib/time'
 import { keepFocus, scopeHint } from './bar'
 
@@ -84,7 +83,7 @@ export function hitItem (type, hit) {
 
 function RowIcon ({ item }) {
   if (item.type === 'user') {
-    return <img src={avatarSrc(item.photoId)} alt='' width={16} height={16} className={cn(userStyles.userimg, 'shrink-0 self-center')} />
+    return <UserImage photoId={item.photoId} className='shrink-0 self-center' />
   }
   const Icon = item.type === 'recent' ? HistoryIcon : SearchIcon
   return <Icon width={16} height={16} className='fill-muted shrink-0 self-center' aria-hidden />

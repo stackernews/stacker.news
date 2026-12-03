@@ -1,16 +1,19 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useRef } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
 import ExternalIcon from '@/svgs/link-external.svg'
+import useCoarsePointer from '@/components/use-coarse-pointer'
+import { DrawerRoot, DrawerTrigger, DrawerPopup, DrawerHandle, DrawerTitle } from './drawer'
 import motionStyles from './popup-motion.module.css'
 import styles from './menu.module.css'
 
 const InMenuContext = createContext(false)
 
-// rows outside a menu, e.g. in the phone drawer, call it on click to close what holds them
 const CloseContext = createContext(null)
 export const MenuCloseProvider = CloseContext.Provider
+
+const SheetContext = createContext(null)
 
 export const menuClasses = ({ className } = {}) =>
   cn(styles.popup, motionStyles.motion, 'min-w-48 max-w-[min(20rem,90vw)] max-h-(--available-height) p-1 text-sm rounded-md shadow-lg dark:shadow-lg/55', className)
@@ -52,7 +55,19 @@ export function ListboxOption ({ highlighted, icon, children, ...props }) {
   )
 }
 
-export function Menu ({ className, children, ...props }) {
+export function Menu ({ sheetTitle, className, children, ...props }) {
+  const coarse = useCoarsePointer()
+  const actionsRef = useRef(null)
+
+  if (sheetTitle && coarse) {
+    return (
+      <span className={className}>
+        <SheetContext.Provider value={{ title: sheetTitle, close: () => actionsRef.current?.close() }}>
+          <DrawerRoot placement='bottom' actionsRef={actionsRef} {...props}>{children}</DrawerRoot>
+        </SheetContext.Provider>
+      </span>
+    )
+  }
   return (
     <span className={className}>
       <BaseMenu.Root modal={false} {...props}>{children}</BaseMenu.Root>
@@ -60,11 +75,30 @@ export function Menu ({ className, children, ...props }) {
   )
 }
 
+export function MenuTrigger (props) {
+  const Trigger = useContext(SheetContext) ? DrawerTrigger : BaseMenu.Trigger
+  return <Trigger {...props} />
+}
+
 // popups with an arrow (popover, preview card, tooltip) don't use this: they sit the arrow's height away
 // so its tip touches the trigger
 export const DROPDOWN_OFFSET = 6
 
 export function MenuPopup ({ side = 'bottom', align = 'start', sideOffset = DROPDOWN_OFFSET, positionMethod = 'absolute', className, children, ...props }) {
+  const sheet = useContext(SheetContext)
+  if (sheet) {
+    return (
+      <DrawerPopup placement='bottom' className={cn(styles.sheet, 'max-w-lg mx-auto')}>
+        <DrawerHandle />
+        <DrawerTitle className='sr-only'>{sheet.title}</DrawerTitle>
+        <MenuCloseProvider value={sheet.close}>
+          <div className='flex flex-col p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] text-sm [--sn-menu-bleed:.5rem]'>
+            {children}
+          </div>
+        </MenuCloseProvider>
+      </DrawerPopup>
+    )
+  }
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner side={side} align={align} sideOffset={sideOffset} positionMethod={positionMethod} className={styles.positioner}>
@@ -76,7 +110,7 @@ export function MenuPopup ({ side = 'bottom', align = 'start', sideOffset = DROP
   )
 }
 
-// outside a MenuPopup (e.g. the mobile drawer) items are plain links and buttons
+// outside a Base UI menu (the mobile drawer, a sheet) items are plain links and buttons
 export function MenuItem ({ href, target, rel, active, tone, icon, trailing, className, children, ...props }) {
   const inMenu = useContext(InMenuContext)
   const close = useContext(CloseContext)
@@ -115,5 +149,3 @@ export function MenuGroupLabel ({ className, ...props }) {
   const cls = groupLabelClasses({ className })
   return inMenu ? <BaseMenu.GroupLabel className={cls} {...props} /> : <div className={cls} {...props} />
 }
-
-export const MenuTrigger = BaseMenu.Trigger

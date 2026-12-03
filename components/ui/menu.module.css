@@ -109,6 +109,19 @@
   --sn-menu-fill: var(--sn-zap-tint);
 }
 
+/* the negative margin extends the filter and its hairline to the popup's edges */
+.filter {
+  margin: calc(-1 * var(--sn-menu-bleed, 0px));
+  margin-bottom: .25rem;
+  border-bottom: 1px solid var(--sn-border-color-translucent);
+}
+
+.filter input {
+  color: var(--sn-body-color);
+  background-color: transparent;
+  outline: 0;
+}
+
 /* an empty group takes no space, and the hairline is only drawn between two groups that have rows */
 .group {
   margin-inline: calc(-1 * var(--sn-menu-bleed, 0px));

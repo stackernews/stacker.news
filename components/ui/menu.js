@@ -15,10 +15,11 @@ export const MenuCloseProvider = CloseContext.Provider
 export const menuClasses = ({ className } = {}) =>
   cn(styles.popup, motionStyles.motion, 'min-w-48 max-w-[min(20rem,90vw)] max-h-(--available-height) p-1 text-sm rounded-md shadow-lg dark:shadow-lg/55', className)
 
-export function itemClasses ({ active, plain, className } = {}) {
+export function itemClasses ({ active, tone, plain, className } = {}) {
   return cn(
     styles.item,
     active && styles.active,
+    tone && styles[tone],
     plain && styles.plain,
     'flex w-full items-center gap-2 px-3 py-2 pointer-coarse:py-3 rounded-md text-start whitespace-nowrap',
     className
@@ -77,10 +78,10 @@ export function MenuPopup ({ side = 'bottom', align = 'start', sideOffset = DROP
 }
 
 // outside a MenuPopup (e.g. the mobile drawer) items are plain links and buttons
-export function MenuItem ({ href, target, rel, active, icon, trailing, className, children, ...props }) {
+export function MenuItem ({ href, target, rel, active, tone, icon, trailing, className, children, ...props }) {
   const inMenu = useContext(InMenuContext)
   const close = useContext(CloseContext)
-  const cls = itemClasses({ active, plain: !inMenu, className })
+  const cls = itemClasses({ active, tone, plain: !inMenu, className })
   const mark = trailing ?? (target === '_blank' && <ExternalIcon width={12} height={12} />)
   const content = <MenuItemContent icon={icon} trailing={mark}>{children}</MenuItemContent>
   if (!inMenu) {

@@ -32,7 +32,7 @@ export default function Layout ({
       <Navigation sub={navSub} hideMobileNav={hideMobileNav} />
       {hasSidebar
         ? (
-          <Container className={`${styles.columns} grid grow grid-cols-1 grid-rows-[1fr_auto] gap-x-6 md:grid-cols-[minmax(0,1fr)_280px]`}>
+          <Container className={`${styles.columns} grid grow grid-cols-1 grid-rows-[1fr_auto] gap-x-6 md:grid-cols-[minmax(0,1fr)_clamp(240px,31.5vw,280px)]`}>
             <PullToRefresh className={`flex min-w-0 flex-col pb-8 ${containClassName}`}>
               {children}
             </PullToRefresh>

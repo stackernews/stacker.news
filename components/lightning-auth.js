@@ -12,7 +12,7 @@ import BackIcon from '@/svgs/arrow-left-line.svg'
 import { useRouter } from 'next/router'
 import { FAST_POLL_INTERVAL_MS, SSR } from '@/lib/constants'
 
-function QrAuth ({ k1, encodedUrl, callbackUrl, multiAuth }) {
+function QrAuth ({ k1, encodedUrl, callbackUrl }) {
   const query = gql`
   {
     lnAuth(k1: "${k1}") {
@@ -24,7 +24,7 @@ function QrAuth ({ k1, encodedUrl, callbackUrl, multiAuth }) {
 
   useEffect(() => {
     if (data?.lnAuth?.pubkey) {
-      signIn('lightning', { ...data.lnAuth, callbackUrl, multiAuth })
+      signIn('lightning', { ...data.lnAuth, callbackUrl })
     }
   }, [data?.lnAuth])
 
@@ -97,15 +97,15 @@ function LightningExplainer ({ text, children, backButton, md = 12, lg = 6 }) {
   )
 }
 
-export function LightningAuthWithExplainer ({ text, callbackUrl, multiAuth, backButton = true, md = 12, lg = 6 }) {
+export function LightningAuthWithExplainer ({ text, callbackUrl, backButton = true, md = 12, lg = 6 }) {
   return (
     <LightningExplainer text={text} backButton={backButton} md={md} lg={lg}>
-      <LightningAuth callbackUrl={callbackUrl} multiAuth={multiAuth} />
+      <LightningAuth callbackUrl={callbackUrl} />
     </LightningExplainer>
   )
 }
 
-export function LightningAuth ({ callbackUrl, multiAuth }) {
+export function LightningAuth ({ callbackUrl }) {
   // query for challenge
   const [createAuth, { data, error }] = useMutation(gql`
     mutation createAuth {
@@ -121,5 +121,5 @@ export function LightningAuth ({ callbackUrl, multiAuth }) {
 
   if (error) return <div>error</div>
 
-  return data ? <QrAuth {...data.createAuth} callbackUrl={callbackUrl} multiAuth={multiAuth} /> : <QrSkeleton status='generating' />
+  return data ? <QrAuth {...data.createAuth} callbackUrl={callbackUrl} /> : <QrSkeleton status='generating' />
 }

@@ -101,7 +101,7 @@ export function DeleteConfirm ({ onConfirm, type }) {
 export function DeleteDropdownItem (props) {
   const showDeleteConfirm = useDeleteConfirm(props)
   return (
-    <MenuItem onClick={showDeleteConfirm}>
+    <MenuItem tone='danger' onClick={showDeleteConfirm}>
       delete
     </MenuItem>
   )

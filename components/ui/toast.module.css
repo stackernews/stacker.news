@@ -31,6 +31,7 @@
   bottom: 0;
   right: 0;
   width: fit-content;
+  max-width: 100%;                   /* unbroken words (hashes, urls) wrap instead of widening past the viewport */
   background: var(--sn-toast-bg);
   color: var(--sn-toast-color);
   border-radius: 0.375rem;

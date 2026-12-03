@@ -21,10 +21,6 @@
   border-radius: 2px;
 }
 
-.groupLabel {
-  color: var(--sn-grey);
-}
-
 /* react-select's maxMenuHeight */
 .list {
   max-height: 432px;

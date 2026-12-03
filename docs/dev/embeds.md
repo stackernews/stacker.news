@@ -9,6 +9,9 @@ support its site. There are two kinds of embeds.
 - Card embeds (X and nostr) are fetched on the server, saved with the item, and
   rendered by `EmbedCard` in `components/embed-card.js`.
 
+A text shows at most `MAX_EMBEDS` embeds, cards included, and the links after
+that stay plain links.
+
 # Card Embeds
 
 ## How a link becomes a card
@@ -17,10 +20,12 @@ support its site. There are two kinds of embeds.
    from `lib/url.js` on every link that stands alone in its paragraph. For a
    supported link, `parseEmbedUrl` returns its `provider` and `id`, and the link
    is replaced by an `EmbedNode`. The extension runs in the editor and on the
-   server.
+   server. A text shows at most `MAX_EMBED_CARDS` cards, the links after that
+   stay plain links.
 2. When an item is created or edited, the `embeds` job in `worker/embeds.js`
-   fetches the provider data of every card link in the item's text and in the
-   url of a link post, as X or the relays return it. It saves the provider data
+   fetches the provider data of the first `MAX_EMBED_CARDS` card links in the
+   item's text and of the url of a link post, a few at a time, as X or the
+   relays return it. It saves the provider data
    in the `Embed` table, one row per provider and id, and links the item to its
    rows through the `ItemEmbed` table.
 3. When an item is read, the loader made by `createItemEmbedsLoader` in

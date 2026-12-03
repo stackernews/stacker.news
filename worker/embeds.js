@@ -1,13 +1,18 @@
 import { extractUrls } from '@/lib/md'
 import { fetchableEmbed, getProviderData, normalizeEmbed } from '@/lib/embeds'
 import { embedKey } from '@/lib/url'
+import { MAX_EMBED_CARDS } from '@/lib/constants'
+
+// links of one item that are fetched at the same time
+const BATCH_SIZE = 5
 
 // saves the provider data of the tweets and nostr links in an item, so the item can show them without fetching.
 // the data is saved as X or the relays return it, so we can change how embeds are shown without fetching again
 export async function embeds ({ data: { id }, models }) {
   const item = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })
 
-  const urls = extractUrls(item.text)
+  // save only the first MAX_EMBED_CARDS links of the text
+  const urls = extractUrls(item.text).filter(url => fetchableEmbed(url)).slice(0, MAX_EMBED_CARDS)
   // the link of a link post is drawn as an embed below the text
   if (item.url) urls.push(item.url)
 
@@ -23,9 +28,10 @@ export async function embeds ({ data: { id }, models }) {
     return
   }
 
-  // the links are fetched at the same time, because nostr lookups only share relay connections while they overlap
+  // the links are fetched in batches, because relays limit how many lookups one connection can have open.
+  // the links of a batch are fetched at the same time, so they share the relay connections
   const failed = []
-  await Promise.all([...links].map(async ([key, { url, provider, providerId }]) => {
+  const saveLink = async ([key, { url, provider, providerId }]) => {
     try {
       // the saved provider data is kept if the link is not found, has nothing to show anymore
       // (like a tweet X now hides) or the fetch fails
@@ -44,7 +50,11 @@ export async function embeds ({ data: { id }, models }) {
       console.error('error fetching embed:', key, err)
       failed.push(key)
     }
-  }))
+  }
+  const entries = [...links]
+  for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+    await Promise.all(entries.slice(i, i + BATCH_SIZE).map(saveLink))
+  }
 
   // if the item was edited while we fetched, the job of that edit saves the links of the new text
   const current = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })

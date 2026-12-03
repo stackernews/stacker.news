@@ -31,7 +31,7 @@ export function RadioGroup ({ label, groupClassName, children, onChange, ...prop
 export function Radio ({ label, value, id, disabled, groupClassName, extra }) {
   return (
     <FormGroup className={groupClassName}>
-      <label className={cn(styles.check, 'mb-0.5')}>
+      <label className={cn(styles.check, 'mb-0.5 w-fit')}>
         <BaseRadio.Root
           id={id}
           value={value}

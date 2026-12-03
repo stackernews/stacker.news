@@ -88,9 +88,12 @@ html, body {
   background-color: var(--sn-click-to-context-color);
 }
 
+/* layered so a fill-* utility on the icon sets its resting color; hover stays unlayered */
+@layer base {
 .theme {
   cursor: pointer;
   fill: var(--sn-dropdown-item-color);
+}
 }
 
 .theme:hover {

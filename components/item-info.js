@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useCallback, useEffect, useState } from 'react'
 import Badge from '@/components/ui/badge'
-import { MenuItem, MenuSeparator } from '@/components/ui/menu'
+import { MenuItem, MenuGroup } from '@/components/ui/menu'
 import Countdown from './countdown'
 import { abbrNum, numWithUnits, zapBreakdown } from '@/lib/format'
 import { newComments, commentsViewedAt } from '@/lib/new-comments'
@@ -193,54 +193,48 @@ export default function ItemInfo ({
             />
             {item.payIn && <PayInInfo item={item} updatePayIn={updatePayIn} disableRetry={disableRetry} setDisableRetry={setDisableRetry} />}
             <ActionDropdown>
-              <CopyLinkDropdownItem item={item} />
-              <InfoDropdownItem item={item} />
-              {(item.parentId || item.text) && onQuoteReply &&
-                <MenuItem onClick={onQuoteReply}>quote reply</MenuItem>}
-              {me && <BookmarkDropdownItem item={item} />}
-              {me && <SubscribeDropdownItem item={item} />}
-              {item.otsHash &&
-                <MenuItem href={`/items/${item.id}/ots`}>
-                  opentimestamp
-                </MenuItem>}
-              {item?.noteId && (
-                <MenuItem onClick={() => window.open(`https://njump.me/${item.noteId}`, '_blank', 'noopener,noreferrer,nofollow')}>
-                  nostr note
-                </MenuItem>
-              )}
-              {item && item.mine && !item.noteId && !item.isJob && !item.parentId &&
-                <CrosspostDropdownItem item={item} />}
-              {me && !item.mine && !item.deletedAt &&
-            (item.meDontLikeSats > meSats
-              ? <DropdownItemUpVote item={item} />
-              : <DontLikeThisDropdownItem item={item} />)}
-              {item.mine && item.payIn?.id &&
-                <>
-                  <MenuSeparator />
+              <MenuGroup>
+                <CopyLinkDropdownItem item={item} />
+                {item && item.mine && !item.noteId && !item.isJob && !item.parentId &&
+                  <CrosspostDropdownItem item={item} />}
+                {item?.noteId &&
+                  <MenuItem href={`https://njump.me/${item.noteId}`} target='_blank' rel='noopener noreferrer nofollow'>
+                    nostr note
+                  </MenuItem>}
+                <InfoDropdownItem item={item} />
+                {item.otsHash &&
+                  <MenuItem href={`/items/${item.id}/ots`}>
+                    opentimestamp
+                  </MenuItem>}
+                {item.mine && item.payIn?.id &&
                   <MenuItem href={`/transactions/${item.payIn?.id}`}>
                     view payment
-                  </MenuItem>
-                </>}
-              {me && !nested && !item.mine && sub && Number(me.id) !== Number(sub.userId) &&
-                <>
-                  <MenuSeparator />
-                  <MuteSubDropdownItem sub={sub} />
-                </>}
-              {canPin &&
-                <>
-                  <MenuSeparator />
-                  <PinSubDropdownItem item={item} />
-                </>}
-              {item.mine && !item.position && !item.deletedAt && !item.bio &&
-                <>
-                  <MenuSeparator />
-                  <DeleteDropdownItem itemId={item.id} type={item.title ? 'post' : 'comment'} />
-                </>}
-              {me && !item.mine &&
-                <>
-                  <MenuSeparator />
-                  <MuteDropdownItem user={item.user} />
-                </>}
+                  </MenuItem>}
+              </MenuGroup>
+              <MenuGroup>
+                {(item.parentId || item.text) && onQuoteReply &&
+                  <MenuItem onClick={onQuoteReply}>quote reply</MenuItem>}
+                {me && <BookmarkDropdownItem item={item} />}
+                {me && <SubscribeDropdownItem item={item} />}
+              </MenuGroup>
+              <MenuGroup>
+                {me && !item.mine && !item.deletedAt &&
+                  (item.meDontLikeSats > meSats
+                    ? <DropdownItemUpVote item={item} />
+                    : <DontLikeThisDropdownItem item={item} />)}
+                {me && !nested && !item.mine && sub && Number(me.id) !== Number(sub.userId) &&
+                  <MuteSubDropdownItem sub={sub} />}
+                {me && !item.mine &&
+                  <MuteDropdownItem user={item.user} />}
+              </MenuGroup>
+              <MenuGroup>
+                {canPin &&
+                  <PinSubDropdownItem item={item} />}
+              </MenuGroup>
+              <MenuGroup>
+                {item.mine && !item.position && !item.deletedAt && !item.bio &&
+                  <DeleteDropdownItem itemId={item.id} type={item.title ? 'post' : 'comment'} />}
+              </MenuGroup>
             </ActionDropdown>
           </>
       }

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { MenuItem, MenuSeparator } from '@/components/ui/menu'
+import { MenuItem, MenuGroup } from '@/components/ui/menu'
 import Badge from '@/components/ui/badge'
 import { buttonClasses } from '@/components/ui/button'
 import { AccordionCard } from './accordion-item'
@@ -116,18 +116,19 @@ export default function TerritoryHeader ({ sub, show = false, menuPositionMethod
                     </Link>
                   )}
                   <ActionDropdown positionMethod={menuPositionMethod}>
-                    <ToggleSubSubscriptionDropdownItem sub={sub} />
-                    {!isMine && (
-                      <MuteSubDropdownItem sub={sub}>
-                        {sub.meMuteSub ? 'join' : 'mute'} territory
-                      </MuteSubDropdownItem>
-                    )}
-                    {isMine && (
-                      <>
-                        <MenuSeparator />
-                        <TerritoryTransferDropdownItem sub={sub} />
-                      </>
-                    )}
+                    <MenuGroup>
+                      <ToggleSubSubscriptionDropdownItem sub={sub} />
+                    </MenuGroup>
+                    <MenuGroup>
+                      {!isMine && (
+                        <MuteSubDropdownItem sub={sub}>
+                          {sub.meMuteSub ? 'join' : 'mute'} territory
+                        </MuteSubDropdownItem>
+                      )}
+                    </MenuGroup>
+                    <MenuGroup>
+                      {isMine && <TerritoryTransferDropdownItem sub={sub} />}
+                    </MenuGroup>
                   </ActionDropdown>
                 </>}
             </div>

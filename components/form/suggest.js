@@ -4,6 +4,7 @@ import { USER_SUGGESTIONS } from '@/fragments/users'
 import { isAbortError } from '@/lib/error'
 import { cn } from '@/lib/cn'
 import { menuClasses, ListboxOption } from '@/components/ui/menu'
+import UserImage from '@/components/user-image'
 import { FormGroup } from './field'
 import { InputInner } from './input'
 
@@ -83,6 +84,7 @@ export function InputUserSuggest ({ label, groupClassName, ...props }) {
                 id={`${listboxId}-${i}`}
                 key={v.name}
                 highlighted={suggestions.index === i}
+                icon={<UserImage photoId={v.photoId} />}
                 onMouseEnter={() => setSuggestions(suggestions => ({ ...suggestions, index: i }))}
                 onClick={() => select(v.name)}
               >

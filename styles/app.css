@@ -4,6 +4,9 @@
 html {
   --sn-header-height: calc(39px + 1rem);
   scroll-padding-top: calc(var(--sn-header-height) + 5px);
+  /* reserve the page scrollbar on every page so the centered layout doesn't shift
+     between pages that scroll and pages that don't */
+  scrollbar-gutter: stable;
   /* editor needs more padding to keep its toolbar visible when focused */
 }
 html:has([data-sn-editor]:focus) {

@@ -163,10 +163,7 @@ function territoryClauses (territory) {
         minimum_should_match: 1
       }
     }],
-    queries: [
-      { match: { subNames: { query: name, boost: 100 } } },
-      { match: { 'sub.name': { query: name, boost: 100 } } }
-    ]
+    queries: []
   }
 }
 

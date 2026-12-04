@@ -515,6 +515,10 @@ function buildRanktopRescore ({ includeRecency = false } = {}) {
           query: { match_all: {} },
           functions: [
             ranktopRescoreFunction(),
+            // negative ranktop matches no other function and would score a neutral 1,
+            // doubling downzapped items. this keeps them level with unzapped ones
+            // (weight 0 scores the same as no match, hence 1e-6)
+            { filter: { range: { ranktop: { lt: 0 } } }, weight: 1e-6 },
             ...(includeRecency
               ? [{
                   weight: RELATED_RECENCY_WEIGHT,
@@ -772,7 +776,12 @@ function quickSearchBody ({ should, filters, highlight }) {
     query: {
       function_score: {
         query: { bool: { should, minimum_should_match: 1, filter: filters } },
-        functions: [ranktopFunction()],
+        functions: [
+          ranktopFunction(),
+          // negative ranktop matches no other function and would get a neutral x1, above
+          // unzapped items (x ln 2). sink downzapped items below them instead
+          { filter: { range: { ranktop: { lt: 0 } } }, weight: 0.5 }
+        ],
         boost_mode: 'multiply'
       }
     },

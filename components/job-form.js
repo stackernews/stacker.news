@@ -107,7 +107,8 @@ export function JobButtonBar ({
     <div className={`mt-4 ${className}`}>
       <div className='flex justify-between'>
         {itemId && !isStopped &&
-          <SubmitButton valueName='status' value='STOPPED' variant='grey-medium'>{resolvedStopText}</SubmitButton>}
+          // type=button keeps 'save' the form's default button, so Enter in a field doesn't stop the job
+          <SubmitButton type='button' onClick={e => e.currentTarget.form.requestSubmit()} valueName='status' value='STOPPED' variant='grey-medium'>{resolvedStopText}</SubmitButton>}
         {children}
         <div className='flex items-center ms-auto'>
           {hasCancel && <CancelButton onClick={onCancel} />}

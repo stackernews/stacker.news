@@ -321,6 +321,11 @@
   text-decoration: none;
 }
 
+/* unlayered .sn-link beats base's layered a:hover, so restate it */
+a.sn-link:hover {
+  color: var(--sn-link-hover);
+}
+
 span + .sn-link {
   margin-left: 0px;
 }

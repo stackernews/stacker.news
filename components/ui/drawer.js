@@ -14,11 +14,14 @@ export function Drawer ({ show, onHide, placement = 'end', className, children }
         <BaseDrawer.Backdrop className={styles.backdrop} />
         <BaseDrawer.Viewport className={cn(styles.viewport, placement === 'end' ? 'justify-end' : 'items-end')}>
           <BaseDrawer.Popup
+            // there's no Drawer.Trigger and safari/ios/firefox-mac don't focus the opener on click, so on close
+            // leave focus on the body instead of base ui's fallback, an element focused when some earlier popup opened
+            finalFocus={false}
             className={cn(
               styles.popup,
               styles[placement],
               placement === 'end' ? 'h-full w-64' : 'w-full rounded-t-2xl',
-              'flex flex-col overflow-y-auto',
+              'flex flex-col',
               className
             )}
           >
@@ -50,5 +53,5 @@ export function DrawerTitle ({ children }) {
 
 // Content keeps clicks and text selection from starting a swipe
 export function DrawerBody ({ className, children }) {
-  return <BaseDrawer.Content className={cn('p-8 grow', className)}>{children}</BaseDrawer.Content>
+  return <BaseDrawer.Content className={cn('p-8 grow overflow-y-auto', className)}>{children}</BaseDrawer.Content>
 }

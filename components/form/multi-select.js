@@ -42,9 +42,13 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
         <Combobox.Root
           multiple autoHighlight name={field.name} items={options} value={currentValue}
           open={open} onOpenChange={setOpen}
-          onValueChange={vals => { setOpen(false); helpers.setValue?.(vals); onChange?.(formik, vals) }}
+          onValueChange={(vals, { reason }) => {
+            // base ui clears every chip on escape while the popup is closed
+            if (reason === 'escape-key') return
+            setOpen(false); helpers.setValue?.(vals); onChange?.(formik, vals)
+          }}
         >
-          <Combobox.InputGroup className={cn(inputClasses({ size, className }), 'flex items-center gap-1.5 cursor-text w-auto min-w-50', styles.control)} data-invalid={invalid ? '' : undefined}>
+          <Combobox.InputGroup className={cn(inputClasses({ size, className }), 'flex items-center gap-1.5 cursor-text w-auto min-w-50 bg-none', styles.control)} data-invalid={invalid ? '' : undefined}>
             <Combobox.Chips className='flex flex-wrap items-center gap-1.5 flex-1 min-w-0'>
               <Combobox.Value>
                 {vals => (
@@ -63,13 +67,14 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                             </button>
                             )
                           : <span className='font-bold text-[85%] px-1.5 py-0.5'>{v}</span>}
-                        <Combobox.ChipRemove aria-label={`remove ${v}`} className='flex items-center px-1'>
+                        <Combobox.ChipRemove aria-label={`remove ${v}`} className='flex items-center px-1 max-md:px-2 max-md:py-1.5'>
                           <CloseIcon width={14} height={14} className='fill-muted' />
                         </Combobox.ChipRemove>
                       </Combobox.Chip>
                     ))}
                     {/* size=1 so the input grows with the row instead of its default 20ch */}
-                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' />
+                    {/* with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open */}
+                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={e => { if (e.key === 'Enter' && open) e.preventDefault() }} />
                   </>
                 )}
               </Combobox.Value>

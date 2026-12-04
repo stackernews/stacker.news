@@ -4,15 +4,19 @@
 html {
   --sn-header-height: calc(39px + 1rem);
   scroll-padding-top: calc(var(--sn-header-height) + 5px);
+  /* reserve the page scrollbar on every page so the centered layout doesn't shift
+     between pages that scroll and pages that don't */
+  scrollbar-gutter: stable;
   /* editor needs more padding to keep its toolbar visible when focused */
 }
 html:has([data-sn-editor]:focus) {
   scroll-padding-top: calc(var(--sn-header-height) + 35px);
 }
-/* the padding covers the nav, so the search form counts as out of view and focusing
-   or typing in it scrolls the page. the comments navigator is in the nav too and
-   scrolls to comments while it has focus, so it needs the padding */
-html:has([data-sn-navigation] form:focus-within) {
+/* the padding covers the sticky nav, so its controls count as out of view and focusing
+   one (or typing in the search bar) scrolls the page. browsers disagree on whether that
+   should happen at all (webkit 272799, mozilla 1731491), so turn the padding off while
+   the nav has focus. the comments navigator scrolls with its own offset for this */
+html:has([data-sn-navigation]:focus-within) {
   scroll-padding-top: 0;
 }
 
@@ -75,18 +79,24 @@ html, body {
   }
 }
 
+/* layered so module rules (notification .fresh/.reply corners) can override the radius */
+@layer base {
 .clickToContext {
   border-radius: 0.4rem;
   cursor: pointer;
+}
 }
 
 .clickToContext:hover {
   background-color: var(--sn-click-to-context-color);
 }
 
+/* layered so a fill-* utility on the icon sets its resting color; hover stays unlayered */
+@layer base {
 .theme {
   cursor: pointer;
   fill: var(--sn-dropdown-item-color);
+}
 }
 
 .theme:hover {

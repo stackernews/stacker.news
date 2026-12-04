@@ -48,8 +48,9 @@
   outline: 0;
   padding: 8px;
   resize: vertical;
-  overflow: auto;
-  max-height: 80svh;
+  /* !important: in markdown mode this element also has the unlayered .sn-text, whose clipping would win */
+  overflow: auto !important;
+  max-height: 80svh !important;
   background-color: transparent;
 }
 
@@ -61,7 +62,8 @@
 
 @media screen and (min-width: 767px) {
   .editorContentInput {
-    line-height: 130%;
+    /* !important: beats the unlayered .sn-text line-height (140%) in markdown mode */
+    line-height: 130% !important;
   }
 }
 

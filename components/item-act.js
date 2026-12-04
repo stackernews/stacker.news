@@ -81,9 +81,16 @@ export default function ItemAct ({ onClose, item, act = 'TIP', step, children, a
       if (!me) setItemMeAnonSats({ id: item.id, amount })
     }
 
+    // instant feedback for totals; breakdowns come from item queries
+    const result = { id: item.id, sats: Number(amount), act, path: item.path }
+
     // onPayError only fires for failures that won't be auto-retried; e is undefined when it's
-    // invoked purely to revert a retry successor's cache, and a user-canceled QR isn't news
-    const onPayError = (e) => toastPayError(toaster, e)
+    // invoked purely to revert a retry successor's cache, and a user-canceled QR isn't news.
+    // a pessimistic (anon) payIn has no result until paid, so getActCachePhases can't revert our bump
+    const onPayError = (e, cache, { data }) => {
+      toastPayError(toaster, e)
+      if (!getPayIn(data)?.payerPrivates?.result) revertActBump(cache, result, me)
+    }
 
     const options = { cachePhases: { onPayError } }
     if (hasReadySendWallet || me?.privates?.sats > Number(amount)) {
@@ -93,8 +100,6 @@ export default function ItemAct ({ onClose, item, act = 'TIP', step, children, a
       options.cachePhases.onPaid = onPaid
     }
 
-    // instant feedback for totals; breakdowns come from item queries
-    const result = { id: item.id, sats: Number(amount), act, path: item.path }
     try {
       const { error } = await withActBump(client.cache, result, me, () =>
         // don't close modal immediately because we want the QR modal to stack

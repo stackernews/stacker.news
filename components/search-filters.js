@@ -2,7 +2,7 @@ import { useRouter } from 'next/router'
 import { Select, DatePicker } from './form'
 import { useMe } from './me'
 import { whenToFrom } from '@/lib/time'
-import { SEARCH_PATH, USER_SEARCH_PATH } from '@/lib/search'
+import { SEARCH_PATH, USER_SEARCH_PATH, splitScope } from '@/lib/search'
 
 const DEFAULTS = { what: 'all', sort: 'relevance', when: 'forever' }
 
@@ -32,7 +32,8 @@ export default function SearchFilters () {
   const applyFilters = changes => {
     const { what, sort, when, from, to } = { ...filters, ...changes }
     if (what === 'stackers') {
-      router.push({ pathname: USER_SEARCH_PATH, query: { q } })
+      // the ~territory and @nym filter posts and comments, so they don't carry over to stackers
+      router.push({ pathname: USER_SEARCH_PATH, query: { q: splitScope(q).text } })
       return
     }
 

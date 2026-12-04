@@ -55,7 +55,7 @@ export default function Toc ({ text, readerRef, containerRef }) {
       )}
       <Combobox.Root items={toc} value={null} itemToStringLabel={h => h.text}>
         <Combobox.Trigger aria-label='table of contents' nativeButton={false} render={<span className={cn('flex items-center', container && 'md:hidden')} />}>
-          <TocIcon width={20} height={20} className='mx-2 theme' />
+          <TocIcon width={20} height={20} className='mx-2 fill-muted theme' />
         </Combobox.Trigger>
         <ComboboxPopup align='end'>
           <Combobox.Input placeholder='filter' className={inputClasses({ className: 'mx-4 my-2 w-auto' })} />

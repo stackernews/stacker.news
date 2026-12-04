@@ -22,7 +22,7 @@ export function Checkbox ({
   return (
     <FormGroup className={groupClassName}>
       {hiddenLabel && <label className={cn(labelClasses(), 'invisible block')}>{label}</label>}
-      <label className={cn(styles.check, 'mb-0.5', inline && 'inline-flex me-4')}>
+      <label className={cn(styles.check, 'mb-0.5 w-fit', inline && 'inline-flex me-4')}>
         <BaseCheckbox.Root
           id={id}
           {...props}

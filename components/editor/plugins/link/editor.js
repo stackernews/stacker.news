@@ -3,6 +3,7 @@ import { $findMatchingParent, mergeRegister } from '@lexical/utils'
 import { $createLinkNode, $isAutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
+  BLUR_COMMAND,
   COMMAND_PRIORITY_HIGH,
   KEY_ESCAPE_COMMAND,
   $getNodeByKey, $getSelection, $isNodeSelection, $isRangeSelection, isCurrentlyReadOnlyMode
@@ -114,6 +115,13 @@ export default function LinkEditor ({ nodeKey, onDismiss }) {
         () => {
           handleCancel()
           return false
+        }, COMMAND_PRIORITY_HIGH),
+      // close when focus leaves the editor (tab, iOS prev/next field, a click elsewhere), unless it went into this popover
+      editor.registerCommand(
+        BLUR_COMMAND,
+        (e) => {
+          if (!e.relatedTarget?.closest('[aria-label="link editor"]')) handleCancel()
+          return false
         }, COMMAND_PRIORITY_HIGH)
     )
   }, [editor, $updateLink, handleCancel])
@@ -124,14 +132,9 @@ export default function LinkEditor ({ nodeKey, onDismiss }) {
       modal={false}
       onOpenChange={(open, details) => {
         if (open) return
-        if (details.reason === 'outside-press') {
-          // presses inside the editor only move the caret
-          const target = details.event.target
-          if (editor.getRootElement().contains(target)) return
-          handleCancel()
-        } else if (details.reason === 'escape-key' || details.reason === 'focus-out') {
-          handleCancel()
-        }
+        // outside presses don't close it: the editor's blur does (see BLUR_COMMAND), so presses that keep
+        // focus in the editor, like toolbar buttons and touch scrolls, leave the link alone
+        if (details.reason === 'escape-key' || details.reason === 'focus-out') handleCancel()
       }}
     >
       <PopoverContent

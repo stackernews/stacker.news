@@ -28,6 +28,10 @@ export default function PostEdit ({ ssrData }) {
   if (!data && !ssrData) return <PageLoading />
 
   const { item } = data || ssrData
+  return <PostEditForm item={item} />
+}
+
+function PostEditForm ({ item }) {
   const [subs, setSubs] = useState(item.subNames)
 
   const addedSubs = useMemo(() => subsDiff(subs, item.subNames), [subs, item.subNames])

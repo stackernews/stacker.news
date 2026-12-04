@@ -23,7 +23,7 @@ const WalkthroughPopover = ({ anchor, show, handleClose, title, children }) => (
     }}
   >
     {/* don't steal focus from the bolt mid-zap */}
-    <PopoverContent anchor={anchor} side='right' initialFocus={false}>
+    <PopoverContent anchor={anchor} side='right' initialFocus={false} finalFocus={false}>
       <PopoverHeader>{title}<PopoverClose /></PopoverHeader>
       <PopoverBody>{children}</PopoverBody>
     </PopoverContent>

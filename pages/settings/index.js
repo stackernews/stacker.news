@@ -2,7 +2,6 @@ import { Checkbox, Form, Input, InputAddon, SubmitButton, Select, VariableInput,
 import Button from '@/components/ui/button'
 import { Nav, NavLink, NavItem } from '@/components/ui/nav'
 import Layout from '@/components/layout'
-import { useMemo } from 'react'
 import { gql } from '@apollo/client'
 import { useMutation, useQuery } from '@apollo/client/react'
 import { getGetServerSideProps } from '@/api/ssrApollo'
@@ -85,7 +84,7 @@ export default function Settings ({ ssrData }) {
   })
 
   const { data } = useQuery(SETTINGS)
-  const { settings: { privates: settings } } = useMemo(() => data ?? ssrData, [data, ssrData])
+  const settings = data?.settings?.privates ?? ssrData?.settings?.privates
 
   // if we switched to anon, me is null before the page is reloaded
   if ((!data && !ssrData) || !me) return <PageLoading />

@@ -111,10 +111,13 @@ export default function Search ({ className, inline, open, setOpen, inputRef }) 
 
   const tabItems = lookup.mode === 'name' && open ? groups[0]?.items ?? [] : []
   const tabItem = tabItems.find(item => item.value === highlighted) ?? tabItems[0]
+  // opening the match would drop the other words typed, so then enter scopes like tab
+  const enterScopes = lookup.mode === 'name' && !!cutWord(text, lookup.start, lookup.end).text.trim()
 
   const onKeyDown = event => {
     const input = event.currentTarget
-    if (event.key === 'Tab' && !event.shiftKey && tabItem) {
+    if ((event.key === 'Tab' || (event.key === 'Enter' && enterScopes)) && !event.shiftKey && tabItem) {
+      event.preventBaseUIHandler()
       event.preventDefault()
       addScope(tabItem)
     } else if (event.key === 'Backspace' && !event.repeat && input.selectionStart === 0 && input.selectionEnd === 0) {
@@ -175,7 +178,7 @@ export default function Search ({ className, inline, open, setOpen, inputRef }) 
       </div>
     </div>
   )
-  const footer = <Footer mode={lookup.mode} tabHint={tabItem && scopeHint(tabItem)} keyHints={!inline} onPrefix={addPrefix} />
+  const footer = <Footer mode={lookup.mode} tabHint={tabItem && scopeHint(tabItem)} enterHint={enterScopes} keyHints={!inline} onPrefix={addPrefix} />
 
   return (
     <form onSubmit={onSubmit} className={inline ? 'flex flex-col h-full' : undefined}>

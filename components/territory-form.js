@@ -5,7 +5,7 @@ import { useFormikContext } from 'formik'
 import FeeButton, { FeeButtonProvider } from './fee-button'
 import { gql } from '@apollo/client'
 import { useApolloClient, useLazyQuery } from '@apollo/client/react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import { MAX_TERRITORY_DESC_LENGTH, POST_TYPES, DOMAIN_BETA_IDS, TERRITORY_BILLING_OPTIONS, TERRITORY_PERIOD_COST } from '@/lib/constants'
 import { territorySchema } from '@/lib/validate'
@@ -22,8 +22,16 @@ import LinkExternal from '@/svgs/link-external.svg'
 import { isAbortError } from '@/lib/error'
 
 function SatFilterRanges () {
-  const { values } = useFormikContext()
+  const { values, setFieldValue } = useFormikContext()
   const baseCost = values.baseCost || 1
+
+  // a filter still at the post cost (its default) follows the cost down as well as up;
+  // one set above the cost stays put, and Range clamps it into the new min/max
+  const prevBaseCost = useRef(baseCost)
+  useEffect(() => {
+    if (values.postsSatsFilter === prevBaseCost.current) setFieldValue('postsSatsFilter', baseCost)
+    prevBaseCost.current = baseCost
+  }, [baseCost])
 
   return (
     <Range
@@ -39,7 +47,7 @@ function SatFilterRanges () {
       }
       name='postsSatsFilter'
       min={baseCost}
-      max={1000}
+      max={Math.max(1000, 2 * baseCost)}
       suffix=' sats'
     />
   )

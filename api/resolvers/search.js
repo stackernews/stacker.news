@@ -138,15 +138,19 @@ async function loadSatsFilters (me, userLoader) {
 // Each returns { filters: [...], queries: [...] } for spreading into
 // the filter and termQuery arrays.
 
-function nymClauses (nym) {
+async function nymClauses (nym, models) {
   if (!nym) return { filters: [], queries: [] }
   const name = nym.slice(1).toLowerCase()
   if (!name) return { filters: [], queries: [] } // guard: bare "@" with no name
-  const pattern = `*${name}*`
+  // a real nym means that stacker only; anything else is probably a partial or misspelled nym,
+  // so match it as a substring. users.name is citext, so this lookup ignores case
+  const exists = await models.user.findUnique({ where: { name }, select: { id: true } })
   // Strict author-only filter for @nym searches.
   // case_insensitive: keyword field stores original case; queries are lowercased
   return {
-    filters: [{ wildcard: { 'user.name': { value: pattern, case_insensitive: true } } }],
+    filters: [exists
+      ? { term: { 'user.name': { value: name, case_insensitive: true } } }
+      : { wildcard: { 'user.name': { value: `*${name}*`, case_insensitive: true } } }],
     queries: []
   }
 }
@@ -163,10 +167,7 @@ function territoryClauses (territory) {
         minimum_should_match: 1
       }
     }],
-    queries: [
-      { match: { subNames: { query: name, boost: 100 } } },
-      { match: { 'sub.name': { query: name, boost: 100 } } }
-    ]
+    queries: []
   }
 }
 
@@ -514,6 +515,10 @@ function buildRanktopRescore ({ includeRecency = false } = {}) {
           query: { match_all: {} },
           functions: [
             ranktopRescoreFunction(),
+            // negative ranktop matches no other function and would score a neutral 1,
+            // doubling downzapped items. this keeps them level with unzapped ones
+            // (weight 0 scores the same as no match, hence 1e-6)
+            { filter: { range: { ranktop: { lt: 0 } } }, weight: 1e-6 },
             ...(includeRecency
               ? [{
                   weight: RELATED_RECENCY_WEIGHT,
@@ -771,7 +776,12 @@ function quickSearchBody ({ should, filters, highlight }) {
     query: {
       function_score: {
         query: { bool: { should, minimum_should_match: 1, filter: filters } },
-        functions: [ranktopFunction()],
+        functions: [
+          ranktopFunction(),
+          // negative ranktop matches no other function and would get a neutral x1, above
+          // unzapped items (x ln 2). sink downzapped items below them instead
+          { filter: { range: { ranktop: { lt: 0 } } }, weight: 0.5 }
+        ],
         boost_mode: 'multiply'
       }
     },
@@ -867,7 +877,7 @@ export default {
       const neuralText = [(spellCorrected || query), ...quotes].filter(Boolean).join(' ').trim().slice(0, MAX_NEURAL_TEXT_LENGTH)
 
       const { postsSatsFilter, commentsSatsFilter } = await loadSatsFilters(me, userLoader)
-      const nymParts = nymClauses(nym)
+      const nymParts = await nymClauses(nym, models)
       const territoryParts = territoryClauses(territory)
       const quoteParts = quoteClauses(quotes)
 
@@ -1007,7 +1017,7 @@ export default {
       }
     },
 
-    quickSearch: async (parent, { q }, { me, search, userLoader }) => {
+    quickSearch: async (parent, { q }, { me, models, search, userLoader }) => {
       await validateSchema(searchSchema, { q })
 
       const { query, quotes, nym, url, territory } = queryParts(q)
@@ -1016,11 +1026,12 @@ export default {
       if (should.length === 0) return { posts: [], comments: [] }
 
       const { postsSatsFilter, commentsSatsFilter } = await loadSatsFilters(me, userLoader)
+      const nymParts = await nymClauses(nym, models)
       const filtersFor = what => [
         typeFilter(what, me?.id),
         statusFilter(),
         satsInvestmentFilter({ what, postsSatsFilter, commentsSatsFilter, meId: me?.id }),
-        ...nymClauses(nym).filters,
+        ...nymParts.filters,
         ...territoryClauses(territory).filters,
         ...quoteParts.filters
       ].filter(Boolean)

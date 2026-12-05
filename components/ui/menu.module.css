@@ -2,53 +2,147 @@
 
 .positioner { z-index: var(--sn-z-dropdown); }
 
+/* --sn-menu-bleed equals the popup's padding (p-1) so hairlines can extend to its edges */
 .popup {
-  background-color: var(--sn-input-bg);
-  border: 1px solid var(--sn-border-color);
+  --sn-menu-bleed: .25rem;
+  background-color: var(--sn-body-bg);
+  color: var(--sn-body-color);
+  border: 1px solid var(--sn-border-color-translucent);
   outline: 0;
-  max-width: 90vw;
   overflow: auto;
 }
 
 .item {
-  color: var(--sn-dropdown-item-color);
+  --sn-menu-fill: var(--sn-toolbar-active);
+  color: var(--sn-body-color);
   cursor: pointer;
+  outline: 0;
 }
-.item:hover,
-.item[data-highlighted] {
-  color: var(--sn-dropdown-item-color-hover);
-  outline: none;
+
+/* hover and keyboard both set data-highlighted, a tap only gets :active */
+.item[data-highlighted],
+.item:active {
+  background-color: var(--sn-menu-fill);
 }
-.active,
-.active:hover,
-.active[data-highlighted] {
+
+/* rows outside a menu (the phone drawer, the sheet) have no data-highlighted */
+@media (hover: hover) {
+  .plain:hover {
+    background-color: var(--sn-menu-fill);
+  }
+}
+
+.plain:focus-visible {
+  box-shadow: var(--sn-focus-ring);
+}
+
+.item[data-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--sn-muted);
+}
+
+.icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.icon svg:not([fill=none]) {
+  fill: currentColor;
+}
+
+/* overflow: hidden would clip the active row's text-shadow; the padding makes room for it and the margin cancels the padding */
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: .625rem;
+  margin-block: -.625rem;
+}
+
+.trailing {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+  font-size: .75rem;
+  line-height: 1rem;
+  color: var(--sn-muted);
+}
+
+/* the muted color is too faint to read on the fill */
+.item[data-highlighted] .trailing,
+.item:active .trailing {
+  color: var(--sn-body-secondary-color);
+}
+
+.active .label {
   color: var(--sn-brand-color);
+  font-weight: 500;
   text-shadow: 0 0 10px var(--sn-primary);
 }
 
-.divider { border-top: 1px solid var(--sn-border-color); }
-
-/* keyboard highlight looks like hover */
-.compact:hover,
-.compact[data-highlighted] {
-  background-color: var(--sn-toolbar-active);
-  opacity: 1;
-  border-radius: 0.3rem;
-  outline: none;
+.danger,
+.danger .icon,
+.danger .trailing {
+  color: var(--sn-danger-text);
 }
 
-.compact svg {
-  fill: var(--sn-dropdown-item-color);
+.danger {
+  --sn-menu-fill: var(--sn-danger-tint);
 }
 
-.compact.compactActive {
-  opacity: 1;
+.zap,
+.zap .icon,
+.zap .trailing {
+  color: var(--sn-zap-text);
 }
 
-.compact.compactActive .itemText {
-  color: var(--sn-brand-color);
-  filter: drop-shadow(0 0 6px var(--sn-primary));
-  font-weight: 500;
+.zap {
+  --sn-menu-fill: var(--sn-zap-tint);
+}
+
+/* past its max width (max-w-lg) the sheet no longer reaches the screen's sides */
+@media (min-width: 32rem) {
+  .sheet {
+    border-inline: 1px solid var(--sn-border-color-translucent);
+  }
+}
+
+/* the negative margin extends the filter and its hairline to the popup's edges */
+.filter {
+  margin: calc(-1 * var(--sn-menu-bleed, 0px));
+  margin-bottom: .25rem;
+  border-bottom: 1px solid var(--sn-border-color-translucent);
+}
+
+.filter input {
+  color: var(--sn-body-color);
+  background-color: transparent;
+  outline: 0;
+}
+
+/* an empty group takes no space, and the hairline is only drawn between two groups that have rows */
+.group {
+  margin-inline: calc(-1 * var(--sn-menu-bleed, 0px));
+  padding-inline: var(--sn-menu-bleed, 0px);
+}
+
+.group:empty {
+  display: none;
+}
+
+.group:not(:empty) ~ .group:not(:empty) {
+  margin-top: .25rem;
+  padding-top: .25rem;
+  border-top: 1px solid var(--sn-border-color-translucent);
 }
 
 }

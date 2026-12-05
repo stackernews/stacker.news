@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/router'
-import { Combobox, ComboboxPopup, ComboboxList, ComboboxItem } from '@/components/ui/combobox'
-import { inputClasses } from '@/components/form'
+import { Combobox, ComboboxPopup, ComboboxList, ComboboxFilter, ComboboxItem } from '@/components/ui/combobox'
 import { cn } from '@/lib/cn'
 import TocIcon from '@/svgs/list-unordered.svg'
+import SearchIcon from '@/svgs/search-line.svg'
 import { $extractHeadingsFromRoot } from '@/lib/lexical/utils/toc'
 import { AccordionCard } from './accordion-item'
 import useDesktopSidebar from './use-desktop-sidebar'
@@ -57,14 +57,17 @@ export default function Toc ({ text, readerRef, containerRef }) {
         <Combobox.Trigger aria-label='table of contents' nativeButton={false} render={<span className={cn('flex items-center', container && 'md:hidden')} />}>
           <TocIcon width={20} height={20} className='mx-2 theme' />
         </Combobox.Trigger>
-        <ComboboxPopup align='end'>
-          <Combobox.Input placeholder='filter' className={inputClasses({ className: 'mx-4 my-2 w-auto' })} />
+        <ComboboxPopup align='end' className='w-80'>
+          <ComboboxFilter
+            placeholder='filter' aria-label='filter headings'
+            icon={<SearchIcon width={16} height={16} className='shrink-0 fill-current' aria-hidden />}
+          />
           <ComboboxList>
             {h => (
               <ComboboxItem
                 key={h.key} value={h} render={<a href={`#${h.slug}`} />}
-                className={cn('w-auto', h.depth === 1 && 'font-bold')}
-                style={{ marginLeft: `${(h.depth - 1) * 5}px` }}
+                className={cn('whitespace-normal wrap-break-word', h.depth === 1 && 'font-medium')}
+                style={{ paddingLeft: `${0.75 + (h.depth - 1) * 0.75}rem` }}
                 // This also fires for keyboard selection because Enter clicks the anchor.
                 onClick={() => onHeadingClick(h.slug)}
               >

@@ -118,7 +118,7 @@ export default function useModal () {
               <div className='flex'>
                 {overflow &&
                   <div className={cn(btn, 'cursor-pointer', fullScreen && 'p-5 -mt-2.5')}>
-                    <ActionDropdown>
+                    <ActionDropdown sheet={false}>
                       {overflow}
                     </ActionDropdown>
                   </div>}

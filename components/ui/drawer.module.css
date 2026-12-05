@@ -57,6 +57,10 @@
   transform: translateY(100%);
 }
 
+.handle {
+  background-color: var(--sn-border-color-translucent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .popup {

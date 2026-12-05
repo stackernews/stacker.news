@@ -1,14 +1,3 @@
-import { useSyncExternalStore } from 'react'
+import { createMediaQueryHook } from './use-media-query'
 
-const query = '(min-width: 768px)'
-const subscribe = callback => {
-  const media = window.matchMedia(query)
-  media.addEventListener('change', callback)
-  return () => media.removeEventListener('change', callback)
-}
-const getSnapshot = () => window.matchMedia(query).matches
-const getServerSnapshot = () => false
-
-export default function useDesktopSidebar () {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
-}
+export default createMediaQueryHook('(min-width: 768px)')

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Combobox, ComboboxPopup, ComboboxList, ComboboxItem } from '@/components/ui/combobox'
+import { Combobox, ComboboxPopup, ComboboxList, ComboboxItem, ComboboxGroupLabel } from '@/components/ui/combobox'
 import ArrowDownSFill from '@/svgs/arrow-down-s-fill.svg'
 import CloseIcon from '@/svgs/close-line.svg'
 import CheckIcon from '@/svgs/check-line.svg'
@@ -87,15 +87,15 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
               <ArrowDownSFill width={icons.trigger} height={icons.trigger} className='fill-muted' />
             </Combobox.Trigger>
           </Combobox.InputGroup>
-          <ComboboxPopup className={cn('max-w-none w-(--anchor-width) mt-1', size === 'sm' && 'text-sm')}>
+          <ComboboxPopup className='max-w-none w-(--anchor-width)'>
             <Combobox.Empty className='not-empty:py-2 not-empty:px-3 text-muted'>{emptyText}</Combobox.Empty>
-            <ComboboxList className={cn('not-empty:py-2 overflow-auto', styles.list)}>
+            <ComboboxList className={cn('overflow-auto', styles.list)}>
               {group => (
                 <Combobox.Group key={group.label ?? 'all'} items={group.items}>
-                  {group.label && <Combobox.GroupLabel className={cn('px-3 py-1 text-xs uppercase', styles.groupLabel)}>{group.label}</Combobox.GroupLabel>}
+                  {group.label && <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>}
                   <Combobox.Collection>
                     {sub => (
-                      <ComboboxItem key={sub} value={sub} variant='option' className='flex items-center gap-2'>
+                      <ComboboxItem key={sub} value={sub}>
                         <Combobox.ItemIndicator render={<CheckIcon width={16} height={16} className='shrink-0' />} />
                         <span className='truncate' title={sub}>{sub}</span>
                       </ComboboxItem>

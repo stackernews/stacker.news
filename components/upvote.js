@@ -52,12 +52,13 @@ export function DropdownItemUpVote ({ item }) {
 
   return (
     <MenuItem
+      tone='zap'
       onClick={async () => {
         showModal(onClose =>
           <ItemAct onClose={onClose} item={item} />)
       }}
     >
-      <span className='text-success'>zap</span>
+      zap
     </MenuItem>
   )
 }

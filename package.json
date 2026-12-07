@@ -155,6 +155,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.3",
     "expect": "^30.5.2",
+    "happy-dom": "^21.0.4",
     "standard": "^17.1.2"
   },
   "overrides": {

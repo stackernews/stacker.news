@@ -4,8 +4,8 @@ import { Form, Input, SNInput } from '@/components/form'
 import { useRouter } from 'next/router'
 import { gql } from '@apollo/client'
 import { useLazyQuery } from '@apollo/client/react'
+import { useFormikContext } from 'formik'
 import AdvPostForm from './adv-post-form'
-import { ITEM_FIELDS } from '@/fragments/items'
 import Item from './item'
 import AccordianItem from './accordian-item'
 import { linkSchema } from '@/lib/validate'
@@ -15,25 +15,14 @@ import { ItemButtonBar } from './post'
 import { UPSERT_LINK } from '@/fragments/payIn'
 import { usePostFormShared } from './use-post-form-shared'
 import useDebounceCallback from './use-debounce-callback'
-import { ensureProtocol } from '@/lib/url'
+import useLinkDupes, { getMeaningfulUrl } from './use-link-dupes'
 
 const LOOKUP_DEBOUNCE_MS = 500
-const DUPES_DEBOUNCE_MS = 500
-
-function getMeaningfulUrl (value) {
-  try {
-    const normalized = ensureProtocol(value)
-    const url = new URL(normalized)
-    return url.hostname.includes('.') || url.hostname === 'localhost' ? normalized : null
-  } catch {
-    return null
-  }
-}
 
 export function LinkForm ({ item, subs, EditInfo, children }) {
   const router = useRouter()
   // if Web Share Target API was used
-  const shareUrl = router.query.url
+  const shareUrl = typeof router.query.url === 'string' ? router.query.url : ''
 
   const { initial, onSubmit, client, storageKeyPrefix, schema } = usePostFormShared({
     item,
@@ -42,41 +31,36 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
     schemaFn: linkSchema,
     storageKeyPrefix: 'link',
     extraInitialValues: {
-      url: item?.url || shareUrl || ''
+      url: item?.url || shareUrl
     }
   })
 
-  const isEditing = !!item
-  const [currentTitle, setCurrentTitle] = useState(initial.title || '')
+  return (
+    <Form initial={initial} schema={schema} onSubmit={onSubmit} storageKeyPrefix={storageKeyPrefix}>
+      <LinkFormFields item={item} EditInfo={EditInfo} client={client} shareUrl={shareUrl} storageKeyPrefix={storageKeyPrefix}>
+        {children}
+      </LinkFormFields>
+    </Form>
+  )
+}
 
-  // allows finer control over dupe accordian layout shift
-  const [dupes, setDupes] = useState()
+function LinkFormFields ({ item, EditInfo, children, client, shareUrl, storageKeyPrefix }) {
+  const isEditing = !!item
+  const { values, setFieldValue } = useFormikContext()
+  const { url, currentUrl, dupes, dupesLoading } = useLinkDupes({ client, isEditing, shareUrl })
+  const currentTitle = values.title || ''
   const [titleOverride, setTitleOverride] = useState()
   const currentTitleRef = useRef(currentTitle)
   const titleOverrideRef = useRef(titleOverride)
 
-  const [getPageTitleAndUnshorted, { data, loading: pageTitleLoading }] = useLazyQuery(gql`
+  const [getPageTitleAndUnshorted, { data, variables, loading: pageTitleLoading }] = useLazyQuery(gql`
     query PageTitleAndUnshorted($url: String!) {
       pageTitleAndUnshorted(url: $url) {
         title
         unshorted
       }
     }`)
-  const [getDupes, { data: dupesData, loading: dupesLoading }] = useLazyQuery(gql`
-    ${ITEM_FIELDS}
-    query Dupes($url: String!) {
-      dupes(url: $url) {
-        ...ItemFields
-      }
-    }`)
   const getPageTitleAndUnshortedDebounce = useDebounceCallback((...args) => getPageTitleAndUnshorted(...args).catch(err => !isAbortError(err) && console.error(err)), LOOKUP_DEBOUNCE_MS, [getPageTitleAndUnshorted])
-  const getDupesDebounce = useDebounceCallback((...args) => getDupes(...args).catch(err => !isAbortError(err) && console.error(err)), DUPES_DEBOUNCE_MS, [getDupes])
-
-  useEffect(() => {
-    if (!dupesLoading) {
-      setDupes(dupesData?.dupes)
-    }
-  }, [dupesLoading, dupesData])
 
   useEffect(() => {
     currentTitleRef.current = currentTitle
@@ -84,32 +68,22 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
   }, [currentTitle, titleOverride])
 
   useEffect(() => {
-    const canOverrideTitle = !currentTitleRef.current.trim() || currentTitleRef.current === titleOverrideRef.current
+    const info = data?.pageTitleAndUnshorted
+    if (!url || variables?.url !== url || currentUrl.current !== url || !info) return
 
-    if (!isEditing && data?.pageTitleAndUnshorted?.title && canOverrideTitle) {
-      setTitleOverride(data.pageTitleAndUnshorted.title)
+    if (info.title && (!currentTitleRef.current.trim() || currentTitleRef.current === titleOverrideRef.current)) {
+      setTitleOverride(info.title)
     }
-  }, [data?.pageTitleAndUnshorted?.title, isEditing])
-
-  useEffect(() => {
-    const unshorted = getMeaningfulUrl(data?.pageTitleAndUnshorted?.unshorted)
-
-    if (unshorted) {
-      getDupesDebounce({
-        variables: { url: unshorted }
-      })
+    if (info.unshorted && info.unshorted !== values.url) {
+      setFieldValue('url', info.unshorted)
+      window.localStorage.setItem(`${storageKeyPrefix}-url`, info.unshorted)
     }
-  }, [data?.pageTitleAndUnshorted?.unshorted, getDupesDebounce])
+  }, [data, variables?.url, url, currentUrl, values.url, setFieldValue, storageKeyPrefix])
 
-  const postDisabled = !item && (pageTitleLoading || dupesLoading)
+  const postDisabled = !item && ((pageTitleLoading && variables?.url === url) || dupesLoading)
 
   return (
-    <Form
-      initial={initial}
-      schema={schema}
-      onSubmit={onSubmit}
-      storageKeyPrefix={storageKeyPrefix}
-    >
+    <>
       {children}
       <Input
         label='title'
@@ -118,8 +92,6 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
         required
         clear
         onChange={async (formik, e) => {
-          setCurrentTitle(e.target.value)
-
           if (isEditing) {
             return
           }
@@ -137,7 +109,6 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
         autoFocus
         clear
         autoComplete='off'
-        overrideValue={data?.pageTitleAndUnshorted?.unshorted}
         hint={EditInfo}
         onChange={async (formik, e) => {
           const value = e.target.value
@@ -149,7 +120,7 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
           const meaningfulUrl = getMeaningfulUrl(value)
 
           if (!meaningfulUrl) {
-            setDupes(undefined)
+            getPageTitleAndUnshortedDebounce.cancel()
             client.cache.modify({
               fields: {
                 pageTitleAndUnshorted () {
@@ -177,10 +148,6 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
               }
             })
           }
-
-          getDupesDebounce({
-            variables: { url: meaningfulUrl }
-          })
         }}
       />
       <AdvPostForm storageKeyPrefix={storageKeyPrefix} item={item}>
@@ -215,6 +182,6 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
               />
             </div>}
         </>}
-    </Form>
+    </>
   )
 }

@@ -5,7 +5,11 @@ export const TestStatus = {
   TESTING: 'testing',
   FAILED: 'failed',
   NOT_SET: 'not_set',
-  DISABLED: 'disabled'
+  DISABLED: 'disabled',
+  // Being disabled, but with connection details that differ from the last save:
+  // disabling skips the test that validates details, so this can't be saved (see
+  // status.js).
+  DISABLE_CHANGED: 'disable_changed'
 }
 
 export const SAVEABLE_TEST_STATUSES = new Set([

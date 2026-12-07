@@ -11,6 +11,7 @@ import { parseWalletId } from '@/wallets/server/resolvers/util'
 import { Prisma } from '@prisma/client'
 import { claimDueExternalSendChecks, EXTERNAL_TRANSACTION_INCLUDE } from '@/wallets/server/external-transactions'
 import { assertLndAvailable } from '@/api/lnd/maintenance'
+import { cachedFetcher } from '@/lib/fetch'
 
 function payInResultType (payInType) {
   switch (payInType) {
@@ -237,6 +238,23 @@ export async function getPayIn (parent, { id }, { me, models }) {
 export default {
   Query: {
     payIn: getPayIn,
+    // public feed of recently completed zaps, boosts and downzaps without any
+    // payer, payee or item details; consumers poll and dedupe by id
+    zapFeed: cachedFetcher(async function fetchZapFeed (parent, args, { models }) {
+      return await models.$queryRaw`
+        SELECT id, "payInType" AS type, (mcost / 1000)::INTEGER AS sats,
+          "payInStateChangedAt" AS "paidAt"
+        FROM "PayIn"
+        WHERE "payInState" = 'PAID'
+        AND "payInType" IN ('ZAP', 'BOOST', 'DOWN_ZAP')
+        ORDER BY "payInStateChangedAt" DESC, id DESC
+        LIMIT 100`
+    }, {
+      maxSize: 1,
+      cacheExpiry: 5 * 1000,
+      forceRefreshThreshold: 0, // serve stale while refreshing in the background
+      keyGenerator: () => 'zapFeed'
+    }),
     satistics: async (parent, { cursor, walletId }, { models, me }) => {
       if (!me) {
         throw new GqlAuthenticationError()

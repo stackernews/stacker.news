@@ -7,6 +7,14 @@ extend type Query {
   satistics(cursor: String, walletId: ID): Satistics
   failedPayIns: [PayIn!]!
   pendingExternalSendTransactions: [ExternalTransaction!]!
+  zapFeed: [ZapFeedEvent!]!
+}
+
+type ZapFeedEvent {
+  id: ID!
+  type: PayInType!
+  sats: Int!
+  paidAt: Date!
 }
 
 extend type Mutation {

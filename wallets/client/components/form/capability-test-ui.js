@@ -6,6 +6,7 @@ import AccordianItem from '@/components/accordian-item'
 import { isTemplate, protocolFields, protocolKey, protocolLogName } from '@/wallets/lib/util'
 import { useFormikContext } from 'formik'
 import { useProtocolStatus } from './hooks/context'
+import { savedDraft } from './hooks/draft'
 import { hasEmptyRequiredField } from './capability-test-status'
 import { TestStatus } from './hooks/tests'
 import ClipboardIcon from '@/svgs/clipboard-line.svg'
@@ -30,7 +31,12 @@ export function CapabilityTestRow ({ protocol, onTest }) {
 export function CapabilityStateRow ({ protocol, onRemove, onCancel }) {
   const formik = useFormikContext()
   const key = protocolKey(protocol)
-  const enabled = useProtocolStatus(protocol)?.enabled !== false
+  const cap = useProtocolStatus(protocol)
+  const enabled = cap?.enabled !== false
+  // A disable that carries edits can't be saved (status.js), so offer the one
+  // action that makes it saveable again: back to the details as last saved,
+  // keeping the toggle where the user left it.
+  const changedWhileDisabling = cap?.status === TestStatus.DISABLE_CHANGED
   // Fieldless protocols (WebLN) use add/remove rather than an enable/disable
   // toggle. Spark also exposes it during setup so either generated capability
   // can be saved disabled when its test service is unavailable.
@@ -57,6 +63,16 @@ export function CapabilityStateRow ({ protocol, onRemove, onCancel }) {
           onClick={onCancel}
         >
           cancel {protocol.send ? 'send' : 'receive'}
+        </button>
+      )}
+      {changedWhileDisabling && (
+        <button
+          type='button'
+          className={classNames(styles.textButton, 'align-self-center lh-1')}
+          title='restore the last saved connection details'
+          onClick={() => formik.setFieldValue(key, { ...savedDraft(protocol), enabled })}
+        >
+          revert
         </button>
       )}
       {showToggle && (

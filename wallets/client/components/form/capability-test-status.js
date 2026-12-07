@@ -11,7 +11,8 @@ const TEST_STATUS_PRESENTATION = {
   [TestStatus.NEEDS_TEST]: { label: 'needs test', className: styles.testing },
   [TestStatus.FAILED]: { label: 'failed', className: styles.failed },
   [TestStatus.NOT_SET]: { label: 'not set' },
-  [TestStatus.DISABLED]: { label: 'disabled' }
+  [TestStatus.DISABLED]: { label: 'disabled' },
+  [TestStatus.DISABLE_CHANGED]: { label: 'unsaved changes', className: styles.failed }
 }
 
 export function CapabilityStatus ({ status }) {

@@ -38,6 +38,16 @@ export function emptyDraft (protocol) {
   )
 }
 
+// A persisted protocol flattened into a draft ({ enabled, ...config }). This is
+// the baseline a live draft must equal to be saved without a test, and what
+// "revert" restores when a draft was edited without one.
+export function savedDraft (protocol) {
+  return {
+    enabled: protocol.enabled ?? defaultEnabled(protocol),
+    ...draftConfig(protocol, protocol.config)
+  }
+}
+
 // A fieldless protocol (WebLN) has no inputs, so its `enabled` flag *is* its
 // config: it stays opt-in (off until the user toggles it on) rather than being
 // auto-enabled the way a protocol you configure by filling fields is.
@@ -53,6 +63,14 @@ function defaultEnabled (protocol) {
 export function draftConfig (protocol, draft) {
   return protocolFields(protocol).reduce(
     (acc, field) => ({ ...acc, [field.name]: draft?.[field.name] || '' }), {})
+}
+
+// A content hash of a draft's config only, without its enabled flag: two drafts
+// with the same connection details hash equal however they are enabled. This is
+// how a draft compares to what was last saved while it is being disabled, where
+// the enabled flag is expected to differ.
+export function configHash (protocol, draft) {
+  return stableObjectHash(draftConfig(protocol, draft))
 }
 
 // A content hash of a draft — its config plus enabled flag. Two drafts with the

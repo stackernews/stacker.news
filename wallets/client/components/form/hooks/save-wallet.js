@@ -21,9 +21,9 @@ export function useSaveWallet () {
   const [mutate] = useMutation(SAVE_WALLET_PROTOCOLS)
 
   return useCallback(async (formValues, protocols) => {
-    const { canSave, saveable, removeIds } = summarize(protocolStatuses(wallet, formValues, tests, protocols))
+    const { canSave, blocker, saveable, removeIds } = summarize(protocolStatuses(wallet, formValues, tests, protocols))
     if (!canSave) {
-      throw new WalletStaleConfigError()
+      throw new WalletStaleConfigError(blocker)
     }
 
     // Encrypt protected fields client-side once, then hand the whole batch to

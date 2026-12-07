@@ -117,8 +117,8 @@ export class WalletPaymentAggregateError extends WalletPaymentError {
 }
 
 export class WalletStaleConfigError extends WalletConfigurationError {
-  constructor () {
-    super('wallet changed since last test')
+  constructor (message = 'wallet changed since last test') {
+    super(message)
     this.name = 'WalletStaleConfigError'
   }
 }

@@ -1,5 +1,8 @@
-// resolve hook so `node --test` resolves imports with @ aliases
+// resolve hook so `node --test` resolves imports with @ aliases, and load hook so
+// the JSON data modules the app imports (.json, no import attribute since the
+// bundler doesn't need one) load as ESM in node
 
+import { readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 
 const ROOT = new URL('../', import.meta.url)
@@ -20,6 +23,22 @@ registerHooks({
         try { return nextResolve(specifier + suffix, context) } catch {}
       }
       throw err
+    }
+  },
+  load (url, context, nextLoad) {
+    const file = new URL(url)
+    // a required JSON file (package.json, vendors.json, ...) arrives with the
+    // attribute node needs, and only this repo's own data modules are imported
+    // bare, so scope the conversion to those.
+    if (!file.pathname.endsWith('.json') ||
+        context.importAttributes?.type === 'json' ||
+        !file.href.startsWith(ROOT.href)) {
+      return nextLoad(url, context)
+    }
+    return {
+      format: 'module',
+      source: `export default ${readFileSync(file, 'utf8')}`,
+      shortCircuit: true
     }
   }
 })

@@ -1,6 +1,6 @@
-import { isWallet, protocolKey } from '@/wallets/lib/util'
+import { isWallet, protocolDisplayName, protocolKey } from '@/wallets/lib/util'
 import { DIRTY_TEST_STATUSES, SAVEABLE_TEST_STATUSES, TestStatus } from './tests'
-import { draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
+import { draftHash, configHash, isMeaningfulDraft, isSavedProtocol, draftConfig, savedDraft } from './draft'
 
 // One protocolStatus per visible protocol. Saved protocols are always visible
 // (you configure from a template), so this covers removals too.
@@ -24,10 +24,20 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   // Baselines the live draft might equal. `tested` is a snapshot frozen in the
   // test map when the user ran a test; `saved` is recomputed from the immutable
   // wallet, since SAVED is never mirrored into the test map.
+  const baseline = savedDraftBaseline(wallet, key)
   const tested = test?.draftHash === hash
-  const saved = hash === savedDraftHash(wallet, key)
+  const saved = baseline !== undefined && draftHash(protocol, baseline) === hash
+  // Disabling a capability skips the test that would validate its connection
+  // details, so a draft that differs from the last save may be carrying edits
+  // nobody tested — the autofilled credentials of #3338. Only a saved protocol
+  // can be stale in this sense: a template has no baseline to differ from. The
+  // comparison is on the config alone because a disabling draft always differs
+  // in `enabled`.
+  const disableChanged = enabled === false && meaningful && isSavedProtocol(protocol) &&
+    (baseline === undefined || configHash(protocol, baseline) !== configHash(protocol, draft))
 
   const status = (() => {
+    if (disableChanged) return TestStatus.DISABLE_CHANGED
     if (enabled === false && meaningful) return TestStatus.DISABLED
     if (!meaningful) return TestStatus.NOT_SET
     if (tested && test.outcome === 'testing') return TestStatus.TESTING
@@ -72,10 +82,14 @@ export function summarize (statuses) {
     saved.length > 0 && saved.length === pendingRemoval.length && configured.length === 0
 
   const blocker = (() => {
+    // A capability can't be disabled together with edits to its connection
+    // details: there is no test to vouch for them.
+    const changed = statuses.find(s => s.status === TestStatus.DISABLE_CHANGED)
+    if (changed) return statusBlockerMessage(changed.status, changed.protocol)
     // Any meaningful protocol that isn't saveable is in a dirty test state
     // (NEEDS_TEST/TESTING/FAILED), so the dirty check covers "untested" too.
     const dirty = statuses.find(s => DIRTY_TEST_STATUSES.has(s.status))
-    if (dirty) return statusBlockerMessage(dirty.status)
+    if (dirty) return statusBlockerMessage(dirty.status, dirty.protocol)
     if (meaningful.length === 0 && pendingRemoval.length === 0) {
       return 'configure at least one capability'
     }
@@ -96,21 +110,22 @@ export function summarize (statuses) {
   }
 }
 
-// The draftHash of this protocolKey's persisted draft, or undefined. The saved
-// config is immutable, so SAVED is derived straight from wallet.protocols. A
-// saved protocol comes from the DB possibly-sparse, so flatten it to a draft
-// ({ enabled, ...config }) before hashing.
-function savedDraftHash (wallet, key) {
+// The draft a persisted protocolKey corresponds to, or undefined when there is
+// no saved protocol for it (or it holds nothing worth keeping).
+function savedDraftBaseline (wallet, key) {
   if (!isWallet(wallet)) return undefined
   const saved = wallet.protocols.find(p => protocolKey(p) === key)
   if (!saved) return undefined
-  const draft = { enabled: saved.enabled, ...saved.config }
-  if (!isMeaningfulDraft(saved, draft)) return undefined
-  return draftHash(saved, draft)
+  const draft = savedDraft(saved)
+  return isMeaningfulDraft(saved, draft) ? draft : undefined
 }
 
-function statusBlockerMessage (status) {
+function statusBlockerMessage (status, protocol) {
   if (status === TestStatus.TESTING) return 'wait for test to finish'
   if (status === TestStatus.FAILED) return 'fix failed test before saving'
+  if (status === TestStatus.DISABLE_CHANGED) {
+    const side = protocol.send ? 'send' : 'receive'
+    return `connection details for ${protocolDisplayName(protocol)} ${side} changed since the last save, revert them to disable it`
+  }
   return 'run capability tests before saving'
 }

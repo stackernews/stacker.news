@@ -134,6 +134,10 @@ module.exports = {
           noCacheHeader
         ]
       },
+      {
+        source: '/api/zap-feed',
+        headers: corsHeaders
+      },
       // Only cache image files in public/wallets; /wallets app routes must stay uncached.
       ...['jpg', 'png', 'svg', 'webp'].map(ext => ({
         source: `/wallets/:file([^/]+\\.${ext})`,

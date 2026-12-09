@@ -112,7 +112,7 @@ export const Indicator = ({ show, top = '0px', right = '0px', variant = 'seconda
   )
 }
 
-export function MeMenuItems ({ me, dropNavKey }) {
+export function MeMenuItems ({ me, dropNavKey, showProfile = true }) {
   const walletIndicator = useWalletIndicator()
   const profileIndicator = !me.bioId
   // the first segment of dropNavKey is the top nav key (see useNavKeys)
@@ -120,15 +120,17 @@ export function MeMenuItems ({ me, dropNavKey }) {
 
   return (
     <>
-      <MenuGroup>
-        <MenuItem
-          href={'/' + me.name}
-          active={me.name === dropNavKey}
-          icon={<UserImage photoId={me.photoId} />}
-        >
-          <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
-        </MenuItem>
-      </MenuGroup>
+      {showProfile && (
+        <MenuGroup>
+          <MenuItem
+            href={'/' + me.name}
+            active={me.name === dropNavKey}
+            icon={<UserImage photoId={me.photoId} />}
+          >
+            <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
+          </MenuItem>
+        </MenuGroup>
+      )}
       <MenuGroup>
         <MenuItem href={'/' + me.name + '/bookmarks'} active={me.name + '/bookmarks' === dropNavKey}>bookmarks</MenuItem>
         <MenuItem href='/wallets' active={topKey === 'wallets'}>

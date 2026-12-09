@@ -57,7 +57,7 @@ export default function OffCanvas ({ me, dropNavKey }) {
                 // the negative margin cancels the rows' padding so their text lines up with the title
                 <div className='-mx-3'>
                   <MenuCloseProvider value={handleClose}>
-                    <MeMenuItems me={me} dropNavKey={dropNavKey} />
+                    <MeMenuItems me={me} dropNavKey={dropNavKey} showProfile={false} />
                   </MenuCloseProvider>
                 </div>
                 )

@@ -110,6 +110,7 @@ export default function Item ({
               href={`/items/${item.id}`}
               onClick={(e) => onItemClick(e, router, item)}
               ref={titleRef}
+              aria-current={full ? 'page' : undefined}
               className={classNames(styles.title, 'me-2')}
             >
               {item.searchTitle ? <SearchHighlight text={item.searchTitle} /> : item.title}

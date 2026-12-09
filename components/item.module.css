@@ -7,7 +7,7 @@
     vertical-align: middle;
     margin-bottom: .15rem;
     color: inherit;
-    font-size: .875rem;
+    font-size: .9375rem;
     line-height: 1.25rem;
     font-weight: 500;
 }
@@ -47,7 +47,7 @@
     display: inline-block;
 }
 
-a.title:visited {
+a.title:visited:not([aria-current]) {
     color: var(--sn-grey);
 }
 

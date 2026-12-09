@@ -124,6 +124,36 @@ thing the row picks: an avatar or an editor format. Rows that
 act (subscribe, mute, delete) are words. A `MenuItem` with `target='_blank'`
 ends in an arrow on its own, so every row that opens another site shows it.
 
+Use `UserImage` (`components/user-image.js`) for the 16 px avatar in a row.
+The mention and suggest lists keep track of the highlighted row on their own,
+so their rows are `ListboxOption`s. They look like menu rows and take the same
+`icon`.
+
+### Bottom sheets on touch screens
+
+Give a `Menu` a `sheetTitle` and it opens as a bottom sheet on touch screens,
+and as a dropdown everywhere else (`useCoarsePointer` tells them apart).
+`MenuTrigger`, `MenuPopup` and the rows inside follow along, so nothing else
+changes. The title isn't shown; it's there for screen readers.
+
+These menus open as sheets:
+
+- item actions
+- the editor's block and format menus
+- the login account picker
+
+A menu inside a modal stays a dropdown, because a sheet would open behind the
+modal. That's why the modal passes `sheet={false}` to `ActionDropdown`.
+
+A sheet is built from the drawer parts in `components/ui/drawer.js`:
+`DrawerRoot`, `DrawerTrigger`, `DrawerPopup` and `DrawerGrip`. It is at most
+85% of the screen tall, and scrolls when its rows don't fit. Tapping a row
+closes the sheet, or the side drawer, through `MenuCloseProvider`.
+
+The side drawer (`Drawer`) opens without a trigger. Its header stays put while
+`DrawerBody` scrolls, and closing it leaves focus on the page, rather than
+jumping back to whatever had focus before.
+
 ### Shared arrows
 
 Tooltips, popovers, and preview cards use `components/ui/arrow.module.css`.

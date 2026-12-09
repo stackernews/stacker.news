@@ -32,7 +32,7 @@ function CompanyImage ({ item }) {
   )
 }
 
-export default function ItemJob ({ item, toc, rank, children, ...props }) {
+export default function ItemJob ({ item, toc, rank, full, children, ...props }) {
   const { me } = useMe()
   const isEmail = string().email().isValidSync(item.url)
 
@@ -54,7 +54,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
           : <CompanyImage item={item} />}
         <div className={classNames(styles.hunk, 'self-center mb-0')}>
           <div className={classNames(styles.main, 'flex-wrap inline')}>
-            <Link href={`/items/${item.id}`} className={classNames(styles.title, 'me-2')}>
+            <Link href={`/items/${item.id}`} aria-current={full ? 'page' : undefined} className={classNames(styles.title, 'me-2')}>
               {item.searchTitle
                 ? <SearchHighlight text={item.searchTitle} />
                 : (

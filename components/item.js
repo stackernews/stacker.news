@@ -54,28 +54,36 @@ function mediaType ({ url, imgproxyUrls }) {
 }
 
 function ItemLink ({ url, rel }) {
+  let linkText
   try {
-    const { linkText } = parseInternalLinks(url)
-    if (linkText) {
-      return (
-        <ItemPreviewCard id={linkText.replace('#', '').split('/')[0]}>
-          <Link href={url} className={styles.link}>{linkText}</Link>
-        </ItemPreviewCard>
-      )
-    }
+    linkText = parseInternalLinks(url).linkText
+  } catch {
+    return null
+  }
 
+  if (linkText) {
+    // the card anchors to its trigger, so the trigger wraps the slot: the absolute link has no in-flow width
     return (
-      // eslint-disable-next-line
+      <ItemPreviewCard id={linkText.replace('#', '').split('/')[0]}>
+        <span className={styles.linkSlot} data-text={linkText}>
+          <Link href={url} className={styles.link}>{linkText}</Link>
+        </span>
+      </ItemPreviewCard>
+    )
+  }
+
+  const text = url.replace(/(^https?:|^)\/\//, '')
+  return (
+    <span className={styles.linkSlot} data-text={text}>
+      {/* eslint-disable-next-line react/jsx-no-target-blank */}
       <a
         className={styles.link} target='_blank' href={url}
         rel={rel ?? UNKNOWN_LINK_REL}
       >
-        {url.replace(/(^https?:|^)\/\//, '')}
+        {text}
       </a>
-    )
-  } catch {
-    return null
-  }
+    </span>
+  )
 }
 
 export default function Item ({
@@ -105,12 +113,12 @@ export default function Item ({
               ? <DownZap width={24} height={24} className={styles.dontLike} item={item} />
               : <UpVote item={item} className={styles.upvote} />)}
         <div className={styles.hunk}>
-          <div className={`${styles.main} flex-wrap`}>
+          <div className={styles.main}>
             <Link
               href={`/items/${item.id}`}
               onClick={(e) => onItemClick(e, router, item)}
               ref={titleRef}
-              className={classNames(styles.title, 'me-2')}
+              className={classNames(styles.title, 'me-1 inline align-baseline mb-0')}
             >
               {item.searchTitle ? <SearchHighlight text={item.searchTitle} /> : item.title}
               {item.pollCost && <PollIndicator item={item} />}
@@ -123,7 +131,8 @@ export default function Item ({
               {item.forwards?.length > 0 && <span className={styles.icon}><Prism className='fill-muted ms-1' height={14} width={14} /></span>}
               {media && <span className={styles.icon}><MediaIcon className='fill-muted ms-2' height={16} width={16} /></span>}
             </Link>
-            {item.url && !media && <ItemLink url={item.url} rel={item.rel} />}
+            {/* the space keeps title and url apart in copied text */}
+            {item.url && !media && <>{' '}<ItemLink url={item.url} rel={item.rel} /></>}
           </div>
           {compact
             ? (
@@ -211,7 +220,7 @@ export function ItemSkeleton ({ rank, children, compact = false, showUpvote = tr
       <div className={`${styles.item} ${styles.skeleton}`}>
         {showUpvote && <UpVote className={styles.upvote} />}
         <div className={styles.hunk}>
-          <div className={classNames(styles.main, 'flex-wrap', !compact && 'md:flex-nowrap')}>
+          <div className={classNames('flex flex-wrap items-baseline', !compact && 'md:flex-nowrap')}>
             <span className={classNames(styles.title, 'clouds md:flex-auto md:min-w-0 me-2')} />
             <span className={`${styles.link} clouds`} />
           </div>

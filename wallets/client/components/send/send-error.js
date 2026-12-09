@@ -9,7 +9,7 @@ export function WalletSendError ({ error, onDismiss }) {
 
   return (
     <Alert variant={error.variant} dismissible onClose={onDismiss} className={classNames(styles.fields, 'mt-4 mb-0')}>
-      <div className='font-bold'>{error.title}</div>
+      <div className='font-semibold'>{error.title}</div>
       {error.message && <div>{error.message}</div>}
     </Alert>
   )

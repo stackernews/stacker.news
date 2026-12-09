@@ -47,7 +47,7 @@ export default function SwitchAccountList () {
             pathname: '/login',
             query: { callbackUrl: window.location.origin + router.asPath, multiAuth: true }
           }}
-          className='text-reset font-bold'
+          className='text-reset font-semibold'
         >
           <AddIcon height={20} width={20} /> existing account
         </Link>

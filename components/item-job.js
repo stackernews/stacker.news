@@ -32,7 +32,7 @@ function CompanyImage ({ item }) {
   )
 }
 
-export default function ItemJob ({ item, toc, rank, children, ...props }) {
+export default function ItemJob ({ item, toc, rank, full, children, ...props }) {
   const { me } = useMe()
   const isEmail = string().email().isValidSync(item.url)
 
@@ -54,7 +54,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
           : <CompanyImage item={item} />}
         <div className={classNames(styles.hunk, 'self-center mb-0')}>
           <div className={classNames(styles.main, 'flex-wrap inline')}>
-            <Link href={`/items/${item.id}`} className={classNames(styles.title, 'me-2')}>
+            <Link href={`/items/${item.id}`} aria-current={full ? 'page' : undefined} className={classNames(styles.title, 'me-2')}>
               {item.searchTitle
                 ? <SearchHighlight text={item.searchTitle} />
                 : (
@@ -100,7 +100,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
                 <>
                   <wbr />
                   <span> \ </span>
-                  <Link href={`/items/${item.id}/edit`} className='text-reset font-bold'>
+                  <Link href={`/items/${item.id}/edit`} className='text-reset font-semibold'>
                     edit
                   </Link>
                   <PayInInfo item={item} {...props} />
@@ -131,7 +131,7 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
             >
               apply {isEmail && <EmailIcon className='ms-1' />}
             </a>
-            {isEmail && <div className='ms-4 self-center text-muted font-bold'>{item.url}</div>}
+            {isEmail && <div className='ms-4 self-center text-muted font-semibold'>{item.url}</div>}
           </div>
           {children}
         </div>

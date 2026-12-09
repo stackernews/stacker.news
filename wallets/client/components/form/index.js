@@ -158,7 +158,7 @@ function WalletConfigureFormLayout ({ protocols }) {
           <WalletGuide name={wallet.name} />
         </div>
         <div className={classNames(styles.asideCard, 'flex flex-col')}>
-          <div className='font-bold'>save status</div>
+          <div className='font-semibold'>save status</div>
           <p className='text-muted mb-0'>
             {saveState.saveStatus}
           </p>

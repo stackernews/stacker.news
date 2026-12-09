@@ -15,7 +15,7 @@
 }
 .walletSectionLabel {
   margin: 0.45rem 0.25rem -0.25rem;
-  font-size: 0.72rem;
+  font-size: .75rem;
   font-weight: 500;
   letter-spacing: 0.16em;
 }
@@ -102,7 +102,7 @@
   justify-content: center;
   border-radius: var(--wt-radius-xs);
   background: var(--sn-toolbar-hover);
-  font-weight: 700;
+  font-weight: 600;
 }
 .externalWalletRow .walletRowLogo,
 .selectedWalletIdentity .walletRowLogo,
@@ -166,7 +166,7 @@
   padding: 0 0.35rem;
   border: 1px solid var(--status-line-color);
   border-radius: 2px;
-  font-size: 0.72rem;
+  font-size: .75rem;
   font-weight: 400;
   line-height: 1;
   text-align: center;

@@ -80,7 +80,7 @@ export function CapabilityError ({ message, details }) {
         title='copy error details'
         aria-label='copy error details'
       />
-      <div className='text-danger font-bold leading-tight'>{message}</div>
+      <div className='text-danger font-semibold leading-tight'>{message}</div>
       {details && (
         <AccordionItem
           header='details'

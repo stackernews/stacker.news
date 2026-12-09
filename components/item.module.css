@@ -7,6 +7,9 @@
     vertical-align: middle;
     margin-bottom: .15rem;
     color: inherit;
+    font-size: .9375rem;
+    line-height: 1.25rem;
+    font-weight: 500;
 }
 
 .summaryText {
@@ -20,14 +23,14 @@
 }
 
 .searchSnippet {
-    font-size: 85%;
+    font-size: .75rem;
     color: var(--sn-grey);
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     -webkit-box-orient: vertical;
-    line-height: 1.4;
+    line-height: 1rem;
     margin-top: .25rem;
 }
 
@@ -44,7 +47,7 @@
     display: inline-block;
 }
 
-a.title:visited {
+a.title:visited:not([aria-current]) {
     color: var(--sn-grey);
 }
 
@@ -54,7 +57,8 @@ a.title:visited {
 }
 
 .link {
-    font-size: 80%;
+    font-size: .75rem;
+    line-height: 1rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -82,7 +86,8 @@ a.link:visited {
 }
 
 .other {
-    font-size: 80%;
+    font-size: .75rem;
+    line-height: 1rem;
     color: var(--sn-grey);
     vertical-align: text-top;
     margin-bottom: .125rem;
@@ -151,8 +156,8 @@ a.link:visited {
 
 .detailsSection {
     grid-column: 1 / -1;
-    font-weight: bold;
-    font-size: 0.9rem;
+    font-weight: 600;
+    font-size: .875rem;
     border-bottom: 1px solid var(--sn-border-color);
     padding-bottom: 0.35rem;
     margin-top: 0.75rem;
@@ -187,7 +192,7 @@ a.link:visited {
     margin-top: .25rem;
     display: flex;
     color: var(--sn-grey);
-    font-size: 90%;
+    font-size: .75rem;
     margin-right: .75rem;
 }
 

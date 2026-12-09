@@ -20,7 +20,7 @@
 }
 .version {
     margin: auto;
-    font-size: 75%;
+    font-size: .75rem;
     margin-top: .15rem;
     color: var(--sn-grey);
 }

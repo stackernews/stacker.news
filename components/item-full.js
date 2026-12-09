@@ -119,7 +119,7 @@ function TopLevelItem ({ item, noReply, tocContainerRef, ...props }) {
         {item.url && !isBelowFilter && <ItemEmbed url={item.url} imgproxyUrls={item.imgproxyUrls} />}
         {item.poll && <Poll item={item} />}
         {item.bounty &&
-          <div className='font-bold mt-2'>
+          <div className='font-semibold mt-2'>
             {item.bountyPaidTo?.length
               ? (
                 <div className='px-4 py-1 inline-block bg-grey-medium rounded-md text-success'>

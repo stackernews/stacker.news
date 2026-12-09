@@ -57,7 +57,7 @@ export function BountyForm ({
           </>
         }
         name='text'
-        minRows={6}
+        minRows={5}
         hint={EditInfo}
       />
       <AdvPostForm storageKeyPrefix={storageKeyPrefix} item={item} />

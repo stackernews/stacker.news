@@ -21,14 +21,14 @@
 
 .amount span:first-child {
   font-size: clamp(1.8rem, 5vw, 2.75rem);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
 .amount span:last-child {
   color: var(--sn-grey);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: .875rem;
+  font-weight: 600;
 }
 
 .chipRow {

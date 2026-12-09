@@ -64,7 +64,7 @@ export function AddWalletPanel ({ templates }) {
 function AddWalletTemplateLabel ({ template }) {
   return (
     <div className={styles.templateLabel}>
-      <WalletLogo name={template.name} fallback='name' className={styles.logo} fallbackClassName='inline font-bold' />
+      <WalletLogo name={template.name} fallback='name' className={styles.logo} fallbackClassName='inline font-semibold' />
       <SparkCustodyNotice wallet={template} />
     </div>
   )

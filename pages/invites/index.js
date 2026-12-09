@@ -76,7 +76,7 @@ function InviteForm () {
         name='limit'
       />
       <AccordionItem
-        headerColor='#6c757d' header='advanced' body={
+        headerColor='#6c757d' header={<div className='text-xs font-semibold'>advanced</div>} body={
           <>
             <Input
               prepend={<InputAddon className='text-muted'>{`${process.env.NEXT_PUBLIC_URL}/invites/`}</InputAddon>}
@@ -120,7 +120,7 @@ function InviteList ({ name, invites }) {
       <AccordionItem
         show
         headerColor='#6c757d'
-        header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>{name}</div>} body={
+        header={<div className='text-xs font-semibold'>{name}</div>} body={
           <div className={styles.invites}>{invites.map(invite => {
             return <Invite invite={invite} key={invite.id} active={name === 'active'} />
           })}
@@ -159,7 +159,7 @@ export default function Invites () {
         <h2 className='mt-4 mb-0'>
           invite links
         </h2>
-        <small className='block text-muted font-bold mx-12'>send these to people you trust, e.g. group chats or DMs</small>
+        <small className='block text-muted font-semibold mx-12'>send these to people you trust, e.g. group chats or DMs</small>
       </div>
       <InviteForm />
       {active.length > 0 && <InviteList name='active' invites={active} />}

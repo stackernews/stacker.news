@@ -45,7 +45,7 @@ export function UserListRow ({ user, stats, className, onNymClick, showHat = tru
       <div className={`${styles.hunk} ${className}`}>
         <Link
           href={`/${user.name}`}
-          className={`inline-flex items-center text-reset ${selected ? 'font-bold underline' : 'text-muted'}`}
+          className={`inline-flex items-center text-reset ${selected ? 'font-semibold underline' : 'text-muted'}`}
           style={{ textUnderlineOffset: '0.25em' }}
           onClick={onNymClick}
         >

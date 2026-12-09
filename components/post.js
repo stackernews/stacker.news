@@ -87,13 +87,13 @@ export function PostForm ({ type, subs, children }) {
     }
 
     postButtons = postButtons.reduce((acc, cur) => {
-      if (acc.length) acc.push(<span key='OR-post-buttons' className='mx-4 font-bold text-muted'>or</span>)
+      if (acc.length) acc.push(<span key='OR-post-buttons' className='mx-4 font-semibold text-muted'>or</span>)
       acc.push(cur)
       return acc
     }, [])
 
     morePostButtons = morePostButtons.reduce((acc, cur) => {
-      if (acc.length) acc.push(<span key='OR-more-post-buttons' className='mx-4 font-bold text-muted'>or</span>)
+      if (acc.length) acc.push(<span key='OR-more-post-buttons' className='mx-4 font-semibold text-muted'>or</span>)
       acc.push(cur)
       return acc
     }, [])
@@ -110,7 +110,7 @@ export function PostForm ({ type, subs, children }) {
         <div className='flex mt-6'>
           <AccordionItem
             headerColor='#6c757d'
-            header={<div className='font-bold text-muted'>more types</div>}
+            header={<div className='text-xs font-semibold text-muted'>more types</div>}
             body={
               <div>
                 {morePostButtons}

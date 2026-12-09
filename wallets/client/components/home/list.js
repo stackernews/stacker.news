@@ -79,7 +79,7 @@ export function WalletList ({ entries, wallets, selectedRouteId, onSelect, varia
 
 export function WalletRow ({ entry, showSelectedIcon }) {
   if (entry.kind === 'add') {
-    return <div className='font-bold text-center leading-none'>{entry.name}</div>
+    return <div className='font-semibold text-center leading-none'>{entry.name}</div>
   }
 
   const spec = kindSpec(entry)
@@ -89,7 +89,7 @@ export function WalletRow ({ entry, showSelectedIcon }) {
       <div className={styles.walletRowIdentity}>
         <div className={styles.walletRowLogoLine}>
           <WalletIcon entry={entry} />
-          {spec.showName && <div className={classNames(styles.walletRowIdentityName, 'truncate font-bold')}>{entry.name}</div>}
+          {spec.showName && <div className={classNames(styles.walletRowIdentityName, 'truncate font-semibold')}>{entry.name}</div>}
         </div>
         {spec.statusPills && <ExternalWalletStatus wallet={entry.wallet} />}
       </div>

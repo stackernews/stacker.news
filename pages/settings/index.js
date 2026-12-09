@@ -187,7 +187,7 @@ export default function Settings ({ ssrData }) {
           <div className='pb-6'>
             <AccordionItem
               show={settings?.turboTipping}
-              header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>advanced</div>}
+              header={<div className='text-xs font-semibold'>advanced</div>}
               body={
                 <>
                   <Checkbox
@@ -545,8 +545,8 @@ const DropBolt11sCheckbox = ({ ssrData, ...props }) => {
           showModal(onClose => {
             return (
               <>
-                <p className='font-bolder'>{numBolt11s} withdrawal invoices will be deleted with this setting.</p>
-                <p className='font-bolder'>You sure? This is a gone forever kind of delete.</p>
+                <p className='font-semibold'>{numBolt11s} withdrawal invoices will be deleted with this setting.</p>
+                <p className='font-semibold'>You sure? This is a gone forever kind of delete.</p>
                 <div className='flex justify-end'>
                   <Button
                     variant='danger' onClick={async () => {

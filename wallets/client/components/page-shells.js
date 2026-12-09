@@ -27,7 +27,7 @@ export function WalletErrorShell ({ title, message }) {
   return (
     <WalletShellMain>
       <div className='py-12 text-center flex flex-col items-center justify-center grow'>
-        <span className='text-muted font-bold my-1'>{title}</span>
+        <span className='text-muted font-semibold my-1'>{title}</span>
         <small className='block text-muted'>
           {message}
         </small>

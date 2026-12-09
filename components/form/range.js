@@ -96,12 +96,11 @@ export function Range ({
               return (
                 <span
                   key={value}
-                  className='text-muted'
+                  className='text-muted text-xs'
                   style={{
                     position: 'absolute',
                     left: `${pct}%`,
                     transform: 'translateX(-50%)',
-                    fontSize: '80%',
                     whiteSpace: 'nowrap'
                   }}
                 >

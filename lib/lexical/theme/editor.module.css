@@ -55,22 +55,16 @@
 }
 
 .editorContentInput {
-  font-size: 94%;
-  line-height: 140%;
+  font-size: .875rem;
+  line-height: 1.375rem;
   tab-size: 1;
 }
 
-@media screen and (min-width: 767px) {
-  .editorContentInput {
-    /* !important: beats the unlayered .sn-text line-height (140%) in markdown mode */
-    line-height: 130% !important;
-  }
-}
-
 .editorPlaceholder {
-  top: 0.35rem;
+  top: 0.625rem;
   left: 0.625rem;
-  font-size: 94%;
+  font-size: .875rem;
+  line-height: 1.375rem;
   opacity: 0.5;
   position: absolute;
   overflow: hidden;
@@ -79,10 +73,6 @@
   white-space: nowrap;
   display: inline-block;
   pointer-events: none;
-}
-
-.editor[data-lexical-mode='rich'] .editorPlaceholder {
-  top: 0.525rem;
 }
 
 /* toolbar */
@@ -199,7 +189,7 @@
 
   padding: 0.25rem 0.5rem;
   position: relative;
-  font-size: 80%;
+  font-size: .75rem;
   font-weight: 500;
   color: var(--sn-nav-link);
   background: none;
@@ -215,7 +205,7 @@
 
 .modeTab[data-active] {
   color: var(--sn-nav-link-active);
-  font-weight: bold;
+  font-weight: 600;
   cursor: default;
   border: 1px solid var(--tab-border-color);
   border-bottom: 0;

@@ -207,7 +207,7 @@ export function LinkForm ({ item, subs, EditInfo, children }) {
                 // preserve pending zaps and their undo controls while collapsed
                 keepMounted
                 headerColor='#c03221'
-                header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>dupes</div>}
+                header={<div className='text-xs font-semibold'>dupes</div>}
                 body={
                   <div>
                     {dupes.map((item, i) => (

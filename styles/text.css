@@ -12,7 +12,7 @@
   /* how much text shows before `show more`, plus 2 lines for the button */
   max-height: calc(var(--sn-text-max-height) + 2lh);
   --grid-gap: 0.5rem;
-  line-height: 140%;
+  line-height: 1.375rem;
 }
 /* reset base.css margins */
 .sn-text p, .sn-text pre, .sn-text ul, .sn-text ol, .sn-text blockquote, .sn-text table {
@@ -25,7 +25,7 @@
 }
 
 .sn-text > [data-sn-reader='true'] {
-  font-size: 94%;
+  font-size: .875rem;
 }
 
 .sn-text > div > *:not(.sn-heading, .sn-toc, .sn-spoiler, .sn-code-block, .sn-hr, hr) {
@@ -96,11 +96,6 @@
   background-color: unset;
 }
 
-@media screen and (min-width: 767px) {
-  .sn-text {
-    line-height: 130%;
-  }
-}
 .sn-text hr, .sn-hr {
   border-top: 3px solid var(--sn-quote-bar);
   caret-color: transparent;
@@ -785,7 +780,7 @@ span + .sn-link {
 }
 
 .sn-toc > summary {
-  font-weight: bold;
+  font-weight: 600;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;

@@ -54,13 +54,13 @@
 
 .alertBtn {
     display: inline-block;
-    font-weight: bold;
+    font-weight: 600;
     text-align: center;
     vertical-align: middle;
     user-select: none;
     background-color: transparent;
     border: 0 solid transparent;
-    font-size: 0.9rem;
+    font-size: .875rem;
     /* browser button defaults that the css reset removes */
     color: buttontext;
     padding: 1px 6px;
@@ -72,7 +72,7 @@
 
 .noteHeader {
     display: inline-block;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.25;
     vertical-align: middle;
 }

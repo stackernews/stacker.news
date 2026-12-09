@@ -98,7 +98,7 @@ function UnlinkObstacle ({ onClose, type, unlinkAuth }) {
         You are removing your last auth method. It is recommended you link another auth method before removing
         your last auth method. If you'd like to proceed anyway, type the following below
       </p>
-      <div className='text-danger font-bold my-2'>
+      <div className='text-danger font-semibold my-2'>
         If I logout, even accidentally, I will never be able to access my account again
       </div>
       <Form
@@ -392,7 +392,7 @@ I estimate that I will call the GraphQL API this many times (rough estimate is f
 function ApiKeyModal ({ apiKey }) {
   return (
     <>
-      <p className='font-bold'>
+      <p className='font-semibold'>
         Make sure to copy your API key now.<br />
         This is the only time we will show it to you.
       </p>
@@ -443,7 +443,7 @@ function ApiKeyDeleteObstacle ({ onClose }) {
 
   return (
     <div className='text-center'>
-      <p className='font-bold'>
+      <p className='font-semibold'>
         Do you really want to delete your API key?
       </p>
       <ObstacleButtons onClose={onClose} onConfirm={handleConfirm} confirmText='do it' />

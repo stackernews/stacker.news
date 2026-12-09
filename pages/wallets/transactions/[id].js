@@ -119,7 +119,7 @@ export default function ExternalTransactionPage ({ ssrData }) {
 
       {diagnostic && (
         <Alert variant='warning' className='mb-0'>
-          <div className='font-bold'>
+          <div className='font-semibold'>
             {transaction.status === 'UNKNOWN'
               ? (isSend ? 'status unknown' : 'settlement unconfirmed')
               : 'proof unavailable'}

@@ -58,13 +58,13 @@ function ResetPassphraseDialog ({ onCancel, onConfirm }) {
   return (
     <div className='leading-normal'>
       <h4>Reset wallets</h4>
-      <p className='font-bold mt-4'>
+      <p className='font-semibold mt-4'>
         This will delete your sending wallet configurations. Your account, rewards, and CC balance will not be affected otherwise.
       </p>
       <p>
         After the reset, you will be issued a new passphrase.
       </p>
-      <p className='text-danger font-bold'>If you have a Spark wallet, resetting without a backup will permanently lose access to its funds.</p>
+      <p className='text-danger font-semibold'>If you have a Spark wallet, resetting without a backup will permanently lose access to its funds.</p>
       <WalletDeletionConfirmation onClose={onCancel} onConfirm={onConfirm} confirmText='reset' />
     </div>
   )

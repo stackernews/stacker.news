@@ -21,7 +21,7 @@ import styles from '@/lib/lexical/theme/editor.module.css'
 import { HistoryExtension } from '@lexical/history'
 import useCallbackRef from '../use-callback-ref'
 import { EditorRefPlugin } from '@lexical/react/LexicalEditorRefPlugin'
-import { ApplePatchExtension } from '@/lib/lexical/exts/apple'
+import { ApplePatchExtension, IOSKeystrokeScrollExtension } from '@/lib/lexical/exts/apple'
 import { SoftkeyUnborkerPlugin } from '@/components/editor/plugins/patch/softkey-unborker'
 import { SoftkeyEmptyGuardPlugin } from '@/components/editor/plugins/patch/softkey-emptyguard'
 import { MarkdownTextExtension } from '@/lib/lexical/exts/markdown'
@@ -105,6 +105,7 @@ export default function Editor ({ name, autoFocus, topLevel, ...props }) {
       namespace: modeConfig.namespace,
       dependencies: [
         ApplePatchExtension,
+        IOSKeystrokeScrollExtension,
         HistoryExtension,
         FormattingCommandsExtension,
         configExtension(ReactExtension, { contentEditable: null }),

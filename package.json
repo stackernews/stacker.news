@@ -27,6 +27,8 @@
     "@base-ui/react": "^1.9.0",
     "@buildonspark/spark-sdk": "^0.8.8",
     "@cashu/cashu-ts": "^2.4.1",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@graphile/depth-limit": "^0.3.1",
     "@graphql-tools/schema": "^10.0.6",
     "@lexical/clipboard": "^0.45.0",

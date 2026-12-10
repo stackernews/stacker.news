@@ -91,12 +91,68 @@ the component you're working on.
 Popups, including navigation menus, render into `body` through portals. Base UI
 positions each popup relative to its trigger.
 
+Popups without an arrow (menus, comboboxes, the search panel) open
+`DROPDOWN_OFFSET` (6 px) from their trigger; arrowed ones open their arrow's
+height away, so the tip touches the trigger. Controls in one bar share one
+height (`h-8`), so a menu opens the same distance below the bar from any of them.
+
 Modules define appearance and transitions. Base UI handles focus, dismissal,
 keyboard navigation, and delayed unmounting where supported. Menu, popover, and
 tooltip components add the shared `motion` class from `popup-motion.module.css`
-in JavaScript; tooltip retains its instant-open override. Compact account/editor
-menu items use `MenuItem variant='compact'` and `MenuItemText`. Close buttons use
-`closeClasses()` from `components/ui/close.js`.
+in JavaScript; tooltip retains its instant-open override. Menus, the mention and
+suggest listboxes, and combobox popups share `menuClasses()` and `itemClasses()`
+from `components/ui/menu.js`; a `MenuItem` takes an `icon`, a `trailing` hint and a
+`tone` (`danger` or `zap`). Close buttons use `closeClasses()` from
+`components/ui/close.js`.
+
+### Menu groups and icons
+
+Wrap a menu's rows in `MenuGroup`s; the hairline between two groups comes from
+CSS, and a group whose rows all render nothing takes no space. Item menus keep
+their groups in this order, showing only the ones that have rows:
+
+- about the item: copy link, crosspost, nostr note, details, opentimestamp, view payment
+- for you: quote reply, bookmark, subscribe
+- your judgment: downzap or zap, mute territory, mute stacker
+- manage: pin
+- delete
+
+Territory and profile menus follow the same order, so mute always ends them.
+
+Icons go on every row of a group or on none, and only where the icon is the
+thing the row picks: an avatar or an editor format. Rows that
+act (subscribe, mute, delete) are words. A `MenuItem` with `target='_blank'`
+ends in an arrow on its own, so every row that opens another site shows it.
+
+Use `UserImage` (`components/user-image.js`) for the 16 px avatar in a row.
+The mention and suggest lists keep track of the highlighted row on their own,
+so their rows are `ListboxOption`s. They look like menu rows and take the same
+`icon`.
+
+### Bottom sheets on touch screens
+
+Give a `Menu` a `sheetTitle` and it opens as a bottom sheet on touch screens,
+and as a dropdown everywhere else (`useCoarsePointer` tells them apart).
+`MenuTrigger`, `MenuPopup` and the rows inside follow along, so nothing else
+changes. The title isn't shown; it's there for screen readers.
+
+These menus open as sheets:
+
+- item actions
+- the editor's block and format menus
+- the login account picker
+
+A menu inside a modal stays a dropdown, because a sheet would open behind the
+modal. That's why the modal passes `sheet={false}` to `ActionDropdown`.
+
+A sheet is built from the drawer parts in `components/ui/drawer.js`:
+`DrawerRoot`, `DrawerTrigger`, `DrawerPopup` and `DrawerGrip`. It is at most
+85% of the screen tall, and scrolls when its rows don't fit. Tapping a row
+closes the sheet, or the side drawer, through `MenuCloseProvider`.
+
+The side drawer (`Drawer`) opens without a trigger. Its header stays put while
+`DrawerBody` scrolls, and closing it leaves focus on the page, rather than
+jumping back to whatever had focus before.
 
 ### Shared arrows
 

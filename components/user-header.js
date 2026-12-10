@@ -20,6 +20,7 @@ import { numWithUnits } from '@/lib/format'
 import Badges from './badge'
 import SubscribeUserDropdownItem from './subscribeUser'
 import ActionDropdown from './action-dropdown'
+import { MenuGroup } from '@/components/ui/menu'
 import CodeIcon from '@/svgs/terminal-box-fill.svg'
 import MuteDropdownItem from './mute'
 import copy from 'clipboard-copy'
@@ -185,9 +186,13 @@ export function NymActionDropdown ({ user, className = 'ms-2' }) {
   return (
     <div className={className}>
       <ActionDropdown>
-        <SubscribeUserDropdownItem user={user} target='posts' />
-        <SubscribeUserDropdownItem user={user} target='comments' />
-        <MuteDropdownItem user={user} />
+        <MenuGroup>
+          <SubscribeUserDropdownItem user={user} target='posts' />
+          <SubscribeUserDropdownItem user={user} target='comments' />
+        </MenuGroup>
+        <MenuGroup>
+          <MuteDropdownItem user={user} />
+        </MenuGroup>
       </ActionDropdown>
     </div>
   )

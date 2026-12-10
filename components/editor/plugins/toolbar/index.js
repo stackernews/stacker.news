@@ -2,7 +2,7 @@ import ActionTooltip from '@/components/action-tooltip'
 import classNames from 'classnames'
 import styles from '@/lib/lexical/theme/editor.module.css'
 import { Toolbar } from '@base-ui/react/toolbar'
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuItemText } from '@/components/ui/menu'
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuGroup, MenuGroupLabel } from '@/components/ui/menu'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { SN_UPLOAD_FILES_COMMAND } from '@/components/editor/plugins/upload'
 import ModeSwitchPlugin from '@/components/editor/plugins/toolbar/switch'
@@ -69,7 +69,8 @@ function ToolbarDropdown ({ icon, tooltip, options, onAction, arrow = true, show
 
   return (
     <ActionTooltip notForm overlayText={tooltip} placement='top' showDelay={showDelay} disable={dropdownOpen}>
-      <Menu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+      {/* opening the sheet hides the keyboard; picking a row focuses the editor again, which shows it */}
+      <Menu sheetTitle={tooltip} open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <MenuTrigger
           aria-label={tooltip}
           // preventDefault keeps the lexical selection but also suppresses base ui's mousedown open, so toggle on click
@@ -80,15 +81,17 @@ function ToolbarDropdown ({ icon, tooltip, options, onAction, arrow = true, show
           {icon}
           {arrow && <ArrowDownIcon />}
         </MenuTrigger>
-        <MenuPopup side='top' align='start' finalFocus={false} className='w-60 px-1.5'>
-          {options.map(option => (
-            <DropdownMenuItem
-              key={option.id}
-              option={option}
-              onAction={onAction}
-              isActive={option.active ? toolbarState[option.active] : option.block === toolbarState.blockType}
-            />
-          ))}
+        <MenuPopup side='top' align='start' finalFocus={false} className='w-64'>
+          <MenuGroup>
+            {options.map(option => (
+              <DropdownMenuItem
+                key={option.id}
+                option={option}
+                onAction={onAction}
+                isActive={option.active ? toolbarState[option.active] : option.block === toolbarState.blockType}
+              />
+            ))}
+          </MenuGroup>
           {children}
         </MenuPopup>
       </Menu>
@@ -105,17 +108,12 @@ function DropdownMenuItem ({ option, onAction, isActive }) {
     <MenuItem
       title={tooltipText}
       onClick={() => onAction(option)}
-      variant='compact'
       active={isActive}
+      icon={option.icon}
+      trailing={shortcutDisplay}
       onPointerDown={e => e.preventDefault()}
     >
-      <span className={styles.dropdownExtraItemLabel}>
-        {option.icon}
-        <MenuItemText>{option.name}</MenuItemText>
-      </span>
-      <span className={styles.dropdownExtraItemShortcut}>
-        {shortcutDisplay}
-      </span>
+      {option.name}
     </MenuItem>
   )
 }
@@ -278,11 +276,11 @@ export function ToolbarPlugin ({ name }) {
             onAction={({ type }) => handleFormat(type)}
             arrow={false}
           >
-            <div className={styles.separator}>
-              <span className='text-muted small font-bold uppercase ps-1 pe-1'>inserts</span>
-            </div>
-            <DropdownMenuItem option={{ id: 'math', name: 'math', icon: <MathIcon />, type: 'math' }} onAction={() => handleInsertMath()} />
-            <DropdownMenuItem option={{ id: 'inlineMath', name: 'inline math', icon: <MathOperationsIcon />, type: 'inlineMath' }} onAction={() => handleInsertMath(true)} />
+            <MenuGroup>
+              <MenuGroupLabel>inserts</MenuGroupLabel>
+              <DropdownMenuItem option={{ id: 'math', name: 'math', icon: <MathIcon />, type: 'math' }} onAction={() => handleInsertMath()} />
+              <DropdownMenuItem option={{ id: 'inlineMath', name: 'inline math', icon: <MathOperationsIcon />, type: 'inlineMath' }} onAction={() => handleInsertMath(true)} />
+            </MenuGroup>
           </ToolbarDropdown>
         </Toolbar.Root>
         <ActionTooltip notForm overlayText={toolbarState.showToolbar ? 'hide toolbar' : 'show toolbar'} noWrapper placement='top' showDelay={1000}>

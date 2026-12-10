@@ -1,16 +1,13 @@
 import { useState } from 'react'
 import { Drawer, DrawerHeader, DrawerTitle, DrawerBody } from '@/components/ui/drawer'
-import { MenuSeparator, itemClasses } from '@/components/ui/menu'
+import { MenuCloseProvider } from '@/components/ui/menu'
 import { avatarSrc } from '@/lib/user'
 import { cn } from '@/lib/cn'
 import Link from 'next/link'
-import { Indicator, LoginButtons, LogoutDropdownItem, NavWalletSummary } from '../common'
+import { Indicator, LoginButtons, MeMenuItems, NavWalletSummary } from '../common'
 import AnonIcon from '@/svgs/spy-fill.svg'
 import styles from './footer.module.css'
 import { useWalletIndicator } from '@/wallets/client/hooks'
-
-const drawerItemClasses = (opts = {}) =>
-  itemClasses({ ...opts, className: cn('px-0 py-2', opts.className) })
 
 function MeImage ({ me }) {
   if (!me) {
@@ -57,24 +54,12 @@ export default function OffCanvas ({ me, dropNavKey }) {
           <div className='h-full flex flex-col'>
             {me
               ? (
-                <>
-                  <Link href={'/' + me.name} className={drawerItemClasses({ active: me.name === dropNavKey })}>
-                    <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
-                  </Link>
-                  <Link href={'/' + me.name + '/bookmarks'} className={drawerItemClasses({ active: me.name + '/bookmarks' === dropNavKey })}>bookmarks</Link>
-                  <Link href='/wallets' className={drawerItemClasses()}>
-                    <Indicator show={walletIndicator} top='2px' right='-10px'>wallets</Indicator>
-                  </Link>
-                  <Link href='/satistics' className={drawerItemClasses()}>satistics</Link>
-                  <MenuSeparator />
-                  <Link href='/invites' className={drawerItemClasses()}>invites</Link>
-                  <MenuSeparator />
-                  <div className='flex items-center'>
-                    <Link href='/settings' className={drawerItemClasses()}>settings</Link>
-                  </div>
-                  <MenuSeparator />
-                  <LogoutDropdownItem handleClose={handleClose} className='px-0 py-2' />
-                </>
+                // the negative margin cancels the rows' padding so their text lines up with the title
+                <div className='-mx-3'>
+                  <MenuCloseProvider value={handleClose}>
+                    <MeMenuItems me={me} dropNavKey={dropNavKey} showProfile={false} />
+                  </MenuCloseProvider>
+                </div>
                 )
               : <LoginButtons handleClose={handleClose} className='px-0' />}
             <div className={cn(styles.footerPadding, 'mt-auto')}>

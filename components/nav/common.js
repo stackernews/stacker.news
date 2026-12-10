@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { NavLink, NavItem, navLinkClasses } from '@/components/ui/nav'
 import Button, { buttonClasses } from '@/components/ui/button'
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from '@/components/ui/menu'
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuGroup } from '@/components/ui/menu'
+import UserImage from '@/components/user-image'
 import styles from '../header.module.css'
 import { useRouter } from 'next/router'
 import BackArrow from '../../svgs/arrow-left-line.svg'
@@ -111,6 +112,43 @@ export const Indicator = ({ show, top = '0px', right = '0px', variant = 'seconda
   )
 }
 
+export function MeMenuItems ({ me, dropNavKey, showProfile = true }) {
+  const walletIndicator = useWalletIndicator()
+  const profileIndicator = !me.bioId
+  // the first segment of dropNavKey is the top nav key (see useNavKeys)
+  const topKey = dropNavKey?.split('/')[0]
+
+  return (
+    <>
+      {showProfile && (
+        <MenuGroup>
+          <MenuItem
+            href={'/' + me.name}
+            active={me.name === dropNavKey}
+            icon={<UserImage photoId={me.photoId} />}
+          >
+            <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
+          </MenuItem>
+        </MenuGroup>
+      )}
+      <MenuGroup>
+        <MenuItem href={'/' + me.name + '/bookmarks'} active={me.name + '/bookmarks' === dropNavKey}>bookmarks</MenuItem>
+        <MenuItem href='/wallets' active={topKey === 'wallets'}>
+          <Indicator show={walletIndicator} top='2px' right='-10px'>wallets</Indicator>
+        </MenuItem>
+        <MenuItem href='/satistics' active={topKey === 'satistics'}>satistics</MenuItem>
+        <MenuItem href='/invites' active={topKey === 'invites'}>invites</MenuItem>
+      </MenuGroup>
+      <MenuGroup>
+        <MenuItem href='/settings' active={topKey === 'settings'}>settings</MenuItem>
+      </MenuGroup>
+      <MenuGroup>
+        <LogoutDropdownItem />
+      </MenuGroup>
+    </>
+  )
+}
+
 function MeDropdown ({ me, dropNavKey }) {
   const walletIndicator = useWalletIndicator()
 
@@ -122,7 +160,7 @@ function MeDropdown ({ me, dropNavKey }) {
   return (
     <div className='min-w-0'>
       <Menu className={styles.dropdown}>
-        <MenuTrigger className={navLinkClasses({ className: 'max-w-full font-normal px-0' })}>
+        <MenuTrigger className={navLinkClasses({ className: 'h-8 max-w-full font-normal px-0' })}>
           <div className='flex min-w-0 items-center'>
             <span className={navLinkClasses({ active: topKey === me.name, className: 'min-w-0 p-0' })}>
               {/* the dot overhangs the name's corner; me-1 keeps the overhang out of the gap to the sats */}
@@ -134,22 +172,7 @@ function MeDropdown ({ me, dropNavKey }) {
           </div>
         </MenuTrigger>
         <MenuPopup align='end' positionMethod='fixed'>
-          <MenuItem href={'/' + me.name} active={me.name === dropNavKey}>
-            <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
-          </MenuItem>
-          <MenuItem href={'/' + me.name + '/bookmarks'} active={me.name + '/bookmarks' === dropNavKey}>bookmarks</MenuItem>
-          <MenuItem href='/wallets' active={topKey === 'wallets'}>
-            <Indicator show={walletIndicator} top='2px' right='-10px'>wallets</Indicator>
-          </MenuItem>
-          <MenuItem href='/satistics' active={topKey === 'satistics'}>satistics</MenuItem>
-          <MenuSeparator />
-          <MenuItem href='/invites' active={topKey === 'invites'}>invites</MenuItem>
-          <MenuSeparator />
-          <div className='flex items-center'>
-            <MenuItem href='/settings' active={topKey === 'settings'}>settings</MenuItem>
-          </div>
-          <MenuSeparator />
-          <LogoutDropdownItem />
+          <MeMenuItems me={me} dropNavKey={dropNavKey} />
         </MenuPopup>
       </Menu>
     </div>
@@ -238,25 +261,16 @@ function LogoutObstacle ({ onClose }) {
   )
 }
 
-export function LogoutDropdownItem ({ handleClose, className }) {
+export function LogoutDropdownItem () {
   const showModal = useShowModal()
 
   return (
     <>
-      <MenuItem
-        className={className} onClick={() => {
-          handleClose?.()
-          showModal(onClose => <SwitchAccountList onClose={onClose} />)
-        }}
-      >switch account
+      <MenuItem onClick={() => showModal(onClose => <SwitchAccountList onClose={onClose} />)}>
+        switch account
       </MenuItem>
-      <MenuItem
-        className={className}
-        onClick={async () => {
-          handleClose?.()
-          showModal(onClose => <LogoutObstacle onClose={onClose} />)
-        }}
-      >logout
+      <MenuItem onClick={() => showModal(onClose => <LogoutObstacle onClose={onClose} />)}>
+        logout
       </MenuItem>
     </>
   )
@@ -287,16 +301,16 @@ export function LoginButtons ({ handleClose, className }) {
 
   return (
     <>
-      <MenuItem className={cn('py-1', className)}>
+      <div className={cn('py-1', className)}>
         <LoginButton />
-      </MenuItem>
-      <MenuItem className={cn('py-1', className)}>
+      </div>
+      <div className={cn('py-1', className)}>
         <SignUpButton className='py-1' />
-      </MenuItem>
+      </div>
       {accounts.length > 0 && (
-        <MenuItem className={cn('py-1', className)}>
+        <div className={cn('py-1', className)}>
           <SwitchAccountButton handleClose={handleClose} />
-        </MenuItem>
+        </div>
       )}
     </>
   )
@@ -348,7 +362,7 @@ export function RightCorner ({ dropNavKey }) {
       {me
         ? (
           <>
-            <NavNotifications className='shrink-0 px-0' />
+            <NavNotifications className='inline-flex h-8 shrink-0 items-center px-0' />
             <MeDropdown me={me} dropNavKey={dropNavKey} />
             <NavWalletSummary className='inline-flex shrink-0 items-center' />
           </>

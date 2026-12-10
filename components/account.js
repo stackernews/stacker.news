@@ -4,10 +4,12 @@ import { USER } from '@/fragments/users'
 import { useQuery } from '@apollo/client/react'
 import { UserListRow } from '@/components/user-list'
 import useCookie from '@/components/use-cookie'
+import { MenuItem } from '@/components/ui/menu'
 import Link from 'next/link'
 import AddIcon from '@/svgs/add-fill.svg'
 import { cookieOptions, MULTI_AUTH_ANON, MULTI_AUTH_LIST, MULTI_AUTH_POINTER } from '@/lib/auth'
 import { useBranding } from '@/components/territory-branding'
+import UserImage from '@/components/user-image'
 
 const b64Decode = str => Buffer.from(str, 'base64').toString('utf-8')
 
@@ -59,13 +61,7 @@ export default function SwitchAccountList () {
 const AccountListRow = ({ account, selected, ...props }) => {
   const router = useRouter()
   const [, setPointerCookie] = useCookie(MULTI_AUTH_POINTER)
-
-  // fetch updated names and photo ids since they might have changed since we were issued the JWTs
-  const { data, error } = useQuery(USER, { variables: { id: account.id } })
-  if (error) console.error(`query for user ${account.id} failed:`, error)
-
-  const name = data?.user?.name || account.name
-  const photoId = data?.user?.photoId || account.photoId
+  const user = useAccountProfile(account)
 
   const onClick = async (e) => {
     // prevent navigation
@@ -83,7 +79,7 @@ const AccountListRow = ({ account, selected, ...props }) => {
   return (
     <div className='flex flex-row'>
       <UserListRow
-        user={{ ...account, photoId, name }}
+        user={user}
         className='flex items-center me-2'
         selected={selected}
         {...props}
@@ -91,6 +87,28 @@ const AccountListRow = ({ account, selected, ...props }) => {
       />
     </div>
   )
+}
+
+export function AccountMenuItem ({ account, ...props }) {
+  const { name, photoId } = useAccountProfile(account)
+
+  return (
+    <MenuItem icon={<UserImage photoId={photoId} />} {...props}>
+      @{name}
+    </MenuItem>
+  )
+}
+
+// names and photos can change after the JWTs were issued
+function useAccountProfile (account) {
+  const { data, error } = useQuery(USER, { variables: { id: account.id } })
+  if (error) console.error(`query for user ${account.id} failed:`, error)
+
+  return {
+    ...account,
+    name: data?.user?.name || account.name,
+    photoId: data?.user?.photoId || account.photoId
+  }
 }
 
 export const useIsLurker = () => {

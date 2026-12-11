@@ -74,7 +74,7 @@ export default function EmbedCard ({ src, provider, data, full, editable, classN
       <ExternalLink href={card.href} className={classNames(styles.source, 'absolute top-3 right-3')} aria-label='open original'>
         <Icon className={classNames(styles.icon, 'size-4.5 shrink-0')} />
       </ExternalLink>
-      <Post {...card} full={full} editable={editable} expandLabel={expandLabel} />
+      <Post {...card} collapsible full={full} editable={editable} expandLabel={expandLabel} />
     </div>
   )
 }
@@ -82,11 +82,13 @@ export default function EmbedCard ({ src, provider, data, full, editable, classN
 function Collapsible ({ label, full, children }) {
   const ref = useRef(null)
   const clipped = useClipped(ref)
-  const [show, setShow] = useState(full)
+  const [show, setShow] = useState(false)
+  // the card of a link post shows as much as the text of a post
+  const maxHeight = full ? 'max-h-(--sn-text-max-height)' : 'max-h-(--sn-embed-contained-height)'
 
   return (
     <>
-      <div ref={ref} className={classNames(BODY, !show && 'max-h-(--sn-embed-contained-height) overflow-hidden', clipped && !show && styles.clipped)}>
+      <div ref={ref} className={classNames(BODY, !show && 'overflow-hidden', !show && maxHeight, clipped && !show && styles.clipped)}>
         {children}
       </div>
       {clipped && !show &&
@@ -102,7 +104,7 @@ function Collapsible ({ label, full, children }) {
   )
 }
 
-function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll, media, preview, quote, full, editable, expandLabel }) {
+function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll, media, preview, quote, collapsible, full, editable, expandLabel }) {
   const body = (
     <>
       {(text.length > 0 || truncated || poll) &&
@@ -129,8 +131,9 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
           </span>
         </ExternalLink>}
       {quote &&
+        // a quote is not collapsible, it collapses with the post around it
         <div className={classNames(styles.card, CARD)}>
-          <Post {...quote} full editable={editable} />
+          <Post {...quote} editable={editable} />
         </div>}
     </>
   )
@@ -151,7 +154,9 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
           replying to <ExternalLink href={replyTo.href}>{replyTo.text}</ExternalLink>
         </div>}
       {title && <div className='font-bold'>{title}</div>}
-      <Collapsible label={expandLabel} full={full}>{body}</Collapsible>
+      {collapsible
+        ? <Collapsible label={expandLabel} full={full}>{body}</Collapsible>
+        : <div className={BODY}>{body}</div>}
       {createdAt &&
         <ExternalLink href={href} className='small text-muted' title={createdAt} suppressHydrationWarning>
           {timeSince(new Date(createdAt))}

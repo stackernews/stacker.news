@@ -2,7 +2,7 @@ import { DecoratorBlockNode } from '@lexical/react/LexicalDecoratorBlockNode'
 import { BlockWithAlignableContents } from '@lexical/react/LexicalBlockWithAlignableContents'
 import { $applyNodeReplacement, createState, $getState, $setState } from 'lexical'
 
-// the embed data saved on the item. ItemContextExtension sets it after the node is created, so we keep it in a state
+// the embed data saved on the item
 const dataState = createState('data', {
   parse: (value) => (typeof value === 'object' ? value : null)
 })
@@ -126,7 +126,7 @@ export class EmbedNode extends DecoratorBlockNode {
     ]
     container.classList.add(...classes.filter(Boolean))
 
-    // tweets and nostr links show a skeleton until the client draws the card
+    // tweets and nostr links show a skeleton until the client renders the card
     if (providerClasses?.skeleton) {
       for (let i = 0; i < 3; i++) {
         const line = document.createElement('div')

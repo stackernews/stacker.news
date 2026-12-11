@@ -11,9 +11,9 @@ const BATCH_SIZE = 5
 export async function embeds ({ data: { id }, models }) {
   const item = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })
 
-  // save only the first MAX_EMBED_CARDS links of the text
+  // the text shows at most MAX_EMBED_CARDS cards, the rest stay plain links
   const urls = extractUrls(item.text).filter(url => fetchableEmbed(url)).slice(0, MAX_EMBED_CARDS)
-  // the link of a link post is drawn as an embed below the text
+  // the link of a link post is shown as a card below the text
   if (item.url) urls.push(item.url)
 
   const links = new Map()
@@ -35,8 +35,6 @@ export async function embeds ({ data: { id }, models }) {
   const savedKeys = new Set(saved.map(({ provider, providerId }) => embedKey({ provider, id: providerId })))
   const missing = [...links].filter(([key]) => !savedKeys.has(key))
 
-  // the links are fetched in batches, because relays limit how many lookups one connection can have open.
-  // the links of a batch are fetched at the same time, so they share the relay connections
   const failed = []
   const saveLink = async ([key, { url, provider, providerId }]) => {
     try {
@@ -58,6 +56,9 @@ export async function embeds ({ data: { id }, models }) {
       failed.push(key)
     }
   }
+
+  // the links are fetched in batches, because relays limit how many lookups one connection can have open.
+  // the links of a batch are fetched at the same time, so they share the relay connections
   for (let i = 0; i < missing.length; i += BATCH_SIZE) {
     await Promise.all(missing.slice(i, i + BATCH_SIZE).map(saveLink))
   }

@@ -19,15 +19,15 @@ const PROVIDERS = {
   nostr: { Icon: NostrIcon, container: 'sn-nostr-container', expandLabel: 'expand note' }
 }
 
-// card images are imgproxy paths if imgproxy is enabled
+// card images are imgproxy paths, without imgproxy (local dev) they are full urls and stay as they are
 const proxied = path => new URL(path, process.env.NEXT_PUBLIC_IMGPROXY_URL).toString()
 
 // the box of a card, a quoted post and a plain link.
-// lexical reader keeps whitespace and the embed wrapper turns off selection, we undo both here
+// whitespace-normal and select-text undo the reader's pre-wrap and the embed wrapper's user-select: none
 const CARD = 'relative flex flex-col gap-2 p-3 rounded-xl leading-snug whitespace-normal wrap-anywhere select-text'
 
 // text, media, link preview and quote of a post.
-// shrink-0 avoids pictures being shrunk to fit the card
+// *:shrink-0 keeps pictures from shrinking to fit the collapsed height, which would leave nothing to clip
 const BODY = 'flex flex-col gap-2 empty:hidden *:shrink-0'
 
 function Picture ({ src, src2x, alt, ...props }) {
@@ -218,7 +218,7 @@ function Media ({ href, src, src2x, width, height, alt, video, loop, editable })
 
 const attribute = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-// X rejects video requests that have a referrer from another site
+// X rejects video requests that have a referrer from another site.
 // <video> cannot set a referrerpolicy, so the player is an iframe document with a no-referrer meta tag
 function playerDocument ({ video, poster, loop }) {
   return `<!doctype html>

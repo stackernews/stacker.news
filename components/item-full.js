@@ -53,6 +53,10 @@ function BioItem ({ item, handleClick }) {
 }
 
 function UrlEmbed ({ url, imgproxyUrls, urlEmbed }) {
+  const { me } = useMe()
+  // don't show embed if user chose to disable images and videos
+  if (me?.privates?.showImagesAndVideos === false) return null
+
   const provider = parseEmbedUrl(url)
   if (provider) {
     return (

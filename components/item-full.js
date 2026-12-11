@@ -52,12 +52,16 @@ function BioItem ({ item, handleClick }) {
   )
 }
 
-function ItemEmbed ({ url, imgproxyUrls }) {
+function UrlEmbed ({ url, imgproxyUrls, urlEmbed }) {
+  const { me } = useMe()
+  // don't show embed if user chose to disable images and videos
+  if (me?.privates?.showImagesAndVideos === false) return null
+
   const provider = parseEmbedUrl(url)
   if (provider) {
     return (
       <div className='mt-4'>
-        <Embed src={url} {...provider} topLevel />
+        <Embed src={url} {...provider} data={urlEmbed} full />
       </div>
     )
   }
@@ -116,7 +120,7 @@ function TopLevelItem ({ item, noReply, tocContainerRef, ...props }) {
     >
       <article className={classNames(styles.fullItemContainer, 'topLevel')} ref={textRef}>
         {item.text && <ItemText item={item} readerRef={onReaderRef} />}
-        {item.url && !isBelowFilter && <ItemEmbed url={item.url} imgproxyUrls={item.imgproxyUrls} />}
+        {item.url && !isBelowFilter && <UrlEmbed url={item.url} imgproxyUrls={item.imgproxyUrls} urlEmbed={item.urlEmbed} />}
         {item.poll && <Poll item={item} />}
         {item.bounty &&
           <div className='font-bold mt-2'>

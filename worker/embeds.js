@@ -1,7 +1,6 @@
-import { extractUrls } from '@/lib/md'
+import { prepareLexicalState } from '@/lib/lexical/server/interpolator'
 import { fetchableEmbed, getProviderData, normalizeEmbed } from '@/lib/embeds'
 import { embedKey } from '@/lib/url'
-import { MAX_EMBED_CARDS } from '@/lib/constants'
 
 // links of one item that are fetched at the same time
 const BATCH_SIZE = 5
@@ -11,8 +10,7 @@ const BATCH_SIZE = 5
 export async function embeds ({ data: { id }, models }) {
   const item = await models.item.findUnique({ where: { id }, select: { text: true, url: true } })
 
-  // the text shows at most MAX_EMBED_CARDS cards, the rest stay plain links
-  const urls = extractUrls(item.text).filter(url => fetchableEmbed(url)).slice(0, MAX_EMBED_CARDS)
+  const urls = embedUrls(item.text)
   // the link of a link post is shown as a card below the text
   if (item.url) urls.push(item.url)
 
@@ -76,4 +74,20 @@ export async function embeds ({ data: { id }, models }) {
 
   // the data we got is saved, now throw so the job retries the failed links
   if (failed.length > 0) throw new Error(`embeds not fetched: ${failed.join(', ')}`)
+}
+
+// returns the urls of the embeds a text shows, read from the same lexical state the page renders.
+// lexical already leaves the links over MAX_EMBEDS and MAX_EMBED_CARDS as plain links
+function embedUrls (text) {
+  const lexicalState = prepareLexicalState({ text })
+  // an item without text, like a link post
+  if (!lexicalState) return []
+
+  const urls = []
+  const visit = node => {
+    if (node.type === 'embed') urls.push(node.src)
+    node.children?.forEach(visit)
+  }
+  visit(JSON.parse(lexicalState).root)
+  return urls
 }

@@ -25,9 +25,11 @@ that stay plain links.
 2. When an item is created or edited, the `embeds` job in `worker/embeds.js`
    fetches the provider data of the first `MAX_EMBED_CARDS` card links in the
    item's text and of the url of a link post, a few at a time, as X or the
-   relays return it. It saves the provider data
-   in the `Embed` table, one row per provider and id, and links the item to its
-   rows through the `ItemEmbed` table.
+   relays return it. It reads the card links from the Lexical state that
+   `prepareLexicalState` makes, the same one the page renders, so it saves the
+   cards the page shows. It saves the provider data in the `Embed` table, one
+   row per provider and id, and links the item to its rows through the
+   `ItemEmbed` table.
 3. When an item is read, the loader made by `createItemEmbedsLoader` in
    `api/loaders.js` loads the saved provider data of the item and turns it into
    embed data with `normalizeEmbed` from `lib/embeds/index.js`. The

@@ -34,7 +34,7 @@ export default function Toc ({ text, readerRef, containerRef }) {
   return (
     <>
       {container && createPortal(
-        <AccordionCard show header={<small className='text-muted font-medium'>table of contents</small>}>
+        <AccordionCard show header={<small className='text-muted font-semibold'>table of contents</small>}>
           <nav aria-label='table of contents'>
             <ol className='m-0 list-none px-0 py-2'>
               {toc.map(h => (

@@ -79,7 +79,7 @@ export function useOverflow ({ containerRef }) {
       return (
         <Button
           variant='link'
-          className='sn-text__show-full p-0 font-medium text-muted'
+          className='sn-text__show-full p-0 font-semibold text-muted'
           aria-expanded='false'
           onClick={showOverflow}
         >

@@ -10,7 +10,7 @@
 .replyButtons {
     font-size: .75rem;
     color: var(--sn-grey);
-    font-weight: 500;
+    font-weight: 600;
     display: flex;
     align-items: center;
     line-height: 1rem;

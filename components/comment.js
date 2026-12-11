@@ -357,7 +357,7 @@ export function ViewMoreReplies ({ item, threadContext = false }) {
     <Link
       href={href}
       as={`/items/${id}`}
-      className='font-medium flex items-center gap-2 text-muted'
+      className='font-semibold flex items-center gap-2 text-muted'
     >
       {text}
     </Link>

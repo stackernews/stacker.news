@@ -73,7 +73,7 @@ function SocialsPopover () {
     <FooterPopover label='socials'>
       <div className='flex justify-center'>
         <a
-          href='https://njump.me/npub1jfujw6llhq7wuvu5detycdsq5v5yqf56sgrdq8wlgrryx2a2p09svwm0gx' className={linkClasses}
+          href='https://damus.io/npub1jfujw6llhq7wuvu5detycdsq5v5yqf56sgrdq8wlgrryx2a2p09svwm0gx' className={linkClasses}
           target='_blank' rel='noreferrer'
         >
           nostr

@@ -204,7 +204,7 @@ export default function ItemInfo ({
                   opentimestamp
                 </MenuItem>}
               {item?.noteId && (
-                <MenuItem onClick={() => window.open(`https://njump.me/${item.noteId}`, '_blank', 'noopener,noreferrer,nofollow')}>
+                <MenuItem onClick={() => window.open(`https://damus.io/${item.noteId}`, '_blank', 'noopener,noreferrer,nofollow')}>
                   nostr note
                 </MenuItem>
               )}

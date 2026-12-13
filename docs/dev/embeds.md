@@ -39,8 +39,9 @@ that stay plain links.
    that embed gets its data from the `urlEmbed` field of the item.
 4. `EmbedCard` renders the card from that data. When there is no saved data,
    for example in the editor or on items saved before the job existed, it
-   runs the `embed` query to get the data. If the query returns nothing too,
-   the card shows a plain link.
+   runs the `embed` query to get the data. The query reads the `Embed` row of
+   the link if an item has saved one, and fetches the provider data if not.
+   If the query returns nothing too, the card shows a plain link.
 
 Until the client renders the card, the server HTML shows a skeleton written by
 `EmbedNode.exportDOM`.

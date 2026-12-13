@@ -19,7 +19,7 @@ import {
 import { msatsToSats, roundedZapAmounts } from '@/lib/format'
 import uu from 'url-unshort'
 import { getAgent } from '@/lib/proxy'
-import { fetchableEmbed, getEmbedData } from '@/lib/embeds'
+import { fetchableEmbed, getEmbedData, normalizeEmbed } from '@/lib/embeds'
 import { actSchema, bountySchema, commentSchema, discussionSchema, jobSchema, linkSchema, pollSchema, validateSchema } from '@/lib/validate'
 import { defaultCommentSort, isJob, deleteItemByAuthor } from '@/lib/item'
 import { datePivot, whenRange } from '@/lib/time'
@@ -634,7 +634,18 @@ export default {
 
       return res
     },
-    embed: async (parent, { url }) => {
+    embed: async (parent, { url }, { models }) => {
+      const embed = fetchableEmbed(url)
+      if (!embed) return null
+
+      // another item may have saved this link already, and a saved link is never fetched again.
+      // an item gets its own embeds from itemEmbedsLoader, so this is for the editor and items the job hasn't linked yet
+      const saved = await models.embed.findUnique({
+        where: { provider_providerId: { provider: embed.provider, providerId: embed.id } },
+        select: { providerData: true }
+      })
+      if (saved) return normalizeEmbed(embed, saved.providerData)
+
       try {
         return await getEmbedData(url)
       } catch (err) {

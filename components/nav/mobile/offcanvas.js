@@ -61,7 +61,7 @@ export default function OffCanvas ({ me, dropNavKey }) {
                   </MenuCloseProvider>
                 </div>
                 )
-              : <LoginButtons handleClose={handleClose} className='px-0' />}
+              : <LoginButtons handleClose={handleClose} />}
             <div className={cn(styles.footerPadding, 'mt-auto')}>
               <div className='flex items-center py-2 text-muted'>
                 <Link href={`/${me?.name || 'anon'}`} className='flex p-2 mt-auto text-muted'>

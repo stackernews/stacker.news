@@ -180,9 +180,6 @@ function MeDropdown ({ me, dropNavKey }) {
   )
 }
 
-// this is the width of the 'switch account' button if no width is given
-const SWITCH_ACCOUNT_BUTTON_WIDTH = '162px'
-
 function useHandleLogin () {
   const router = useRouter()
 
@@ -192,13 +189,13 @@ function useHandleLogin () {
   }), [router])
 }
 
-function SignUpButton ({ className, width }) {
+function SignUpButton ({ className }) {
   const handleLogin = useHandleLogin()
 
   return (
     <Button
       className={cn('items-center ps-2 pe-4 py-0', className)}
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       id='signup'
       onClick={() => handleLogin('/signup')}
     >
@@ -211,14 +208,14 @@ function SignUpButton ({ className, width }) {
   )
 }
 
-function LoginButton ({ className, width }) {
+function LoginButton ({ className }) {
   const handleLogin = useHandleLogin()
 
   return (
     <Button
       className={cn('items-center px-4 py-1', className)}
       id='login'
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       variant='outline-grey-darkmode'
       onClick={() => handleLogin('/login')}
     >
@@ -313,7 +310,7 @@ function SwitchAccountButton ({ handleClose }) {
     <Button
       className='items-center px-4 py-1'
       variant='outline-grey-darkmode'
-      style={{ borderWidth: '2px', width: SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       onClick={() => {
         // login buttons rendered in the drawer aren't wrapped inside <Menu>
         // so we manually close the drawer in that case by passing down handleClose here
@@ -326,23 +323,15 @@ function SwitchAccountButton ({ handleClose }) {
   )
 }
 
-export function LoginButtons ({ handleClose, className }) {
+export function LoginButtons ({ handleClose }) {
   const accounts = useAccounts()
 
   return (
-    <>
-      <div className={cn('py-1', className)}>
-        <LoginButton />
-      </div>
-      <div className={cn('py-1', className)}>
-        <SignUpButton className='py-1' />
-      </div>
-      {accounts.length > 0 && (
-        <div className={cn('py-1', className)}>
-          <SwitchAccountButton handleClose={handleClose} />
-        </div>
-      )}
-    </>
+    <div className='flex flex-col w-fit gap-2 py-1'>
+      <LoginButton />
+      <SignUpButton className='py-1' />
+      {accounts.length > 0 && <SwitchAccountButton handleClose={handleClose} />}
+    </div>
   )
 }
 
@@ -401,8 +390,8 @@ export function RightCorner ({ dropNavKey }) {
           <>
             {accounts.length > 0
               ? <LoginMenu accounts={accounts} className={compactButtonClasses} />
-              : <LoginButton width='auto' className={compactButtonClasses} />}
-            <SignUpButton width='auto' className={cn(compactButtonClasses, 'ps-3 pe-3')} />
+              : <LoginButton className={compactButtonClasses} />}
+            <SignUpButton className={cn(compactButtonClasses, 'ps-3 pe-3')} />
           </>
           )}
     </div>

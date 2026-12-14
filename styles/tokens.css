@@ -71,10 +71,10 @@
   --sn-focus-ring-success: 0 0 0 .25rem color-mix(in srgb, var(--sn-success) 25%, transparent);
 
   /* z-index ladder */
-  --sn-z-decoration: 100;
   --sn-z-drag: 1000;
   --sn-z-sticky: 900;
   --sn-z-fixed: 1000;
+  --sn-z-decoration: 1010; /* lightning/fog: above sticky nav + fixed bars, below drawers/modals */
   --sn-z-dropdown: 1060; /* above modals, below popovers */
   --sn-z-drawer-backdrop: 1040;
   --sn-z-drawer: 1045;

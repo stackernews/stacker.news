@@ -19,11 +19,12 @@ import { cn } from '@/lib/cn'
 import SnIcon from '@/svgs/sn.svg'
 import { useHasNewNotes } from '../use-has-new-notes'
 import { useWalletIndicator } from '@/wallets/client/hooks'
-import SwitchAccountList, { nextAccount, useAccounts, useIsLurker } from '@/components/account'
+import SwitchAccountList, { AccountMenuItem, nextAccount, useAccounts, useIsLurker, useSwitchAccount } from '@/components/account'
 import { useShowModal } from '@/components/modal'
 import { ObstacleButtons } from '@/components/obstacle'
 import { numWithUnits } from '@/lib/format'
 import { useBranding } from '@/components/territory-branding'
+import ArrowDownIcon from '@/svgs/editor/toolbar/arrow-down.svg'
 
 export function Brand ({ className }) {
   const branding = useBranding()
@@ -182,12 +183,17 @@ function MeDropdown ({ me, dropNavKey }) {
 // this is the width of the 'switch account' button if no width is given
 const SWITCH_ACCOUNT_BUTTON_WIDTH = '162px'
 
-function SignUpButton ({ className, width }) {
+function useHandleLogin () {
   const router = useRouter()
-  const handleLogin = useCallback(async pathname => await router.push({
+
+  return useCallback(pathname => router.push({
     pathname,
     query: { callbackUrl: window.location.origin + router.asPath }
   }), [router])
+}
+
+function SignUpButton ({ className, width }) {
+  const handleLogin = useHandleLogin()
 
   return (
     <Button
@@ -206,11 +212,7 @@ function SignUpButton ({ className, width }) {
 }
 
 function LoginButton ({ className, width }) {
-  const router = useRouter()
-  const handleLogin = useCallback(async pathname => await router.push({
-    pathname,
-    query: { callbackUrl: window.location.origin + router.asPath }
-  }), [router])
+  const handleLogin = useHandleLogin()
 
   return (
     <Button
@@ -222,6 +224,34 @@ function LoginButton ({ className, width }) {
     >
       login
     </Button>
+  )
+}
+
+function LoginMenu ({ accounts, className }) {
+  const handleLogin = useHandleLogin()
+  const switchAccount = useSwitchAccount()
+
+  return (
+    <Menu sheetTitle='select account'>
+      <MenuTrigger
+        id='login'
+        className={buttonClasses({ variant: 'outline-grey-darkmode', className: cn('items-center', className) })}
+        style={{ borderWidth: '2px' }}
+      >
+        login
+        <ArrowDownIcon width={12} height={12} className='ms-1 -me-1' />
+      </MenuTrigger>
+      <MenuPopup align='end' positionMethod='fixed'>
+        <MenuGroup>
+          {accounts.map(account => (
+            <AccountMenuItem key={account.id} account={account} onClick={() => switchAccount(account)} />
+          ))}
+        </MenuGroup>
+        <MenuGroup>
+          <MenuItem onClick={() => handleLogin('/login')}>add account</MenuItem>
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
   )
 }
 
@@ -276,14 +306,14 @@ export function LogoutDropdownItem () {
   )
 }
 
-function SwitchAccountButton ({ handleClose, className, width }) {
+function SwitchAccountButton ({ handleClose }) {
   const showModal = useShowModal()
 
   return (
     <Button
-      className={cn('items-center px-4 py-1', className)}
+      className='items-center px-4 py-1'
       variant='outline-grey-darkmode'
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px', width: SWITCH_ACCOUNT_BUTTON_WIDTH }}
       onClick={() => {
         // login buttons rendered in the drawer aren't wrapped inside <Menu>
         // so we manually close the drawer in that case by passing down handleClose here
@@ -369,9 +399,10 @@ export function RightCorner ({ dropNavKey }) {
           )
         : (
           <>
-            <LoginButton width='auto' className={compactButtonClasses} />
+            {accounts.length > 0
+              ? <LoginMenu accounts={accounts} className={compactButtonClasses} />
+              : <LoginButton width='auto' className={compactButtonClasses} />}
             <SignUpButton width='auto' className={cn(compactButtonClasses, 'ps-3 pe-3')} />
-            {accounts.length > 0 && <SwitchAccountButton width='auto' className={compactButtonClasses} />}
           </>
           )}
     </div>

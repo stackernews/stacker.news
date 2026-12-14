@@ -140,7 +140,7 @@ These menus open as sheets:
 
 - item actions
 - the editor's block and format menus
-- the login account picker
+- the account pickers on the login page and in the navbar's login button
 
 A menu inside a modal stays a dropdown, because a sheet would open behind the
 modal. That's why the modal passes `sheet={false}` to `ActionDropdown`.

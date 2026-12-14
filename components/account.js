@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useRouter } from 'next/router'
 import { USER_ID } from '@/lib/constants'
 import { USER } from '@/fragments/users'
@@ -59,21 +60,13 @@ export default function SwitchAccountList () {
 }
 
 const AccountListRow = ({ account, selected, ...props }) => {
-  const router = useRouter()
-  const [, setPointerCookie] = useCookie(MULTI_AUTH_POINTER)
   const user = useAccountProfile(account)
+  const switchAccount = useSwitchAccount()
 
-  const onClick = async (e) => {
+  const onClick = (e) => {
     // prevent navigation
     e.preventDefault()
-
-    // update pointer cookie
-    const options = cookieOptions({ httpOnly: false })
-    const anon = account.id === USER_ID.anon
-    setPointerCookie(anon ? MULTI_AUTH_ANON : account.id, options)
-
-    // reload whatever page we're on to avoid any bugs due to missing authorization etc.
-    router.reload()
+    switchAccount(account)
   }
 
   return (
@@ -97,6 +90,19 @@ export function AccountMenuItem ({ account, ...props }) {
       @{name}
     </MenuItem>
   )
+}
+
+export function useSwitchAccount () {
+  const router = useRouter()
+  const [, setPointerCookie] = useCookie(MULTI_AUTH_POINTER)
+
+  return useCallback(account => {
+    const anon = account.id === USER_ID.anon
+    setPointerCookie(anon ? MULTI_AUTH_ANON : account.id, cookieOptions({ httpOnly: false }))
+
+    // reload whatever page we're on to avoid any bugs due to missing authorization etc.
+    router.reload()
+  }, [router, setPointerCookie])
 }
 
 // names and photos can change after the JWTs were issued

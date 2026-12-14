@@ -1,17 +1,19 @@
 import { useRouter } from 'next/router'
-import { Nav, Navbar } from '@/components/ui/nav'
+import { Nav, Navbar, navLinkClasses } from '@/components/ui/nav'
 import { Back, Brand, PostItem, RightCorner, Sorts } from './common'
 import SearchBar, { MobileSearch } from './search'
 import { useBranding } from '@/components/territory-branding'
-import { CommentsNavigator } from '@/components/use-comments-navigator'
+import { CommentsNavigator, useCommentsNavigatorContext } from '@/components/use-comments-navigator'
 import { isSearchPath } from '@/lib/search'
 import { cn } from '@/lib/cn'
+import Price from '@/components/price'
 import styles from '../header.module.css'
 
 export default function NavigationRow ({ prefix, topNavKey, dropNavKey }) {
   const router = useRouter()
   const branding = useBranding()
   const searchPage = isSearchPath(router.pathname)
+  const { commentCount } = useCommentsNavigatorContext()
 
   return (
     <Navbar>
@@ -28,6 +30,12 @@ export default function NavigationRow ({ prefix, topNavKey, dropNavKey }) {
         </div>
         <div className='max-md:contents md:flex md:items-center md:gap-3'>
           <CommentsNavigator />
+          {/* phones show the price until there are new comments, then the navigator takes its place */}
+          {!searchPage && !commentCount && (
+            <div className='min-w-0 md:hidden'>
+              <Price className={navLinkClasses({ className: 'max-w-full truncate px-1 py-2 font-mono text-sm' })} />
+            </div>
+          )}
           <MobileSearch bar={searchPage} className='md:hidden' />
           <PostItem prefix={prefix} className='hidden h-8 shrink-0 items-center justify-center whitespace-nowrap px-3 text-sm md:inline-flex' />
         </div>

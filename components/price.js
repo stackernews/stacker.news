@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useContext, useEffect, useId, useMemo, useState } from 'react'
 import { useQuery } from '@apollo/client/react'
 import { fixedDecimal } from '@/lib/format'
 import { useMe } from './me'
@@ -46,7 +46,8 @@ export function PriceProvider ({ price, children }) {
   )
 }
 
-function AccessibleButton ({ id, description, children, ...props }) {
+function AccessibleButton ({ description, children, ...props }) {
+  const id = useId()
   return (
     <div>
       <button {...props} type='button' aria-describedby={id}>{children}</button>
@@ -78,7 +79,7 @@ export default function Price ({ className }) {
   if (selection === 'yep') {
     if (!price || price < 0) return null
     return (
-      <AccessibleButton id='yep-hint' description='Show 1 satoshi equals 1 satoshi' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show 1 satoshi equals 1 satoshi' className={compClassName} onClick={handleClick} variant='link'>
         {fixedDecimal(100000000 / price, 0) + ` sats/${fiatSymbol}`}
       </AccessibleButton>
     )
@@ -86,7 +87,7 @@ export default function Price ({ className }) {
 
   if (selection === '1btc') {
     return (
-      <AccessibleButton id='1btc-hint' description='Show blockheight' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show blockheight' className={compClassName} onClick={handleClick} variant='link'>
         1sat=1sat
       </AccessibleButton>
     )
@@ -95,7 +96,7 @@ export default function Price ({ className }) {
   if (selection === 'blockHeight') {
     if (blockHeight <= 0) return null
     return (
-      <AccessibleButton id='blockHeight-hint' description='Show fee rate' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show fee rate' className={compClassName} onClick={handleClick} variant='link'>
         {blockHeight}
       </AccessibleButton>
     )
@@ -104,7 +105,7 @@ export default function Price ({ className }) {
   if (selection === 'halving') {
     if (!halving) return null
     return (
-      <AccessibleButton id='halving-hint' description='Show fiat price' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show fiat price' className={compClassName} onClick={handleClick} variant='link'>
         <CompactLongCountdown date={halving} />
       </AccessibleButton>
     )
@@ -113,7 +114,7 @@ export default function Price ({ className }) {
   if (selection === 'chainFee') {
     if (chainFee <= 0) return null
     return (
-      <AccessibleButton id='chainFee-hint' description='Show time until halving' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show time until halving' className={compClassName} onClick={handleClick} variant='link'>
         {chainFee} sat/vB
       </AccessibleButton>
     )
@@ -122,7 +123,7 @@ export default function Price ({ className }) {
   if (selection === 'fiat') {
     if (!price || price < 0) return null
     return (
-      <AccessibleButton id='fiat-hint' description='Show price in satoshis per fiat unit' className={compClassName} onClick={handleClick} variant='link'>
+      <AccessibleButton description='Show price in satoshis per fiat unit' className={compClassName} onClick={handleClick} variant='link'>
         {fiatSymbol + fixedDecimal(price, 0)}
       </AccessibleButton>
     )

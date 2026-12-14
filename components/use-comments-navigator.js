@@ -202,7 +202,7 @@ export function CommentsNavigator () {
   if (!context) return null
 
   return (
-    <div className={cn('w-14 shrink-0 md:w-auto md:-ms-1', !commentCount && 'invisible md:hidden')}>
+    <div className={cn('w-14 shrink-0 md:w-auto md:-ms-1', !commentCount && 'hidden')}>
       <LongPressable onShortPress={scrollToComment} onLongPress={clearCommentRefs}>
         <button
           type='button'

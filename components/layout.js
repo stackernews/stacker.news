@@ -39,7 +39,7 @@ export default function Layout ({
             <div className={`${styles.sidebarColumn} hidden min-w-0 md:col-start-2 md:row-start-1 md:block`}>
               {desktopSidebar && (
                 <aside className={`${styles.sidebar} min-w-0 overflow-y-auto pt-2`} aria-label='sidebar'>
-                  <Price className={navLinkClasses({ className: 'w-full px-0 text-center font-mono text-sm' })} />
+                  <Price className={navLinkClasses({ className: 'w-full rounded-md border border-(--sn-click-to-context-color) px-0 py-1.5 text-center font-mono text-sm' })} />
                   {sidebar && <div className='mt-4'>{sidebar}</div>}
                 </aside>
               )}

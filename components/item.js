@@ -119,7 +119,7 @@ export default function Item ({
               onClick={(e) => onItemClick(e, router, item)}
               ref={titleRef}
               aria-current={full ? 'page' : undefined}
-              className={classNames(styles.title, 'me-1 inline align-baseline mb-0')}
+              className={classNames(styles.title, compact && 'text-sm', 'me-1 inline align-baseline mb-0')}
             >
               {item.searchTitle ? <SearchHighlight text={item.searchTitle} /> : item.title}
               {item.pollCost && <PollIndicator item={item} />}

@@ -16,7 +16,7 @@ import Prism from '@/svgs/prism.svg'
 import { commentsViewedAt } from '@/lib/new-comments'
 import { useRouter } from 'next/router'
 import { DownZap } from './dont-link-this'
-import { timeLeft } from '@/lib/time'
+import { timeLeft, timeSince } from '@/lib/time'
 import classNames from 'classnames'
 import removeMd from 'remove-markdown'
 import { decodeProxyUrl, IMGPROXY_URL_REGEXP, parseInternalLinks } from '@/lib/url'
@@ -141,6 +141,10 @@ export default function Item ({
                 {numWithUnits(item.sats + item.boost + item.cost)}
                 <span> \ </span>
                 <Link href={`/${item.user.name}`}>@{item.user.name}</Link>
+                <span> </span>
+                <Link href={`/items/${item.id}`} title={item.paidAt || item.createdAt} className='text-reset' suppressHydrationWarning>
+                  {timeSince(new Date(item.paidAt || item.createdAt))}
+                </Link>
               </div>
               )
             : (

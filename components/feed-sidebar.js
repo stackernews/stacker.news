@@ -35,7 +35,8 @@ function TopTerritories () {
                   <li key={territory.name} className={`${styles.hunk} flex items-baseline justify-between gap-x-2 py-0.5`}>
                     <Link
                       href={branding?.subName === territory.name ? '/' : `${prefix}/~${territory.name}`}
-                      className='min-w-0 wrap-break-word text-sm text-muted hover:text-reset'
+                      className='min-w-0 truncate text-sm text-muted hover:text-reset'
+                      title={territory.name}
                     >
                       {territory.name}
                     </Link>

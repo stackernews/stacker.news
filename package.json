@@ -135,6 +135,7 @@
     "workbox-strategies": "^7.4.1",
     "workbox-webpack-plugin": "^7.4.1",
     "workbox-window": "^7.4.1",
+    "ws": "^8.23.0",
     "yup": "^1.4.0"
   },
   "engines": {

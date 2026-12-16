@@ -168,21 +168,22 @@ function Post ({ href, author, createdAt, replyTo, title, text, truncated, poll,
 function Media ({ href, src, src2x, width, height, alt, video, loop, editable }) {
   const { me } = useMe()
   const [playing, setPlaying] = useState(false)
+  const [failed, setFailed] = useState(false)
   const { showCarousel, addMedia, confirmMedia, removeMedia } = useEditableCarousel(editable)
 
   // the larger size is shown full screen, "view original" in the carousel menu opens the post
   const fullSrc = proxied(src2x ?? src)
-  // a picture that fails to load is left out of the carousel
-  const picture = <Picture src={src} src2x={src2x} width={width} height={height} alt={alt} onError={() => removeMedia(fullSrc)} />
+  const picture = <Picture src={src} src2x={src2x} width={width} height={height} alt={alt} onError={() => setFailed(true)} />
 
   useEffect(() => {
-    if (video) return
+    // a picture that fails to load is left out of the carousel
+    if (video || failed) return
     addMedia({ src: fullSrc, originalSrc: sanitizeUrl(href), rel: UNKNOWN_LINK_REL })
     confirmMedia(fullSrc)
     return () => removeMedia(fullSrc)
-  }, [video, fullSrc, href, addMedia, confirmMedia, removeMedia])
+  }, [video, failed, fullSrc, href, addMedia, confirmMedia, removeMedia])
 
-  if (!video && !editable) {
+  if (!video && !editable && !failed) {
     return (
       <button type='button' className='block w-full p-0 border-0 bg-transparent cursor-zoom-in' aria-label={alt ? undefined : 'view picture'} onClick={() => showCarousel({ src: fullSrc })}>
         {picture}
@@ -190,7 +191,7 @@ function Media ({ href, src, src2x, width, height, alt, video, loop, editable })
     )
   }
 
-  // in the editor, a picture links to the post.
+  // in the editor, and when it failed to load, a picture links to the post.
   // videos can't be proxied, they load from X only after play is clicked, so with imgproxyOnly a video links to the tweet too
   if (!video || me?.privates?.imgproxyOnly) {
     return <ExternalLink href={href}>{picture}</ExternalLink>

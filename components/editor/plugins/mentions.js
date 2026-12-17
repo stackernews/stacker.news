@@ -146,34 +146,37 @@ export default function MentionsPlugin () {
     })
   }, [editor, query])
 
+  const renderMenu = useCallback((
+    anchorElementRef,
+    { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }
+  ) =>
+    anchorElementRef.current
+      ? createPortal(
+        // plain listbox, lexical owns the keyboard
+        <div role='listbox' className={cn(menuClasses(), styles.suggestionsMenu)} onMouseDown={e => e.preventDefault()}>
+          {options.map((o, i) => (
+            <div
+              key={o.key} role='option' aria-selected={selectedIndex === i}
+              className={itemClasses({ active: selectedIndex === i })}
+              onClick={() => {
+                setHighlightedIndex(i)
+                selectOptionAndCleanUp(o)
+              }}
+            >
+              {o.name}
+            </div>
+          ))}
+        </div>, anchorElementRef.current)
+      : null, [options])
+
   return (
     <LexicalTypeaheadMenuPlugin
       onQueryChange={setQuery}
       onSelectOption={onSelect}
       triggerFn={testQueryMatch}
       options={options}
-      menuRenderFn={(
-        anchorElementRef,
-        { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }
-      ) =>
-        anchorElementRef.current && suggestions?.length
-          ? createPortal(
-            // plain listbox, lexical owns the keyboard
-            <div role='listbox' className={cn(menuClasses(), styles.suggestionsMenu)} onMouseDown={e => e.preventDefault()}>
-              {options.map((o, i) => (
-                <div
-                  key={o.key} role='option' aria-selected={selectedIndex === i}
-                  className={itemClasses({ active: selectedIndex === i })}
-                  onClick={() => {
-                    setHighlightedIndex(i)
-                    selectOptionAndCleanUp(o)
-                  }}
-                >
-                  {o.name}
-                </div>
-              ))}
-            </div>, anchorElementRef.current)
-          : null}
+      // Lexical only lets arrow keys and Escape through an empty menu when menuRenderFn is unset
+      menuRenderFn={options.length ? renderMenu : undefined}
     />
   )
 }

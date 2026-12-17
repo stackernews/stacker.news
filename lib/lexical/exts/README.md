@@ -18,7 +18,7 @@ When an `AutoLinkNode` is created or modified:
 1. Is it an internal link?
     - check if it's an item mention (e.g. https://stacker.news/items/123456)
       - replace `AutoLinkNode` with `ItemMentionNode`
-2. Is the `AutoLinkNode` standalone in its own paragraph?
+2. Is the `AutoLinkNode` standalone in its own paragraph, outside a table cell?
     - check if it's an embed URL
       - replace the **parent paragraph** of `AutoLinkNode` with `EmbedNode`
         - `EmbedNode` is a `DecoratorBlockNode`, and it shouldn't be inserted in a paragraph

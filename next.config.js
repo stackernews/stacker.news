@@ -310,14 +310,6 @@ module.exports = {
       }
 
       config.plugins.push(workboxPlugin)
-
-      // lets _document import a font to preload it, with the same URL the CSS uses.
-      // the client build already emits the file, so the server only needs the URL
-      config.module.rules.push({
-        test: /\.woff2$/,
-        type: 'asset/resource',
-        generator: { emit: false }
-      })
     }
 
     config.module.rules.push(

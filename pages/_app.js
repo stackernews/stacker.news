@@ -40,6 +40,17 @@ import { WalletsProvider } from '@/wallets/client/hooks'
 import FaviconProvider from '@/components/favicon'
 import { CookiesProvider } from '@/components/use-cookie'
 import { patchDOMTranslations } from '@/lib/patch-dom-translate'
+import localFont from 'next/font/local'
+
+// this preloads the latin files from fontsource and adds a fallback sized to the font, so text shifts less when it loads
+const plexSans = localFont({
+  src: [
+    { path: '../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2', style: 'normal' },
+    { path: '../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2', style: 'italic' }
+  ],
+  weight: '100 700',
+  declarations: [{ prop: 'font-family', value: 'IBM Plex Sans Variable' }]
+})
 
 const PWAPrompt = dynamic(() => import('react-ios-pwa-prompt'), { ssr: false })
 
@@ -126,6 +137,8 @@ export default function MyApp ({ Component, pageProps: { ...props } }) {
     <>
       <Head>
         <meta name='viewport' content='initial-scale=1.0, width=device-width, viewport-fit=cover' />
+        {/* on :root rather than a wrapper's className, so portaled popups get the font too */}
+        <style>{`:root { --sn-font-plex-sans: ${plexSans.style.fontFamily}; }`}</style>
       </Head>
       <ErrorBoundary>
         <TooltipProvider>

@@ -117,10 +117,6 @@
   caret-color: transparent;
 }
 
-[contenteditable='true'] .sn-hr.selected {
-  opacity: 1;
-}
-
 .sn-heading {
   margin-top: 0.75rem;
   margin-bottom: 0.5rem;

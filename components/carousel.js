@@ -52,11 +52,14 @@ function Carousel ({ close, mediaArr, src, setOptions }) {
     })
   }, [index, mediaArr, setOptions])
 
+  // the list is empty when no picture loaded, then there is nothing to move to
   const moveLeft = useCallback(() => {
+    if (mediaArr.length === 0) return
     setIndex(i => Math.max(0, i - 1))
-  }, [setIndex])
+  }, [setIndex, mediaArr.length])
 
   const moveRight = useCallback(() => {
+    if (mediaArr.length === 0) return
     setIndex(i => Math.min(mediaArr.length - 1, i + 1))
   }, [setIndex, mediaArr.length])
 

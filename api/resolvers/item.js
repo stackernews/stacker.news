@@ -1,4 +1,4 @@
-import { ensureProtocol, removeTracking, stripTrailingSlash } from '@/lib/url'
+import { embedKey, ensureProtocol, removeTracking, stripTrailingSlash } from '@/lib/url'
 import { snFetch } from '@/lib/fetch'
 import { decodeCursor } from '@/lib/cursor'
 import { getMetadata, metadataRuleSets } from 'page-metadata-parser'
@@ -19,6 +19,7 @@ import {
 import { msatsToSats, roundedZapAmounts } from '@/lib/format'
 import uu from 'url-unshort'
 import { getAgent } from '@/lib/proxy'
+import { fetchableEmbed, getEmbedData, normalizeEmbed } from '@/lib/embeds'
 import { actSchema, bountySchema, commentSchema, discussionSchema, jobSchema, linkSchema, pollSchema, validateSchema } from '@/lib/validate'
 import { defaultCommentSort, isJob, deleteItemByAuthor } from '@/lib/item'
 import { datePivot, whenRange } from '@/lib/time'
@@ -632,6 +633,25 @@ export default {
       } catch { }
 
       return res
+    },
+    embed: async (parent, { url }, { models }) => {
+      const embed = fetchableEmbed(url)
+      if (!embed) return null
+
+      // another item may have saved this link already, and a saved link is never fetched again.
+      // an item gets its own embeds from itemEmbedsLoader, so this is for the editor and items the job hasn't linked yet
+      const saved = await models.embed.findUnique({
+        where: { provider_providerId: { provider: embed.provider, providerId: embed.id } },
+        select: { providerData: true }
+      })
+      if (saved) return normalizeEmbed(embed, saved.providerData)
+
+      try {
+        return await getEmbedData(url)
+      } catch (err) {
+        console.error('error fetching embed:', url, err)
+        return null
+      }
     },
     dupes: async (parent, { url }, { me, models }) => {
       const urlObj = new URL(ensureProtocol(url))
@@ -1392,12 +1412,22 @@ export default {
         AND state = 'created'`
       return reminderJobs[0]?.startafter ?? null
     },
-    lexicalState: async (item, args, { lexicalStateLoader }) => {
+    // embed of a link post
+    urlEmbed: async (item, args, { itemEmbedsLoader }) => {
+      if (!item.url) return null
+      const embed = fetchableEmbed(item.url)
+      if (!embed) return null
+
+      const embeds = await itemEmbedsLoader.load(item.id)
+      return embeds[embedKey(embed)] ?? null
+    },
+    lexicalState: async (item, args, { lexicalStateLoader, itemEmbedsLoader }) => {
       if (!item.text) return null
       return lexicalStateLoader.load({
         text: item.text,
         context: {
           imgproxyUrls: item.imgproxyUrls,
+          embeds: await itemEmbedsLoader.load(item.id),
           rel: item.rel,
           userId: item.userId,
           parentId: item.parentId,
@@ -1405,13 +1435,14 @@ export default {
         }
       })
     },
-    html: async (item, args, { lexicalStateLoader }) => {
+    html: async (item, args, { lexicalStateLoader, itemEmbedsLoader }) => {
       if (!item.text) return null
       try {
         const lexicalState = await lexicalStateLoader.load({
           text: item.text,
           context: {
             imgproxyUrls: item.imgproxyUrls,
+            embeds: await itemEmbedsLoader.load(item.id),
             rel: item.rel,
             userId: item.userId,
             parentId: item.parentId,

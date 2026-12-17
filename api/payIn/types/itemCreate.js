@@ -247,11 +247,13 @@ export async function onPaid (tx, payInId) {
   // `retrydelay` period, and thus would make it possible for a parent to be
   // consistently processed after a child, making this fragile; we have to maintain
   // item creation order for this.
+  //
+  // the imgproxy and embeds jobs are queued in the same statement, so this interactive transaction
+  // makes one database round trip for the three
   await tx.$executeRaw`INSERT INTO pgboss.job (name, data, startafter, priority, retrylimit, retrydelay, retrybackoff)
-    VALUES ('timestampItem', jsonb_build_object('id', ${item.id}::INTEGER), now() + interval '10 minutes', -2, 12, 600, false)`
-  await tx.$executeRaw`
-    INSERT INTO pgboss.job (name, data, retrylimit, retrydelay, retrybackoff, startafter)
-    VALUES ('imgproxy', jsonb_build_object('id', ${item.id}::INTEGER), 21, 30, true, now() + interval '5 seconds')`
+    VALUES ('timestampItem', jsonb_build_object('id', ${item.id}::INTEGER), now() + interval '10 minutes', -2, 12, 600, false),
+      ('imgproxy', jsonb_build_object('id', ${item.id}::INTEGER), now() + interval '5 seconds', DEFAULT, 21, 30, true),
+      ('embeds', jsonb_build_object('id', ${item.id}::INTEGER), DEFAULT, DEFAULT, 5, 60, true)`
 
   if (item.parentId) {
     // denormalize ncomments, lastCommentAt, commentCost for ancestors, and insert into reply table

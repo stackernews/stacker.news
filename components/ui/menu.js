@@ -89,7 +89,7 @@ export function MenuPopup ({ side = 'bottom', align = 'start', sideOffset = DROP
   const sheet = useContext(SheetContext)
   if (sheet) {
     return (
-      <DrawerPopup placement='bottom' className={cn(styles.sheet, 'max-w-lg mx-auto overflow-y-auto')}>
+      <DrawerPopup placement='bottom' data-menu-sheet='' className={cn(styles.sheet, 'max-w-lg mx-auto overflow-y-auto')}>
         <DrawerGrip />
         <DrawerTitle className='sr-only'>{sheet.title}</DrawerTitle>
         <MenuCloseProvider value={sheet.close}>

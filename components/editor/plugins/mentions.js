@@ -150,36 +150,39 @@ export default function MentionsPlugin () {
     })
   }, [editor, trigger])
 
+  const renderMenu = useCallback((
+    anchorElementRef,
+    { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }
+  ) =>
+    anchorElementRef.current
+      ? createPortal(
+        // plain listbox, lexical owns the keyboard
+        <div role='listbox' className={cn(menuClasses(), styles.suggestionsMenu)} onMouseDown={e => e.preventDefault()}>
+          {options.map((o, i) => (
+            <ListboxOption
+              key={o.key}
+              highlighted={selectedIndex === i}
+              icon={trigger === '@' && <UserImage photoId={o.photoId} />}
+              onMouseEnter={() => setHighlightedIndex(i)}
+              onClick={() => {
+                setHighlightedIndex(i)
+                selectOptionAndCleanUp(o)
+              }}
+            >
+              {trigger}{o.name}
+            </ListboxOption>
+          ))}
+        </div>, anchorElementRef.current)
+      : null, [options, trigger])
+
   return (
     <LexicalTypeaheadMenuPlugin
       onQueryChange={setQuery}
       onSelectOption={onSelect}
       triggerFn={testQueryMatch}
       options={options}
-      menuRenderFn={(
-        anchorElementRef,
-        { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }
-      ) =>
-        anchorElementRef.current && suggestions?.length
-          ? createPortal(
-            // plain listbox, lexical owns the keyboard
-            <div role='listbox' className={cn(menuClasses(), styles.suggestionsMenu)} onMouseDown={e => e.preventDefault()}>
-              {options.map((o, i) => (
-                <ListboxOption
-                  key={o.key}
-                  highlighted={selectedIndex === i}
-                  icon={trigger === '@' && <UserImage photoId={o.photoId} />}
-                  onMouseEnter={() => setHighlightedIndex(i)}
-                  onClick={() => {
-                    setHighlightedIndex(i)
-                    selectOptionAndCleanUp(o)
-                  }}
-                >
-                  {trigger}{o.name}
-                </ListboxOption>
-              ))}
-            </div>, anchorElementRef.current)
-          : null}
+      // Lexical only lets arrow keys and Escape through an empty menu when menuRenderFn is unset
+      menuRenderFn={options.length ? renderMenu : undefined}
     />
   )
 }

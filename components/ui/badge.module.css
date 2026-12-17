@@ -1,7 +1,7 @@
 @layer components {
 
 .badge {
-  font-size: .75rem;
+  font-size: .6875rem;
   line-height: 1rem;
   padding: 0 .375rem;
   color: var(--sn-badge-color, #fff);

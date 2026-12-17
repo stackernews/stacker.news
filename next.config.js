@@ -256,7 +256,8 @@ module.exports = {
       const CopyPlugin = require('copy-webpack-plugin')
       const workboxPlugin = new InjectManifest({
         include: [/\/(icons|maskable|splash)\//, /\.(webp|mp4|woff|woff2)$/],
-        swDest: '../../public/sw.js',
+        // absolute path, because next dev and next build use different output directories
+        swDest: require('path').join(__dirname, 'public', 'sw.js'),
         swSrc: './sw/index.js',
         webpackCompilationPlugins: [
           // we want to precache these static assets so we copy them to include them in the webpack pipeline

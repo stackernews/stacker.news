@@ -94,7 +94,7 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
           </Combobox.InputGroup>
           <ComboboxPopup className='max-w-none w-(--anchor-width)'>
             <Combobox.Empty className='not-empty:py-2 not-empty:px-3 text-muted'>{emptyText}</Combobox.Empty>
-            <ComboboxList className={cn('overflow-auto', styles.list)}>
+            <ComboboxList className={styles.list}>
               {group => (
                 <Combobox.Group key={group.label ?? 'all'} items={group.items}>
                   {group.label && <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel>}

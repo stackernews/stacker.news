@@ -134,10 +134,6 @@ a.link:visited {
     vertical-align: text-top;
 }
 
-.other .dropdown svg {
-    margin-top: -1px;
-}
-
 .item {
     display: flex;
     justify-content: flex-start;

@@ -38,25 +38,15 @@
   margin-bottom: calc(var(--grid-gap) * 0.5);
 }
 
-.sn-text > div > *:last-child:not(.sn-text__show-full, .sn-code-block) {
+/* first and last child skipping the hidden img Lexical adds next to block decorators at an element's edges */
+.sn-text > div > *:nth-last-child(1 of :not([data-lexical-decorator-boundary])):not(.sn-text__show-full, .sn-code-block) {
   padding-bottom: 0;
   margin-bottom: 0;
 }
 
-.sn-text > div > *:first-child:not(.sn-code-block) {
+.sn-text > div > *:nth-child(1 of :not([data-lexical-decorator-boundary])):not(.sn-code-block) {
   padding-top: 0;
   margin-top: 0;
-}
-
-/* lexical adds a hidden img next to block decorators */
-.sn-text > div > [data-lexical-decorator-boundary]:first-child + * {
-  padding-top: 0 !important;
-  margin-top: 0 !important;
-}
-
-.sn-text > div > *:has(+ [data-lexical-decorator-boundary]:last-child) {
-  padding-bottom: 0 !important;
-  margin-bottom: 0 !important;
 }
 
 .sn-text blockquote {
@@ -65,11 +55,11 @@
   padding-bottom: 0 !important;
 }
 
-.sn-text blockquote *:first-child {
+.sn-text blockquote *:nth-child(1 of :not([data-lexical-decorator-boundary])) {
   padding-top: 0;
 }
 
-.sn-text blockquote *:last-child {
+.sn-text blockquote *:nth-last-child(1 of :not([data-lexical-decorator-boundary])) {
   padding-bottom: 0;
 }
 
@@ -154,10 +144,10 @@
   scrollbar-color: var(--sn-border-color) var(--sn-comment-bg);
 }
 /* nested elements don't need extra spacing (override the :where default) */
-.sn-quote > *:first-child {
+.sn-quote > *:nth-child(1 of :not([data-lexical-decorator-boundary])) {
   margin-top: 0;
 }
-.sn-quote > *:last-child {
+.sn-quote > *:nth-last-child(1 of :not([data-lexical-decorator-boundary])) {
   margin-bottom: 0;
 }
 

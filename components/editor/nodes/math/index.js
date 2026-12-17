@@ -45,13 +45,13 @@ export default function MathComponent ({ math, inline, nodeKey }) {
     }
   }, [])
 
-  // clear Lexical selection when editor opens to hide the block cursor
+  // clear the node selection while editing, or Lexical handles keys typed in the input as acting on the node
   useEffect(() => {
-    if (!showMathEditor || !isEditable || inline) return
+    if (!showMathEditor || !isEditable) return
     editor.update(() => {
       $setSelection(null)
     })
-  }, [editor, showMathEditor, isEditable, inline])
+  }, [editor, showMathEditor, isEditable])
 
   // sync local value with prop when editor is closed
   useEffect(() => {

@@ -13,6 +13,7 @@ import { GalleryExtension } from '@/lib/lexical/exts/gallery'
 import { AutoLinkExtension } from '@/lib/lexical/exts/autolink'
 import NextLinkPlugin from './plugins/patch/next-link'
 import { MuteLexicalExtension } from '@/lib/lexical/exts/mute-lexical'
+import { ReadOnlyPasteExtension } from '@/lib/lexical/exts/read-only-paste'
 import theme from '@/lib/lexical/theme'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { withDOM } from '@/lib/lexical/server/dom'
@@ -41,11 +42,9 @@ const initialContentEditable = (editor, html) => {
 function ServerHTMLReader ({ html, innerClassName }) {
   return (
     <div
-      aria-autocomplete='none'
-      aria-readonly='true'
       className={innerClassName}
       contentEditable={false}
-      role='textbox'
+      tabIndex={-1}
       spellCheck
       data-sn-reader='true'
       data-lexical-editor='true'
@@ -102,7 +101,8 @@ function ComposedReader ({ topLevel, state, text, html, readerRef, innerClassNam
         CodeShikiSNExtension,
         AutoLinkExtension,
         GalleryExtension,
-        MuteLexicalExtension
+        MuteLexicalExtension,
+        ReadOnlyPasteExtension
       ],
       theme: {
         ...theme,

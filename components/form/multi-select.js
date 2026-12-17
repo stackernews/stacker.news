@@ -81,13 +81,13 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
             </Combobox.Chips>
             <Combobox.Clear
               aria-label='clear selection'
-              className='flex items-center px-1 max-md:min-w-11 max-md:min-h-11 max-md:justify-center'
+              className='flex items-center px-1 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:hitbox-11'
             >
               <CloseIcon width={icons.clear} height={icons.clear} className='fill-muted' />
             </Combobox.Clear>
             <Combobox.Trigger
               aria-label='open popup'
-              className='flex items-center px-2 max-md:min-w-11 max-md:min-h-11 max-md:justify-center'
+              className='flex items-center px-2 pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:hitbox-11'
             >
               <ArrowDownSFill width={icons.trigger} height={icons.trigger} className='fill-muted' />
             </Combobox.Trigger>

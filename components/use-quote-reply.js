@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { quote as quoteMd } from '@/lib/md'
 import { getMarkdownFromSelection } from '@/lib/lexical/utils/selection'
 
+const isInMenu = el => !!el?.closest?.('[role="menu"], [data-menu-sheet]')
+
 export function useQuoteReply ({ text, readerRef }) {
   const ref = useRef(null)
   const [quote, setQuote] = useState(null)
@@ -9,8 +11,8 @@ export function useQuoteReply ({ text, readerRef }) {
   const to = useRef(null)
 
   const onSelectionChange = useCallback(e => {
-    // firefox and safari drop the page selection when a menu takes focus on open; keep ours for quote reply
-    if (document.activeElement?.closest('[role="menu"]')) return
+    // firefox and safari drop the page selection when a menu or its touch sheet takes focus on open; keep ours for quote reply
+    if (isInMenu(document.activeElement)) return
     clearTimeout(to.current)
     const domSelection = window.getSelection()
     const selectedText = domSelection.isCollapsed ? undefined : domSelection.toString()
@@ -27,8 +29,14 @@ export function useQuoteReply ({ text, readerRef }) {
   }, [ref?.current, setSelection])
 
   useEffect(() => {
+    // on touch, the tap that opens the sheet can drop the selection before the sheet has focus
+    const onFocusIn = e => { if (isInMenu(e.target)) clearTimeout(to.current) }
     document.addEventListener('selectionchange', onSelectionChange)
-    return () => document.removeEventListener('selectionchange', onSelectionChange)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('selectionchange', onSelectionChange)
+      document.removeEventListener('focusin', onFocusIn)
+    }
   }, [onSelectionChange])
 
   const quoteReply = useCallback(({ selectionOnly }) => {

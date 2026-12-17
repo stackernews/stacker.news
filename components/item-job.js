@@ -14,7 +14,7 @@ import { numWithUnits } from '@/lib/format'
 import { PayInInfo, InfoDropdownItem } from './item-info'
 import Boost from './boost-button'
 import ActionDropdown from './action-dropdown'
-import { MenuSeparator } from '@/components/ui/menu'
+import { MenuGroup } from '@/components/ui/menu'
 import DontLikeThisDropdownItem from './dont-link-this'
 import BookmarkDropdownItem from './bookmark'
 import SubscribeDropdownItem from './subscribe'
@@ -106,17 +106,20 @@ export default function ItemJob ({ item, toc, rank, children, ...props }) {
                   <PayInInfo item={item} {...props} />
                 </>)}
             <ActionDropdown>
-              <CopyLinkDropdownItem item={item} />
-              <InfoDropdownItem item={item} />
-              {me && <BookmarkDropdownItem item={item} />}
-              {me && <SubscribeDropdownItem item={item} />}
-              {me && !item.mine &&
-                <DontLikeThisDropdownItem item={item} />}
-              {me && !item.mine &&
-                <>
-                  <MenuSeparator />
-                  <MuteDropdownItem user={item.user} />
-                </>}
+              <MenuGroup>
+                <CopyLinkDropdownItem item={item} />
+                <InfoDropdownItem item={item} />
+              </MenuGroup>
+              <MenuGroup>
+                {me && <BookmarkDropdownItem item={item} />}
+                {me && <SubscribeDropdownItem item={item} />}
+              </MenuGroup>
+              <MenuGroup>
+                {me && !item.mine &&
+                  <DontLikeThisDropdownItem item={item} />}
+                {me && !item.mine &&
+                  <MuteDropdownItem user={item.user} />}
+              </MenuGroup>
             </ActionDropdown>
           </div>
         </div>

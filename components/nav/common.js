@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { NavLink, NavItem, navLinkClasses } from '@/components/ui/nav'
 import Button, { buttonClasses } from '@/components/ui/button'
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from '@/components/ui/menu'
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuGroup } from '@/components/ui/menu'
+import UserImage from '@/components/user-image'
 import styles from '../header.module.css'
 import { useRouter } from 'next/router'
 import BackArrow from '../../svgs/arrow-left-line.svg'
@@ -18,11 +19,12 @@ import { cn } from '@/lib/cn'
 import SnIcon from '@/svgs/sn.svg'
 import { useHasNewNotes } from '../use-has-new-notes'
 import { useWalletIndicator } from '@/wallets/client/hooks'
-import SwitchAccountList, { nextAccount, useAccounts, useIsLurker } from '@/components/account'
+import SwitchAccountList, { AccountMenuItem, nextAccount, useAccounts, useIsLurker, useSwitchAccount } from '@/components/account'
 import { useShowModal } from '@/components/modal'
 import { ObstacleButtons } from '@/components/obstacle'
 import { numWithUnits } from '@/lib/format'
 import { useBranding } from '@/components/territory-branding'
+import ArrowDownIcon from '@/svgs/editor/toolbar/arrow-down.svg'
 
 export function Brand ({ className }) {
   const branding = useBranding()
@@ -111,6 +113,43 @@ export const Indicator = ({ show, top = '0px', right = '0px', variant = 'seconda
   )
 }
 
+export function MeMenuItems ({ me, dropNavKey, showProfile = true }) {
+  const walletIndicator = useWalletIndicator()
+  const profileIndicator = !me.bioId
+  // the first segment of dropNavKey is the top nav key (see useNavKeys)
+  const topKey = dropNavKey?.split('/')[0]
+
+  return (
+    <>
+      {showProfile && (
+        <MenuGroup>
+          <MenuItem
+            href={'/' + me.name}
+            active={me.name === dropNavKey}
+            icon={<UserImage photoId={me.photoId} />}
+          >
+            <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
+          </MenuItem>
+        </MenuGroup>
+      )}
+      <MenuGroup>
+        <MenuItem href={'/' + me.name + '/bookmarks'} active={me.name + '/bookmarks' === dropNavKey}>bookmarks</MenuItem>
+        <MenuItem href='/wallets' active={topKey === 'wallets'}>
+          <Indicator show={walletIndicator} top='2px' right='-10px'>wallets</Indicator>
+        </MenuItem>
+        <MenuItem href='/satistics' active={topKey === 'satistics'}>satistics</MenuItem>
+        <MenuItem href='/invites' active={topKey === 'invites'}>invites</MenuItem>
+      </MenuGroup>
+      <MenuGroup>
+        <MenuItem href='/settings' active={topKey === 'settings'}>settings</MenuItem>
+      </MenuGroup>
+      <MenuGroup>
+        <LogoutDropdownItem />
+      </MenuGroup>
+    </>
+  )
+}
+
 function MeDropdown ({ me, dropNavKey }) {
   const walletIndicator = useWalletIndicator()
 
@@ -122,7 +161,7 @@ function MeDropdown ({ me, dropNavKey }) {
   return (
     <div className='min-w-0'>
       <Menu className={styles.dropdown}>
-        <MenuTrigger className={navLinkClasses({ className: 'max-w-full font-normal px-0' })}>
+        <MenuTrigger className={navLinkClasses({ className: 'h-8 max-w-full font-normal px-0' })}>
           <div className='flex min-w-0 items-center'>
             <span className={navLinkClasses({ active: topKey === me.name, className: 'min-w-0 p-0' })}>
               {/* the dot overhangs the name's corner; me-1 keeps the overhang out of the gap to the sats */}
@@ -134,42 +173,29 @@ function MeDropdown ({ me, dropNavKey }) {
           </div>
         </MenuTrigger>
         <MenuPopup align='end' positionMethod='fixed'>
-          <MenuItem href={'/' + me.name} active={me.name === dropNavKey}>
-            <Indicator show={profileIndicator} top='2px' right='-10px'>profile</Indicator>
-          </MenuItem>
-          <MenuItem href={'/' + me.name + '/bookmarks'} active={me.name + '/bookmarks' === dropNavKey}>bookmarks</MenuItem>
-          <MenuItem href='/wallets' active={topKey === 'wallets'}>
-            <Indicator show={walletIndicator} top='2px' right='-10px'>wallets</Indicator>
-          </MenuItem>
-          <MenuItem href='/satistics' active={topKey === 'satistics'}>satistics</MenuItem>
-          <MenuSeparator />
-          <MenuItem href='/invites' active={topKey === 'invites'}>invites</MenuItem>
-          <MenuSeparator />
-          <div className='flex items-center'>
-            <MenuItem href='/settings' active={topKey === 'settings'}>settings</MenuItem>
-          </div>
-          <MenuSeparator />
-          <LogoutDropdownItem />
+          <MeMenuItems me={me} dropNavKey={dropNavKey} />
         </MenuPopup>
       </Menu>
     </div>
   )
 }
 
-// this is the width of the 'switch account' button if no width is given
-const SWITCH_ACCOUNT_BUTTON_WIDTH = '162px'
-
-function SignUpButton ({ className, width }) {
+function useHandleLogin () {
   const router = useRouter()
-  const handleLogin = useCallback(async pathname => await router.push({
+
+  return useCallback(pathname => router.push({
     pathname,
     query: { callbackUrl: window.location.origin + router.asPath }
   }), [router])
+}
+
+function SignUpButton ({ className }) {
+  const handleLogin = useHandleLogin()
 
   return (
     <Button
       className={cn('items-center ps-2 pe-4 py-0', className)}
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       id='signup'
       onClick={() => handleLogin('/signup')}
     >
@@ -182,23 +208,47 @@ function SignUpButton ({ className, width }) {
   )
 }
 
-function LoginButton ({ className, width }) {
-  const router = useRouter()
-  const handleLogin = useCallback(async pathname => await router.push({
-    pathname,
-    query: { callbackUrl: window.location.origin + router.asPath }
-  }), [router])
+function LoginButton ({ className }) {
+  const handleLogin = useHandleLogin()
 
   return (
     <Button
       className={cn('items-center px-4 py-1', className)}
       id='login'
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       variant='outline-grey-darkmode'
       onClick={() => handleLogin('/login')}
     >
       login
     </Button>
+  )
+}
+
+function LoginMenu ({ accounts, className }) {
+  const handleLogin = useHandleLogin()
+  const switchAccount = useSwitchAccount()
+
+  return (
+    <Menu sheetTitle='select account'>
+      <MenuTrigger
+        id='login'
+        className={buttonClasses({ variant: 'outline-grey-darkmode', className: cn('items-center', className) })}
+        style={{ borderWidth: '2px' }}
+      >
+        login
+        <ArrowDownIcon width={12} height={12} className='ms-1 -me-1' />
+      </MenuTrigger>
+      <MenuPopup align='end' positionMethod='fixed'>
+        <MenuGroup>
+          {accounts.map(account => (
+            <AccountMenuItem key={account.id} account={account} onClick={() => switchAccount(account)} />
+          ))}
+        </MenuGroup>
+        <MenuGroup>
+          <MenuItem onClick={() => handleLogin('/login')}>add account</MenuItem>
+        </MenuGroup>
+      </MenuPopup>
+    </Menu>
   )
 }
 
@@ -238,38 +288,29 @@ function LogoutObstacle ({ onClose }) {
   )
 }
 
-export function LogoutDropdownItem ({ handleClose, className }) {
+export function LogoutDropdownItem () {
   const showModal = useShowModal()
 
   return (
     <>
-      <MenuItem
-        className={className} onClick={() => {
-          handleClose?.()
-          showModal(onClose => <SwitchAccountList onClose={onClose} />)
-        }}
-      >switch account
+      <MenuItem onClick={() => showModal(onClose => <SwitchAccountList onClose={onClose} />)}>
+        switch account
       </MenuItem>
-      <MenuItem
-        className={className}
-        onClick={async () => {
-          handleClose?.()
-          showModal(onClose => <LogoutObstacle onClose={onClose} />)
-        }}
-      >logout
+      <MenuItem onClick={() => showModal(onClose => <LogoutObstacle onClose={onClose} />)}>
+        logout
       </MenuItem>
     </>
   )
 }
 
-function SwitchAccountButton ({ handleClose, className, width }) {
+function SwitchAccountButton ({ handleClose }) {
   const showModal = useShowModal()
 
   return (
     <Button
-      className={cn('items-center px-4 py-1', className)}
+      className='items-center px-4 py-1'
       variant='outline-grey-darkmode'
-      style={{ borderWidth: '2px', width: width || SWITCH_ACCOUNT_BUTTON_WIDTH }}
+      style={{ borderWidth: '2px' }}
       onClick={() => {
         // login buttons rendered in the drawer aren't wrapped inside <Menu>
         // so we manually close the drawer in that case by passing down handleClose here
@@ -282,23 +323,15 @@ function SwitchAccountButton ({ handleClose, className, width }) {
   )
 }
 
-export function LoginButtons ({ handleClose, className }) {
+export function LoginButtons ({ handleClose }) {
   const accounts = useAccounts()
 
   return (
-    <>
-      <MenuItem className={cn('py-1', className)}>
-        <LoginButton />
-      </MenuItem>
-      <MenuItem className={cn('py-1', className)}>
-        <SignUpButton className='py-1' />
-      </MenuItem>
-      {accounts.length > 0 && (
-        <MenuItem className={cn('py-1', className)}>
-          <SwitchAccountButton handleClose={handleClose} />
-        </MenuItem>
-      )}
-    </>
+    <div className='flex flex-col w-fit gap-2 py-1'>
+      <LoginButton />
+      <SignUpButton className='py-1' />
+      {accounts.length > 0 && <SwitchAccountButton handleClose={handleClose} />}
+    </div>
   )
 }
 
@@ -348,16 +381,17 @@ export function RightCorner ({ dropNavKey }) {
       {me
         ? (
           <>
-            <NavNotifications className='shrink-0 px-0' />
+            <NavNotifications className='inline-flex h-8 shrink-0 items-center px-0' />
             <MeDropdown me={me} dropNavKey={dropNavKey} />
             <NavWalletSummary className='inline-flex shrink-0 items-center' />
           </>
           )
         : (
           <>
-            <LoginButton width='auto' className={compactButtonClasses} />
-            <SignUpButton width='auto' className={cn(compactButtonClasses, 'ps-3 pe-3')} />
-            {accounts.length > 0 && <SwitchAccountButton width='auto' className={compactButtonClasses} />}
+            {accounts.length > 0
+              ? <LoginMenu accounts={accounts} className={compactButtonClasses} />
+              : <LoginButton className={compactButtonClasses} />}
+            <SignUpButton className={cn(compactButtonClasses, 'ps-3 pe-3')} />
           </>
           )}
     </div>

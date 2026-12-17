@@ -139,6 +139,7 @@ export const USER_SUGGESTIONS = gql`
   query userSuggestions($q: String!, $limit: Limit) {
     userSuggestions(q: $q, limit: $limit) {
       name
+      photoId
     }
   }`
 

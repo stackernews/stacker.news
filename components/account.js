@@ -1,13 +1,16 @@
+import { useCallback } from 'react'
 import { useRouter } from 'next/router'
 import { USER_ID } from '@/lib/constants'
 import { USER } from '@/fragments/users'
 import { useQuery } from '@apollo/client/react'
 import { UserListRow } from '@/components/user-list'
 import useCookie from '@/components/use-cookie'
+import { MenuItem } from '@/components/ui/menu'
 import Link from 'next/link'
 import AddIcon from '@/svgs/add-fill.svg'
 import { cookieOptions, MULTI_AUTH_ANON, MULTI_AUTH_LIST, MULTI_AUTH_POINTER } from '@/lib/auth'
 import { useBranding } from '@/components/territory-branding'
+import UserImage from '@/components/user-image'
 
 const b64Decode = str => Buffer.from(str, 'base64').toString('utf-8')
 
@@ -57,33 +60,19 @@ export default function SwitchAccountList () {
 }
 
 const AccountListRow = ({ account, selected, ...props }) => {
-  const router = useRouter()
-  const [, setPointerCookie] = useCookie(MULTI_AUTH_POINTER)
+  const user = useAccountProfile(account)
+  const switchAccount = useSwitchAccount()
 
-  // fetch updated names and photo ids since they might have changed since we were issued the JWTs
-  const { data, error } = useQuery(USER, { variables: { id: account.id } })
-  if (error) console.error(`query for user ${account.id} failed:`, error)
-
-  const name = data?.user?.name || account.name
-  const photoId = data?.user?.photoId || account.photoId
-
-  const onClick = async (e) => {
+  const onClick = (e) => {
     // prevent navigation
     e.preventDefault()
-
-    // update pointer cookie
-    const options = cookieOptions({ httpOnly: false })
-    const anon = account.id === USER_ID.anon
-    setPointerCookie(anon ? MULTI_AUTH_ANON : account.id, options)
-
-    // reload whatever page we're on to avoid any bugs due to missing authorization etc.
-    router.reload()
+    switchAccount(account)
   }
 
   return (
     <div className='flex flex-row'>
       <UserListRow
-        user={{ ...account, photoId, name }}
+        user={user}
         className='flex items-center me-2'
         selected={selected}
         {...props}
@@ -91,6 +80,41 @@ const AccountListRow = ({ account, selected, ...props }) => {
       />
     </div>
   )
+}
+
+export function AccountMenuItem ({ account, ...props }) {
+  const { name, photoId } = useAccountProfile(account)
+
+  return (
+    <MenuItem icon={<UserImage photoId={photoId} />} {...props}>
+      @{name}
+    </MenuItem>
+  )
+}
+
+export function useSwitchAccount () {
+  const router = useRouter()
+  const [, setPointerCookie] = useCookie(MULTI_AUTH_POINTER)
+
+  return useCallback(account => {
+    const anon = account.id === USER_ID.anon
+    setPointerCookie(anon ? MULTI_AUTH_ANON : account.id, cookieOptions({ httpOnly: false }))
+
+    // reload whatever page we're on to avoid any bugs due to missing authorization etc.
+    router.reload()
+  }, [router, setPointerCookie])
+}
+
+// names and photos can change after the JWTs were issued
+function useAccountProfile (account) {
+  const { data, error } = useQuery(USER, { variables: { id: account.id } })
+  if (error) console.error(`query for user ${account.id} failed:`, error)
+
+  return {
+    ...account,
+    name: data?.user?.name || account.name,
+    photoId: data?.user?.photoId || account.photoId
+  }
 }
 
 export const useIsLurker = () => {

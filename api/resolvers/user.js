@@ -215,11 +215,11 @@ export default {
       let users = []
       if (q) {
         users = await models.$queryRaw`
-          SELECT name
+          SELECT name, "photoId"
           FROM search_users_by_name(${q}::text, ${DEFAULT_NAME_SIMILARITY}::real, ${Number(limit)}::integer)`
       } else {
         users = await models.$queryRaw`
-          SELECT name
+          SELECT users.name, users."photoId"
           FROM "AggPayOut"
           JOIN users on users.id = "AggPayOut"."userId"
           WHERE NOT users."hideFromTopUsers"

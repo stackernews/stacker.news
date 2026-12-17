@@ -3,10 +3,10 @@ import TwitterIcon from '@/svgs/twitter-fill.svg'
 import LightningIcon from '@/svgs/bolt.svg'
 import NostrIcon from '@/svgs/nostr.svg'
 import Button, { buttonClasses } from '@/components/ui/button'
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuItemText } from '@/components/ui/menu'
+import { Menu, MenuTrigger, MenuPopup } from '@/components/ui/menu'
 import useCookie from './use-cookie'
 import { cookieOptions, MULTI_AUTH_POINTER } from '@/lib/auth'
-import { useAccounts } from './account'
+import { useAccounts, AccountMenuItem } from './account'
 import SNIcon from '@/svgs/sn.svg'
 import ArrowDownIcon from '@/svgs/editor/toolbar/arrow-down.svg'
 import { cn } from '@/lib/cn'
@@ -70,25 +70,18 @@ export function LoginWithNymButton ({ className, callbackUrl, disabled }) {
         <span className='truncate min-w-0'>{title}</span>
       </Button>
       {(accounts.length > 1 || !account) && (
-        <Menu className='flex shrink-0'>
-          <MenuTrigger
-            title='select account'
-            className={buttonClasses({ variant: 'success', className: 'rounded-s-none w-10 px-0' })}
-          >
+        <Menu sheetTitle='select account' className='flex shrink-0'>
+          <MenuTrigger title='select account' className={buttonClasses({ variant: 'success', className: 'rounded-s-none w-10 px-0' })}>
             <ArrowDownIcon width={16} height={16} />
           </MenuTrigger>
-          <MenuPopup align='end' className='w-40 p-2'>
+          <MenuPopup align='end'>
             {accounts.map(account => (
-              <MenuItem
+              <AccountMenuItem
                 key={account.id}
-                onClick={() => {
-                  setPointerCookie(account.id, cookieOptions({ httpOnly: false }))
-                }}
-                variant='compact'
+                account={account}
                 active={Number(account.id) === Number(pointerCookie)}
-              >
-                <MenuItemText>{account.name}</MenuItemText>
-              </MenuItem>
+                onClick={() => setPointerCookie(account.id, cookieOptions({ httpOnly: false }))}
+              />
             ))}
           </MenuPopup>
         </Menu>

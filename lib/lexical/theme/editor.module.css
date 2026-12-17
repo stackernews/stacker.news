@@ -170,27 +170,6 @@
   height: 20px;
 }
 
-/* toolbar dropdown items */
-.dropdownExtraItemLabel {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
-.dropdownExtraItemLabel svg {
-  width: 16px;
-  height: 16px;
-  margin-top: 3px;
-  margin-right: 0.25rem;
-}
-
-.dropdownExtraItemShortcut {
-  color: var(--sn-grey);
-  font-size: 12px;
-  font-weight: 400;
-  opacity: 0.5;
-}
-
 .modeTab {
   --tab-border-color: var(--sn-border-color);
   --tab-bg: var(--sn-input-bg);
@@ -245,27 +224,6 @@
 .suggestionsMenu {
   position: absolute;
   z-index: var(--sn-z-dropdown);
-}
-
-.separator {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  color: var(--sn-grey);
-  padding-left: 0.25rem;
-  padding-right: 0.25rem;
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.separator::after {
-  content: '';
-  flex: 1;
-  border-bottom: 2px solid var(--sn-grey);
-}
-
-.separator:not(:empty)::after {
-  margin-left: .25em;
 }
 
 }

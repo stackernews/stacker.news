@@ -28,12 +28,13 @@ export function DownZap ({ item, ...props }) {
   )
 }
 
-function DownZapper ({ item, As, children }) {
+function DownZapper ({ item, As, children, ...props }) {
   const toaster = useToast()
   const showModal = useShowModal()
 
   return (
     <As
+      {...props}
       onClick={async () => {
         try {
           showModal(onClose =>
@@ -65,8 +66,9 @@ export default function DontLikeThisDropdownItem ({ item }) {
     <DownZapper
       As={MenuItem}
       item={item}
+      tone='danger'
     >
-      <span className='text-danger'>downzap</span>
+      downzap
     </DownZapper>
   )
 }

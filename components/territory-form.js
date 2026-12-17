@@ -1,11 +1,11 @@
-import AccordianItem from './accordian-item'
-import { Col, InputGroup, Row, Form as BootstrapForm, Badge } from 'react-bootstrap'
-import { Checkbox, CheckboxGroup, Form, Input, SNInput, Range } from './form'
+import AccordionItem from './accordion-item'
+import Badge from '@/components/ui/badge'
+import { Checkbox, CheckboxGroup, Form, Input, InputAddon, SNInput, Range, RadioGroup, Radio, labelClasses } from './form'
 import { useFormikContext } from 'formik'
 import FeeButton, { FeeButtonProvider } from './fee-button'
 import { gql } from '@apollo/client'
 import { useApolloClient, useLazyQuery } from '@apollo/client/react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import { MAX_TERRITORY_DESC_LENGTH, POST_TYPES, DOMAIN_BETA_IDS, TERRITORY_BILLING_OPTIONS, TERRITORY_PERIOD_COST } from '@/lib/constants'
 import { territorySchema } from '@/lib/validate'
@@ -22,13 +22,21 @@ import LinkExternal from '@/svgs/link-external.svg'
 import { isAbortError } from '@/lib/error'
 
 function SatFilterRanges () {
-  const { values } = useFormikContext()
+  const { values, setFieldValue } = useFormikContext()
   const baseCost = values.baseCost || 1
+
+  // a filter still at the post cost (its default) follows the cost down as well as up;
+  // one set above the cost stays put, and Range clamps it into the new min/max
+  const prevBaseCost = useRef(baseCost)
+  useEffect(() => {
+    if (values.postsSatsFilter === prevBaseCost.current) setFieldValue('postsSatsFilter', baseCost)
+    prevBaseCost.current = baseCost
+  }, [baseCost])
 
   return (
     <Range
       label={
-        <div className='d-flex align-items-center'>posts sat filter
+        <div className='flex items-center'>posts sat filter
           <Info>
             <ul>
               <li>minimum net investment (cost + zaps + boost - downzaps) for posts to appear in lit/top</li>
@@ -39,7 +47,7 @@ function SatFilterRanges () {
       }
       name='postsSatsFilter'
       min={baseCost}
-      max={1000}
+      max={Math.max(1000, 2 * baseCost)}
       suffix=' sats'
     />
   )
@@ -136,7 +144,7 @@ export default function TerritoryForm ({ sub }) {
         }}
         schema={schema}
         onSubmit={onSubmit}
-        className='mb-5'
+        className='mb-12'
         storageKeyPrefix={sub ? undefined : 'territory'}
       >
         <Input
@@ -146,10 +154,10 @@ export default function TerritoryForm ({ sub }) {
           autoFocus
           clear
           maxLength={32}
-          prepend={<InputGroup.Text className='text-monospace'>~</InputGroup.Text>}
+          prepend={<InputAddon className='font-mono'>~</InputAddon>}
           onChange={onNameChange}
           warn={archived && (
-            <div className='d-flex align-items-center'>this territory is archived
+            <div className='flex items-center'>this territory is archived
               <Info>
                 <ul>
                   <li>This territory got archived because the previous founder did not pay for the upkeep</li>
@@ -172,11 +180,11 @@ export default function TerritoryForm ({ sub }) {
           name='baseCost'
           type='number'
           required
-          append={<InputGroup.Text className='text-monospace'>sats</InputGroup.Text>}
+          append={<InputAddon className='font-mono'>sats</InputAddon>}
         />
         <CheckboxGroup label='post types' name='postTypes'>
-          <Row>
-            <Col xs={4} sm='auto'>
+          <div className='grid grid-cols-3 sm:flex sm:flex-wrap sm:gap-x-8'>
+            <div>
               <Checkbox
                 inline
                 label='links'
@@ -185,8 +193,8 @@ export default function TerritoryForm ({ sub }) {
                 id='links-checkbox'
                 groupClassName='ms-1 mb-0'
               />
-            </Col>
-            <Col xs={4} sm='auto'>
+            </div>
+            <div>
               <Checkbox
                 inline
                 label='discussions'
@@ -195,8 +203,8 @@ export default function TerritoryForm ({ sub }) {
                 id='discussions-checkbox'
                 groupClassName='ms-1 mb-0'
               />
-            </Col>
-            <Col xs={4} sm='auto'>
+            </div>
+            <div>
               <Checkbox
                 inline
                 label='bounties'
@@ -205,8 +213,8 @@ export default function TerritoryForm ({ sub }) {
                 id='bounties-checkbox'
                 groupClassName='ms-1 mb-0'
               />
-            </Col>
-            <Col xs={4} sm='auto'>
+            </div>
+            <div>
               <Checkbox
                 inline
                 label='polls'
@@ -215,14 +223,14 @@ export default function TerritoryForm ({ sub }) {
                 id='polls-checkbox'
                 groupClassName='ms-1 mb-0'
               />
-            </Col>
-          </Row>
+            </div>
+          </div>
         </CheckboxGroup>
         {sub?.billingType !== 'ONCE' &&
           <>
-            <CheckboxGroup
+            <RadioGroup
               label={
-                <span className='d-flex align-items-center'>billing
+                <span className='flex items-center'>billing
                   {sub && sub.billingType !== 'ONCE' &&
                     <Info>
                       You will be credited what you paid for your current billing period when you change your billing period to a longer duration.
@@ -230,37 +238,29 @@ export default function TerritoryForm ({ sub }) {
                     </Info>}
                 </span>
               }
-              name='billing'
+              name='billingType'
               groupClassName={billing !== 'once' ? 'mb-0' : ''}
+              onChange={(v) => setBilling(v.toLowerCase())}
             >
-              <Checkbox
-                type='radio'
+              <Radio
                 label={`${abbrNum(TERRITORY_PERIOD_COST('MONTHLY'))} sats/month`}
                 value='MONTHLY'
-                name='billingType'
                 id='monthly-checkbox'
-                handleChange={checked => checked && setBilling('monthly')}
                 groupClassName='ms-1 mb-0'
               />
-              <Checkbox
-                type='radio'
+              <Radio
                 label={`${abbrNum(TERRITORY_PERIOD_COST('YEARLY'))} sats/year`}
                 value='YEARLY'
-                name='billingType'
                 id='yearly-checkbox'
-                handleChange={checked => checked && setBilling('yearly')}
                 groupClassName='ms-1 mb-0'
               />
-              <Checkbox
-                type='radio'
+              <Radio
                 label={`${abbrNum(TERRITORY_PERIOD_COST('ONCE'))} sats once`}
                 value='ONCE'
-                name='billingType'
                 id='once-checkbox'
-                handleChange={checked => checked && setBilling('once')}
                 groupClassName='ms-1 mb-0'
               />
-            </CheckboxGroup>
+            </RadioGroup>
             {billing !== 'once' &&
               <Checkbox
                 label='auto-renew'
@@ -268,7 +268,8 @@ export default function TerritoryForm ({ sub }) {
                 groupClassName='ms-1 mt-2'
               />}
           </>}
-        <AccordianItem
+        <AccordionItem
+          keepMounted // keeps the sat filter in sync while collapsed
           header={<div style={{ fontWeight: 'bold', fontSize: '92%' }}>options</div>}
           body={
             <>
@@ -277,18 +278,18 @@ export default function TerritoryForm ({ sub }) {
                 name='replyCost'
                 type='number'
                 required
-                append={<InputGroup.Text className='text-monospace'>sats</InputGroup.Text>}
+                append={<InputAddon className='font-mono'>sats</InputAddon>}
               />
               <SatFilterRanges />
-              <BootstrapForm.Label>nsfw</BootstrapForm.Label>
+              <div className={labelClasses()}>nsfw</div>
               <Checkbox
                 inline
                 label={
-                  <div className='d-flex align-items-center'>mark as nsfw
+                  <div className='flex items-center'>mark as nsfw
                     <Info>
                       <ol>
                         <li>Let stackers know that your territory may contain explicit content</li>
-                        <li>Your territory will get a <Badge bg='secondary'>nsfw</Badge> badge</li>
+                        <li>Your territory will get a <Badge variant='secondary'>nsfw</Badge> badge</li>
                       </ol>
                     </Info>
                   </div>
@@ -300,7 +301,7 @@ export default function TerritoryForm ({ sub }) {
 
 }
         />
-        <div className='mt-3 d-flex justify-content-end'>
+        <div className='mt-4 flex justify-end'>
           <FeeButton
             text={sub ? 'save' : 'found it'}
             variant='secondary'
@@ -311,7 +312,7 @@ export default function TerritoryForm ({ sub }) {
       {DOMAIN_BETA_IDS.includes(Number(me?.id)) &&
         <>
           {sub && !branding && <TerritoryBranding sub={sub} />}
-          {sub && branding && <Link className='text-muted w-100' href={`${process.env.NEXT_PUBLIC_URL}/~${sub.name}/edit`}>domain and branding settings on stacker.news <LinkExternal width={16} height={16} /></Link>}
+          {sub && branding && <Link className='text-muted w-full' href={`${process.env.NEXT_PUBLIC_URL}/~${sub.name}/edit`}>domain and branding settings on stacker.news <LinkExternal width={16} height={16} /></Link>}
         </>}
     </FeeButtonProvider>
   )

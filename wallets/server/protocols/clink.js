@@ -1,7 +1,8 @@
 import { WALLET_CREATE_INVOICE_TIMEOUT_MS } from '@/lib/constants'
 import { msatsToSats } from '@/lib/format'
 import { truncateToCharLength } from '@/lib/validate'
-import { decodeBech32, generateSecretKey, SendNofferRequest, SimplePool } from '@shocknet/clink-sdk'
+import { generateSecretKey, SendNofferRequest, SimplePool } from '@shocknet/clink-sdk'
+import { clinkDecodeBech32 as decodeBech32 } from '@/wallets/lib/patches/clink-bech32'
 import { raceAbort } from '@/lib/time'
 
 export const name = 'CLINK'

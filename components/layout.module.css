@@ -1,3 +1,5 @@
+@layer components {
+
 .page {
     width: 100%;
     display: flex;
@@ -29,4 +31,55 @@
 
 .content form {
     width: 100%;
+}
+
+.columns {
+    timeline-scope: --page-footer;
+}
+
+.sidebarColumn {
+    anchor-name: --page-sidebar;
+}
+
+.footer {
+    anchor-name: --page-footer;
+    view-timeline: --page-footer block;
+    /* the timeline sees the footer 2rem early, so the sidebar shrinks in time to stay 2rem above it */
+    view-timeline-inset: 0 -2rem;
+}
+
+.sidebar {
+    --sidebar-top: calc(var(--sn-header-height) + 1px);
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sn-border-color) transparent;
+    /* Match the main column's 2rem bottom spacing. */
+    max-height: calc(100dvh - var(--sidebar-top) - 2rem);
+}
+
+/* Older browsers keep the sidebar in normal flow. */
+@supports (height: anchor-size(height)) {
+    .sidebar {
+        position: fixed;
+        position-anchor: --page-sidebar;
+        top: var(--sidebar-top);
+        left: anchor(left);
+        width: anchor-size(width);
+        max-height: calc(100dvh - var(--sidebar-top) - 2rem - anchor-size(--page-footer height, 0px));
+    }
+
+    /* Reserve space only as the footer enters the viewport. */
+    @supports (animation-range: entry 0px entry 100px) {
+        .sidebar {
+            animation: sidebarHeight linear both;
+            animation-timeline: --page-footer;
+            animation-range: entry 0px entry calc(100dvh - var(--sidebar-top));
+        }
+    }
+}
+
+@keyframes sidebarHeight {
+    from { max-height: calc(100dvh - var(--sidebar-top)); }
+    to { max-height: 0px; }
+}
 }

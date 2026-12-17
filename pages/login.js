@@ -1,4 +1,3 @@
-import { getProviders } from 'next-auth/react'
 import { getServerSession } from 'next-auth/next'
 import { getAuthOptions } from './api/auth/[...nextauth]'
 import Link from 'next/link'
@@ -6,7 +5,7 @@ import { StaticLayout } from '@/components/layout'
 import Login from '@/components/login'
 import { isExternal } from '@/lib/url'
 import { formatHost, parseSafeHost } from '@/lib/safe-url'
-import { MULTI_AUTH_ANON, MULTI_AUTH_POINTER } from '@/lib/auth'
+import { getPublicProviders, MULTI_AUTH_ANON, MULTI_AUTH_POINTER } from '@/lib/auth'
 import { getDomainBranding } from '@/lib/domains'
 
 export async function getServerSideProps ({ req, res, query: { callbackUrl, multiAuth = false, domain = null, error = null } }) {
@@ -19,7 +18,8 @@ export async function getServerSideProps ({ req, res, query: { callbackUrl, mult
     ? { subName: branding.subName, title: branding.title }
     : null
 
-  let session = await getServerSession(req, res, getAuthOptions(req))
+  const authOptions = getAuthOptions(req)
+  let session = await getServerSession(req, res, authOptions)
 
   // required to prevent infinite redirect loops if we switch to anon
   // but are on a page that would redirect us to /signup.
@@ -59,7 +59,7 @@ export async function getServerSideProps ({ req, res, query: { callbackUrl, mult
     }
   }
 
-  const providers = await getProviders()
+  const providers = getPublicProviders(authOptions.providers)
 
   return {
     props: {
@@ -77,17 +77,17 @@ function LoginFooter ({ callbackUrl, domain }) {
   const query = { ...(domain && { domain }), callbackUrl }
 
   return (
-    <small className='fw-bold text-muted pt-4'>New to town? <Link href={{ pathname: '/signup', query }}>sign up</Link></small>
+    <small className='font-bold text-muted pt-6'>New to town? <Link href={{ pathname: '/signup', query }}>sign up</Link></small>
   )
 }
 
 function LoginHeader ({ domainData }) {
   return (
     <>
-      <h3 className='w-100 pb-2'>
+      <h3 className='w-full pb-2'>
         Log in {domainData && ` to ${domainData.title}`}
       </h3>
-      <div className='fw-bold text-muted w-100 text-start pb-4 line-height-md'>Nothing wrestles up a smile like a familiar face.</div>
+      <div className='font-bold text-muted w-full text-start pb-6 leading-normal'>Nothing wrestles up a smile like a familiar face.</div>
     </>
   )
 }
@@ -95,10 +95,10 @@ function LoginHeader ({ domainData }) {
 function MultiAuthHeader () {
   return (
     <>
-      <h3 className='w-100 pb-2'>
+      <h3 className='w-full pb-2'>
         Switch to existing account
       </h3>
-      <div className='text-muted w-100 text-start pb-4 line-height-md'>Hint: go back and switch to @anon to sign up with a new account.</div>
+      <div className='text-muted w-full text-start pb-6 leading-normal'>Hint: go back and switch to @anon to sign up with a new account.</div>
     </>
   )
 }

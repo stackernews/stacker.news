@@ -23,9 +23,9 @@ export default function Related ({ ssrData }) {
   const { item } = data || ssrData
 
   return (
-    <Layout>
+    <Layout sub={item.subNames?.[0]} twoColumns>
       <Item item={item} />
-      <div className='fw-bold mt-2'>related</div>
+      <div className='font-bold mt-2'>related</div>
       <Items
         ssrData={ssrData}
         query={RELATED_ITEMS}

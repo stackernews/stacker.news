@@ -1,4 +1,4 @@
-import Alert from 'react-bootstrap/Alert'
+import { Alert } from '@/components/ui/alert'
 import YouTube from '@/svgs/youtube-line.svg'
 import { useEffect, useState } from 'react'
 import { gql } from '@apollo/client'
@@ -13,7 +13,7 @@ export default function Snl ({ ignorePreference }) {
 
   useEffect(() => {
     const dismissed = window.localStorage.getItem('snl')
-    if (!ignorePreference && dismissed && dismissed > new Date(dismissed) < datePivot(new Date(), { days: -6 })) {
+    if (!ignorePreference && dismissed && new Date(dismissed) > datePivot(new Date(), { days: -6 })) {
       return
     }
 
@@ -23,9 +23,9 @@ export default function Snl ({ ignorePreference }) {
   if (!show) return null
 
   return (
-    <div className='d-flex'>
+    <div className='flex'>
       <Alert
-        variant='info' className='fw-bold mb-3 d-flex flex-shrink align-items-center'
+        variant='info' className='font-bold mb-4 flex items-center'
         onClose={() => {
           setShow(undefined)
           window.localStorage.setItem('snl', new Date())

@@ -1,20 +1,17 @@
 import styles from './text.module.css'
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react'
-import reactStringReplace from 'react-string-replace'
-import { Button } from 'react-bootstrap'
+import SearchHighlight from './search-highlight'
+import Button from '@/components/ui/button'
 import { useRouter } from 'next/router'
 import classNames from 'classnames'
 import { CarouselProvider, useCarousel } from './carousel'
 import { SNReader } from './editor'
+import { snTextClasses } from '@/lib/lexical/theme'
 
 export function SearchText ({ text }) {
   return (
     <div className={styles.text}>
-      <p className={styles.p}>
-        {reactStringReplace(text, /\*\*\*([^*]+)\*\*\*/g, (match, i) => {
-          return <mark key={`strong-${match}-${i}`}>{match}</mark>
-        })}
-      </p>
+      <p className={styles.p}><SearchHighlight text={text} /></p>
     </div>
   )
 }
@@ -82,7 +79,7 @@ export function useOverflow ({ containerRef }) {
       return (
         <Button
           variant='link'
-          className='sn-text__show-full p-0 fw-bold text-muted'
+          className='sn-text__show-full p-0 font-bold text-muted'
           aria-expanded='false'
           onClick={showOverflow}
         >
@@ -124,8 +121,7 @@ export function TextBody ({ topLevel, children, className, innerClassName, state
 
   const textClassNames = useMemo(() => {
     return classNames(
-      'sn-text',
-      topLevel && 'topLevel',
+      snTextClasses({ topLevel }),
       show ? 'sn-text--uncontained' : overflowing && 'sn-text--contained',
       className
     )

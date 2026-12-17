@@ -1,5 +1,6 @@
-import { Nav, Navbar } from 'react-bootstrap'
-import { Brand, NavNotifications, PostItem, SearchItem } from '../common'
+import { Navbar, NavLink } from '@/components/ui/nav'
+import { Brand, NavNotifications, PostItem } from '../common'
+import WalletIcon from '@/svgs/wallet-fill.svg'
 import { useMe } from '../../me'
 import styles from './footer.module.css'
 import classNames from 'classnames'
@@ -33,34 +34,27 @@ export default function BottomBar ({ sub }) {
   const router = useRouter()
   const { me } = useMe()
   const isKeyboardOpen = useDetectKeyboardOpen(200, false)
-  const path = router.asPath.split('?')[0]
   const prefix = usePrefix(sub)
-  const { topNavKey, dropNavKey } = useNavKeys(path, sub)
+  const { dropNavKey } = useNavKeys(router.asPath)
 
   if (isKeyboardOpen) {
     return null
   }
 
-  const props = {
-    prefix,
-    path,
-    topNavKey,
-    dropNavKey,
-    sub
-  }
-
   return (
-    <nav className='d-block d-md-none'>
+    <nav data-sn-navigation className='block md:hidden'>
       <div style={{ marginBottom: '53px' }} className={styles.footerPadding} />
       <div className={classNames(styles.footer, styles.footerPadding)}>
-        <Navbar className='container px-0'>
-          <Nav className={styles.footerNav}>
+        <Navbar className='w-full px-safe'>
+          <div className={styles.footerNav}>
             <Brand />
-            <SearchItem {...props} />
-            <PostItem {...props} className='btn-sm' />
+            <NavLink href='/wallets' eventKey='wallets' aria-label='wallets'>
+              <WalletIcon width={22} height={28} aria-hidden />
+            </NavLink>
+            <PostItem prefix={prefix} size='sm' />
             <NavNotifications />
-            <Offcanvas me={me} {...props} />
-          </Nav>
+            <Offcanvas me={me} dropNavKey={dropNavKey} />
+          </div>
         </Navbar>
       </div>
     </nav>

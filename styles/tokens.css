@@ -1,0 +1,147 @@
+/* SN design tokens. territory branding overrides the brand tokens at runtime,
+   see lib/domains/custom-css.js */
+
+/* cold grey theme */
+:root {
+  --sn-neutral-25: #fcfcfe;
+  --sn-neutral-50: #f5f5fa;
+  --sn-neutral-100: #ededf2;
+  --sn-neutral-200: #dddde3;
+  --sn-neutral-300: #bbbbc4;
+  --sn-neutral-400: #91919c;
+  --sn-neutral-500: #7a7a85;
+  --sn-neutral-600: #67676f;
+  --sn-neutral-700: #4e4e56;
+  --sn-neutral-800: #35353b;
+  --sn-neutral-900: #1e1e24;
+  --sn-neutral-925: #18181b;
+  --sn-neutral-950: #121214;
+}
+
+:root, [data-theme=light] {
+  /* runtime-overridable brand */
+  --sn-primary: #FADA5E;
+  --sn-secondary: #F6911D;
+  /* text on brand, YIQ-computed per territory */
+  --sn-primary-text: #000;
+  --sn-secondary-text: #fff;
+
+  /* fixed palette, static across themes and not territory-overridable */
+  --sn-danger: #c03221;
+  --sn-warning: #F6911D;
+  --sn-info: #007cbe;
+  --sn-success: #5c8001;
+  --sn-boost: #8c25f4;
+  --sn-nostr: #8d45dd;
+  --sn-twitter: #1da1f2;
+
+  /* neutral body tier for secondary text and surfaces, unrelated to the --sn-secondary brand orange */
+  --sn-body-bg: var(--sn-neutral-25);
+  --sn-body-color: var(--sn-neutral-900);
+  --sn-border-color-subtle: var(--sn-neutral-200);
+  --sn-border-color-translucent: color-mix(in srgb, var(--sn-neutral-900) 15%, transparent);
+  --sn-body-secondary-bg: var(--sn-neutral-100);
+  --sn-body-secondary-color: var(--sn-neutral-700);
+
+  /* font stacks */
+  --sn-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --sn-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* static grays, the same in both themes */
+  --sn-light: #f8f9fa;
+  --sn-dark: #212529;
+  --sn-grey-medium: #d2d2d2;
+
+  /* one-offs with live consumers */
+  --sn-code-color: #d63384;
+  --sn-muted: var(--sn-grey);
+
+  /* component theme values */
+  --sn-grey-darkmode: var(--sn-neutral-600);
+  --sn-nav-link: var(--sn-neutral-600);
+  --sn-nav-link-focus: var(--sn-neutral-700);
+  --sn-nav-link-active: var(--sn-neutral-900);
+  --sn-border-color: var(--sn-neutral-400);
+  --sn-input-bg: #ffffff;
+  --sn-input-disabled-bg: var(--sn-neutral-100);
+  --sn-dropdown-item-color: var(--sn-neutral-700);
+  --sn-dropdown-item-color-hover: var(--sn-neutral-900);
+  --sn-comment-bg: rgba(0, 0, 0, 0.03);
+  /* nested comments alternate between these two, see components/comment.module.css */
+  --sn-comment-ground-a: var(--sn-neutral-50);
+  --sn-comment-ground-b: var(--sn-neutral-100);
+  --sn-force-comment-bg: var(--sn-neutral-50);
+  --sn-click-to-context-color: color-mix(in srgb, var(--sn-neutral-900) 10%, transparent);
+  --sn-brand-color: var(--sn-neutral-900);
+  --sn-grey: var(--sn-neutral-600);
+  --sn-icon-idle: var(--sn-neutral-400);
+  --sn-link: #006fa8;
+  --sn-toolbar-active: color-mix(in srgb, var(--sn-neutral-900) 10%, transparent);
+  --sn-toolbar-hover: color-mix(in srgb, var(--sn-neutral-900) 20%, transparent);
+  --sn-tile-bg: color-mix(in srgb, var(--sn-neutral-900) 5%, transparent);
+  --sn-mark-bg: hsl(48, 100%, 88%);
+  --sn-quote-bar: var(--sn-neutral-300);
+  --sn-link-hover: #004a72;
+  --sn-link-visited: #4d6c84;
+  --sn-note-reply: color-mix(in srgb, var(--sn-neutral-900) 5%, transparent);
+  --sn-note-fresh: rgba(0, 124, 190, 0.5);
+
+  /* focus ring shared by form controls and dismiss buttons */
+  --sn-focus-ring: 0 0 0 .25rem color-mix(in srgb, var(--sn-primary) 25%, transparent);
+  --sn-focus-ring-danger: 0 0 0 .25rem color-mix(in srgb, var(--sn-danger) 25%, transparent);
+  --sn-focus-ring-success: 0 0 0 .25rem color-mix(in srgb, var(--sn-success) 25%, transparent);
+
+  /* z-index ladder */
+  --sn-z-drag: 1000;
+  --sn-z-sticky: 900;
+  --sn-z-fixed: 1000;
+  --sn-z-decoration: 1010; /* lightning/fog: above sticky nav + fixed bars, below drawers/modals */
+  --sn-z-dropdown: 1060; /* above modals, below popovers */
+  --sn-z-drawer-backdrop: 1040;
+  --sn-z-drawer: 1045;
+  --sn-z-backdrop: 1050;
+  --sn-z-modal: 1055;
+  --sn-z-popover: 1070;
+  --sn-z-tooltip: 1080;
+  --sn-z-scanner: 1085; /* full-screen scanner, below error toasts */
+  --sn-z-toast: 1090;
+}
+
+[data-theme=dark] {
+  color-scheme: dark;
+  --sn-grey-darkmode: var(--sn-neutral-400);
+  --sn-input-bg: var(--sn-neutral-950);
+  --sn-input-disabled-bg: var(--sn-neutral-800);
+  --sn-nav-link: var(--sn-neutral-400);
+  --sn-nav-link-focus: var(--sn-neutral-300);
+  --sn-nav-link-active: var(--sn-neutral-100);
+  --sn-border-color: var(--sn-neutral-600);
+  --sn-dropdown-item-color: var(--sn-neutral-300);
+  --sn-dropdown-item-color-hover: var(--sn-neutral-100);
+  --sn-comment-bg: rgba(255, 255, 255, 0.025);
+  --sn-comment-ground-a: var(--sn-neutral-925);
+  --sn-comment-ground-b: var(--sn-neutral-900);
+  --sn-force-comment-bg: var(--sn-neutral-925);
+  --sn-click-to-context-color: color-mix(in srgb, var(--sn-neutral-100) 10%, transparent);
+  --sn-brand-color: var(--sn-primary);
+  --sn-grey: var(--sn-neutral-400);
+  --sn-icon-idle: var(--sn-neutral-500);
+  --sn-link: #2e99d1;
+  --sn-toolbar-active: color-mix(in srgb, var(--sn-neutral-100) 10%, transparent);
+  --sn-toolbar-hover: color-mix(in srgb, var(--sn-neutral-100) 20%, transparent);
+  --sn-tile-bg: color-mix(in srgb, var(--sn-neutral-100) 5%, transparent);
+  --sn-mark-bg: hsl(48, 50%, 24%);
+  --sn-quote-bar: var(--sn-neutral-600);
+  --sn-link-hover: #007cbe;
+  --sn-link-visited: #7a9bb0;
+  --sn-note-reply: color-mix(in srgb, var(--sn-neutral-100) 5%, transparent);
+  --sn-note-fresh: rgba(0, 124, 190, 0.75);
+
+  --sn-body-bg: var(--sn-neutral-950);
+  --sn-body-color: var(--sn-neutral-100);
+  --sn-border-color-subtle: var(--sn-neutral-800);
+  --sn-border-color-translucent: color-mix(in srgb, var(--sn-neutral-100) 15%, transparent);
+  --sn-body-secondary-bg: var(--sn-neutral-800);
+  --sn-body-secondary-color: var(--sn-neutral-300);
+  --sn-code-color: rgb(230.4, 132.6, 181.2);
+}

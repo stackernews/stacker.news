@@ -1,29 +1,42 @@
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
-import DesktopHeader from './desktop/header'
-import MobileHeader from './mobile/header'
-import StickyBar from './sticky-bar'
-import { PriceCarouselProvider } from './price-carousel'
+import Container from '@/components/ui/container'
+import NavigationRow from './row'
 import { usePrefix, useNavKeys } from '../territory-domains'
+import { cn } from '@/lib/cn'
+import styles from '../header.module.css'
 
 export default function Navigation ({ sub, hideMobileNav = false }) {
   const router = useRouter()
-  const path = router.asPath.split('?')[0]
   const prefix = usePrefix(sub)
-  const { topNavKey, dropNavKey } = useNavKeys(path, sub)
-  const props = {
-    prefix,
-    path,
-    pathname: router.pathname,
-    topNavKey,
-    dropNavKey,
-    sub
-  }
+  const { topNavKey, dropNavKey } = useNavKeys(router.asPath)
 
   return (
-    <PriceCarouselProvider>
-      <DesktopHeader {...props} />
-      {!hideMobileNav && <MobileHeader {...props} />}
-      <StickyBar {...props} hideMobileNav={hideMobileNav} />
-    </PriceCarouselProvider>
+    <StickyHeader className={hideMobileNav && 'hidden md:block'}>
+      <Container>
+        <NavigationRow prefix={prefix} topNavKey={topNavKey} dropNavKey={dropNavKey} />
+      </Container>
+    </StickyHeader>
+  )
+}
+
+// shows the separator once the page scrolls past the header's top
+function StickyHeader ({ className, children }) {
+  const sentinelRef = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const observer = new window.IntersectionObserver(entries => setScrolled(!entries.at(-1).isIntersecting))
+    observer.observe(sentinelRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <>
+      <div ref={sentinelRef} aria-hidden className='-mb-px h-px' />
+      <header data-sn-navigation data-scrolled={scrolled ? '' : undefined} className={cn(styles.header, 'sticky top-0 z-sticky shrink-0', className)}>
+        {children}
+      </header>
+    </>
   )
 }

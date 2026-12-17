@@ -4,7 +4,7 @@ import UpVote from './upvote'
 import { useRef } from 'react'
 import { UNKNOWN_LINK_REL } from '@/lib/constants'
 import Pin from '@/svgs/pushpin-fill.svg'
-import reactStringReplace from 'react-string-replace'
+import SearchHighlight from './search-highlight'
 import PollIcon from '@/svgs/bar-chart-horizontal-fill.svg'
 import BountyIcon from '@/svgs/bounty-bag.svg'
 import ActionTooltip from './action-tooltip'
@@ -20,7 +20,7 @@ import { timeLeft } from '@/lib/time'
 import classNames from 'classnames'
 import removeMd from 'remove-markdown'
 import { decodeProxyUrl, IMGPROXY_URL_REGEXP, parseInternalLinks } from '@/lib/url'
-import ItemPopover from './item-popover'
+import ItemPreviewCard from './item-preview-card'
 import { useMe } from './me'
 import Boost from './boost-button'
 import { SearchText } from './text'
@@ -43,12 +43,6 @@ function onItemClick (e, router, item) {
   }
 }
 
-export function SearchTitle ({ title }) {
-  return reactStringReplace(title, /\*\*\*([^*]+)\*\*\*/g, (match, i) => {
-    return <mark key={`strong-${match}-${i}`}>{match}</mark>
-  })
-}
-
 function mediaType ({ url, imgproxyUrls }) {
   const { me } = useMe()
   const src = IMGPROXY_URL_REGEXP.test(url) ? decodeProxyUrl(url) : url
@@ -60,32 +54,40 @@ function mediaType ({ url, imgproxyUrls }) {
 }
 
 function ItemLink ({ url, rel }) {
+  let linkText
   try {
-    const { linkText } = parseInternalLinks(url)
-    if (linkText) {
-      return (
-        <ItemPopover id={linkText.replace('#', '').split('/')[0]}>
-          <Link href={url} className={styles.link}>{linkText}</Link>
-        </ItemPopover>
-      )
-    }
+    linkText = parseInternalLinks(url).linkText
+  } catch {
+    return null
+  }
 
+  if (linkText) {
+    // the card anchors to its trigger, so the trigger wraps the slot: the absolute link has no in-flow width
     return (
-      // eslint-disable-next-line
+      <ItemPreviewCard id={linkText.replace('#', '').split('/')[0]}>
+        <span className={styles.linkSlot} data-text={linkText}>
+          <Link href={url} className={styles.link}>{linkText}</Link>
+        </span>
+      </ItemPreviewCard>
+    )
+  }
+
+  const text = url.replace(/(^https?:|^)\/\//, '')
+  return (
+    <span className={styles.linkSlot} data-text={text}>
+      {/* eslint-disable-next-line react/jsx-no-target-blank */}
       <a
         className={styles.link} target='_blank' href={url}
         rel={rel ?? UNKNOWN_LINK_REL}
       >
-        {url.replace(/(^https?:|^)\/\//, '')}
+        {text}
       </a>
-    )
-  } catch {
-    return null
-  }
+    </span>
+  )
 }
 
 export default function Item ({
-  item, rank, belowTitle, right, full, children, itemClassName,
+  item, rank, belowTitle, right, full, compact = false, children, itemClassName,
   onQuoteReply, pinnable, ...props
 }) {
   const titleRef = useRef()
@@ -103,40 +105,51 @@ export default function Item ({
           </div>)
         : <div />}
       <div className={classNames(styles.item, itemClassName)}>
-        {item.position && (pinnable || !item.subNames)
+        {!compact && (item.position && (pinnable || !item.subNames)
           ? <Pin width={24} height={24} className={styles.pin} />
           : item.mine || item.meForward
             ? <Boost item={item} className={classNames(styles.upvote, item.bio && 'invisible')} />
             : item.meDontLikeSats > item.meSats
               ? <DownZap width={24} height={24} className={styles.dontLike} item={item} />
-              : <UpVote item={item} className={styles.upvote} />}
+              : <UpVote item={item} className={styles.upvote} />)}
         <div className={styles.hunk}>
-          <div className={`${styles.main} flex-wrap`}>
+          <div className={styles.main}>
             <Link
               href={`/items/${item.id}`}
               onClick={(e) => onItemClick(e, router, item)}
               ref={titleRef}
-              className={`${styles.title} text-reset me-2`}
+              className={classNames(styles.title, 'me-1 inline align-baseline mb-0')}
             >
-              {item.searchTitle ? <SearchTitle title={item.searchTitle} /> : item.title}
+              {item.searchTitle ? <SearchHighlight text={item.searchTitle} /> : item.title}
               {item.pollCost && <PollIndicator item={item} />}
               {item.bounty > 0 &&
                 <span className={styles.icon}>
                   <ActionTooltip notForm overlayText={`${numWithUnits(item.bounty)} ${item.bountyPaidTo?.length ? ' paid' : ' bounty'}`}>
-                    <BountyIcon className={`${styles.bountyIcon} ${item.bountyPaidTo?.length ? 'fill-success' : 'fill-grey'}`} height={16} width={16} />
+                    <BountyIcon className={classNames(styles.bountyIcon, item.bountyPaidTo?.length ? 'fill-success' : 'fill-muted')} height={16} width={16} />
                   </ActionTooltip>
                 </span>}
-              {item.forwards?.length > 0 && <span className={styles.icon}><Prism className='fill-grey ms-1' height={14} width={14} /></span>}
-              {media && <span className={styles.icon}><MediaIcon className='fill-grey ms-2' height={16} width={16} /></span>}
+              {item.forwards?.length > 0 && <span className={styles.icon}><Prism className='fill-muted ms-1' height={14} width={14} /></span>}
+              {media && <span className={styles.icon}><MediaIcon className='fill-muted ms-2' height={16} width={16} /></span>}
             </Link>
-            {item.url && !media && <ItemLink url={item.url} rel={item.rel} />}
+            {/* the space keeps title and url apart in copied text */}
+            {item.url && !media && <>{' '}<ItemLink url={item.url} rel={item.rel} /></>}
           </div>
-          <ItemInfo
-            full={full} item={item}
-            onQuoteReply={onQuoteReply}
-            pinnable={pinnable}
-            {...props}
-          />
+          {compact
+            ? (
+              <div className={styles.other}>
+                {numWithUnits(item.sats + item.boost + item.cost)}
+                <span> \ </span>
+                <Link href={`/${item.user.name}`}>@{item.user.name}</Link>
+              </div>
+              )
+            : (
+              <ItemInfo
+                full={full} item={item}
+                onQuoteReply={onQuoteReply}
+                pinnable={pinnable}
+                {...props}
+              />
+              )}
           {belowTitle}
           {item.searchText && (
             <div className={styles.searchSnippet}>
@@ -161,7 +174,7 @@ export function ItemSummary ({ item }) {
     <Link
       href={`/items/${item.id}`}
       onClick={(e) => onItemClick(e, router, item)}
-      className={`${item.title && styles.title} ${styles.summaryText} text-reset me-2`}
+      className={classNames(item.title && styles.title, styles.summaryText, 'me-2')}
     >
       {item.title ?? removeMd(item.text)}
     </Link>
@@ -195,7 +208,7 @@ export function ItemSummary ({ item }) {
   )
 }
 
-export function ItemSkeleton ({ rank, children, showUpvote = true }) {
+export function ItemSkeleton ({ rank, children, compact = false, showUpvote = true }) {
   return (
     <>
       {rank
@@ -207,15 +220,19 @@ export function ItemSkeleton ({ rank, children, showUpvote = true }) {
       <div className={`${styles.item} ${styles.skeleton}`}>
         {showUpvote && <UpVote className={styles.upvote} />}
         <div className={styles.hunk}>
-          <div className={`${styles.main} flex-wrap flex-md-nowrap`}>
-            <span className={`${styles.title} clouds text-reset flex-md-fill flex-md-shrink-0 me-2`} />
+          <div className={classNames('flex flex-wrap items-baseline', !compact && 'md:flex-nowrap')}>
+            <span className={classNames(styles.title, 'clouds md:flex-auto md:min-w-0 me-2')} />
             <span className={`${styles.link} clouds`} />
           </div>
           <div className={styles.other}>
             <span className={`${styles.otherItem} clouds`} />
-            <span className={`${styles.otherItem} clouds`} />
-            <span className={`${styles.otherItem} ${styles.otherItemLonger} clouds`} />
-            <span className={`${styles.otherItem} ${styles.otherItemLonger} clouds`} />
+            <span className={classNames(styles.otherItem, compact && styles.otherItemLonger, 'clouds')} />
+            {!compact && (
+              <>
+                <span className={`${styles.otherItem} ${styles.otherItemLonger} clouds`} />
+                <span className={`${styles.otherItem} ${styles.otherItemLonger} clouds`} />
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -238,7 +255,7 @@ function PollIndicator ({ item }) {
       <PollIcon
         className={`${isActive
           ? 'fill-success'
-          : 'fill-grey'
+          : 'fill-muted'
           } ms-1`} height={14} width={14}
       />
     </span>

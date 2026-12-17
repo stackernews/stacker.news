@@ -9,6 +9,8 @@ export function useQuoteReply ({ text, readerRef }) {
   const to = useRef(null)
 
   const onSelectionChange = useCallback(e => {
+    // firefox and safari drop the page selection when a menu takes focus on open; keep ours for quote reply
+    if (document.activeElement?.closest('[role="menu"]')) return
     clearTimeout(to.current)
     const domSelection = window.getSelection()
     const selectedText = domSelection.isCollapsed ? undefined : domSelection.toString()

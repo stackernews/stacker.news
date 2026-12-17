@@ -1,22 +1,24 @@
-import { Container, Nav, Navbar } from 'react-bootstrap'
+import { Nav, Navbar, NavLink } from '@/components/ui/nav'
+import Container from '@/components/ui/container'
 import styles from '../header.module.css'
-import { BackOrBrand, NavPrice, SearchItem } from './common'
-import { PriceCarouselProvider } from './price-carousel'
+import { Back, Brand } from './common'
+import SearchIcon from '@/svgs/search-line.svg'
+import { SEARCH_PATH } from '@/lib/search'
 
 export default function StaticHeader () {
   return (
-    <PriceCarouselProvider>
-      <Container as='header' className='px-sm-0'>
-        <Navbar>
-          <Nav
-            className={styles.navbarNav}
-          >
-            <BackOrBrand />
-            <SearchItem />
-            <NavPrice className='justify-content-end' />
-          </Nav>
-        </Navbar>
-      </Container>
-    </PriceCarouselProvider>
+    <Container as='header' data-sn-navigation>
+      <Navbar>
+        <Nav className={styles.navbarNav}>
+          <Brand className='hidden md:block' />
+          <div className='md:hidden'>
+            <Back fallback={<Brand />} />
+          </div>
+          <NavLink href={SEARCH_PATH} eventKey='search'>
+            <SearchIcon width={22} height={28} />
+          </NavLink>
+        </Nav>
+      </Navbar>
+    </Container>
   )
 }

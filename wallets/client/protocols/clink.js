@@ -1,9 +1,10 @@
-import { decodeBech32, generateSecretKey, newNdebitPaymentRequest, SendNdebitRequest, SimplePool } from '@shocknet/clink-sdk'
+import { generateSecretKey, newNdebitPaymentRequest, SendNdebitRequest, SimplePool } from '@shocknet/clink-sdk'
 import { WALLET_SEND_PAYMENT_TIMEOUT_MS } from '@/lib/constants'
 import { WalletPaymentRejectedError } from '@/wallets/client/errors'
 import { raceAbort } from '@/lib/time'
 import { bolt11ToPayment } from '@/lib/bolt11'
 import { msatsToSats } from '@/lib/format'
+import { clinkDecodeBech32 as decodeBech32 } from '@/wallets/lib/patches/clink-bech32'
 
 export const name = 'CLINK'
 // ndebit/CLINK has no protocol-level routing fee cap.

@@ -8,7 +8,7 @@ import Comments from './comments'
 import styles from '@/styles/item.module.css'
 import itemStyles from './item.module.css'
 import { useMe } from './me'
-import Button from 'react-bootstrap/Button'
+import Button from '@/components/ui/button'
 import { useEffect } from 'react'
 import Poll from './poll'
 import Related from './related'
@@ -39,7 +39,7 @@ function BioItem ({ item, handleClick }) {
     <>
       <ItemText item={item} readerRef={onReaderRef} />
       {me?.name === item.user.name &&
-        <div className='d-flex'>
+        <div className='flex'>
           <Button
             className='ms-auto'
             onClick={handleClick}
@@ -56,7 +56,7 @@ function ItemEmbed ({ url, imgproxyUrls }) {
   const provider = parseEmbedUrl(url)
   if (provider) {
     return (
-      <div className='mt-3'>
+      <div className='mt-4'>
         <Embed src={url} {...provider} topLevel />
       </div>
     )
@@ -66,8 +66,8 @@ function ItemEmbed ({ url, imgproxyUrls }) {
     const src = IMGPROXY_URL_REGEXP.test(url) ? decodeProxyUrl(url) : url
     const srcSet = imgproxyUrls?.[url]
     return (
-      <div className='mt-3'>
-        <MediaOrLink src={src} srcSetIntital={srcSet} topLevel linkFallback={false} />
+      <div className='mt-4'>
+        <MediaOrLink src={src} srcSetIntital={srcSet} linkFallback={false} />
       </div>
     )
   }
@@ -91,7 +91,7 @@ function FwdUsers ({ forwards }) {
   )
 }
 
-function TopLevelItem ({ item, noReply, ...props }) {
+function TopLevelItem ({ item, noReply, tocContainerRef, ...props }) {
   const { me } = useMe()
   const ItemComponent = item.isJob ? ItemJob : Item
   const { ref: readerRef, onRef: onReaderRef } = useCallbackRef()
@@ -107,7 +107,7 @@ function TopLevelItem ({ item, noReply, ...props }) {
       right={
         !noReply &&
           <>
-            <Toc text={item.text} readerRef={readerRef} />
+            <Toc text={item.text} readerRef={readerRef} containerRef={tocContainerRef} />
             <Share title={item?.title} path={`/items/${item?.id}`} />
           </>
       }
@@ -119,15 +119,15 @@ function TopLevelItem ({ item, noReply, ...props }) {
         {item.url && !isBelowFilter && <ItemEmbed url={item.url} imgproxyUrls={item.imgproxyUrls} />}
         {item.poll && <Poll item={item} />}
         {item.bounty &&
-          <div className='fw-bold mt-2'>
+          <div className='font-bold mt-2'>
             {item.bountyPaidTo?.length
               ? (
-                <div className='px-3 py-1 d-inline-block bg-grey-medium rounded text-success'>
+                <div className='px-4 py-1 inline-block bg-grey-medium rounded-md text-success'>
                   <Check className='fill-success' /> {numWithUnits(item.bounty, { abbreviate: false, format: true })} paid
-                  {item.bountyPaidTo.length > 1 && <small className='fw-light'> {new Set(item.bountyPaidTo).size} times</small>}
+                  {item.bountyPaidTo.length > 1 && <small className='font-light'> {new Set(item.bountyPaidTo).size} times</small>}
                 </div>)
               : (
-                <div className='px-3 py-1 d-inline-block bg-grey-darkmode rounded text-light'>
+                <div className='px-4 py-1 inline-block bg-grey-darkmode rounded-md text-light'>
                   {numWithUnits(item.bounty, { abbreviate: false, format: true })} bounty
                 </div>)}
           </div>}
@@ -141,19 +141,9 @@ function TopLevelItem ({ item, noReply, ...props }) {
             onQuoteReply={quoteReply}
             quote={quote}
           />
-          {
-          // Don't show related items for Saloon items (position is set but no subName)
-          (!item.position && item.subNames?.length > 0) &&
-          // Don't show related items for jobs
-          !item.isJob &&
-          // Don't show related items for child items
-          !item.parentId &&
-          // Don't show related items for deleted items
-          !item.deletedAt &&
-          // Don't show related items for items with bounties, show past bounties instead
-          !(item.bounty > 0) &&
-            <Related title={item.title} itemId={item.id} show={item.ncomments === 0} />
-          }
+          <div className='md:hidden'>
+            <Related item={item} show={item.ncomments === 0} />
+          </div>
           {item.bounty > 0 && <PastBounties item={item} />}
         </>}
     </ItemComponent>
@@ -166,7 +156,7 @@ function ItemText ({ item, readerRef }) {
     : <Text itemId={item.id} state={item.lexicalState} html={item.html} topLevel rel={item.rel ?? UNKNOWN_LINK_REL} imgproxyUrls={item.imgproxyUrls} readerRef={readerRef} />
 }
 
-export default function ItemFull ({ item, fetchMoreComments, bio, rank, ...props }) {
+export default function ItemFull ({ item, fetchMoreComments, bio, rank, tocContainerRef, ...props }) {
   // no cache update here because we need to preserve the initial value
   const { markItemViewed } = useCommentsView(item.id, { updateCache: false })
 
@@ -178,7 +168,7 @@ export default function ItemFull ({ item, fetchMoreComments, bio, rank, ...props
     <>
       {rank
         ? (
-          <div className={`${itemStyles.rank} pt-2 align-self-start`}>
+          <div className={`${itemStyles.rank} pt-2 self-start`}>
             {rank}
           </div>)
         : <div />}
@@ -189,7 +179,7 @@ export default function ItemFull ({ item, fetchMoreComments, bio, rank, ...props
             : (
               <div className='pt-2'>{bio
                 ? <BioItem item={item} {...props} />
-                : <TopLevelItem item={item} {...props} />}
+                : <TopLevelItem item={item} tocContainerRef={tocContainerRef} {...props} />}
               </div>)}
           {item.comments &&
             <div className={styles.comments}>

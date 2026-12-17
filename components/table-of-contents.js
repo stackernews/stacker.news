@@ -1,12 +1,22 @@
-import React, { useState, useMemo } from 'react'
-import Dropdown from 'react-bootstrap/Dropdown'
-import FormControl from 'react-bootstrap/FormControl'
-import TocIcon from '@/svgs/list-unordered.svg'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/router'
+import { Combobox, ComboboxPopup, ComboboxList, ComboboxItem } from '@/components/ui/combobox'
+import { inputClasses } from '@/components/form'
+import { cn } from '@/lib/cn'
+import TocIcon from '@/svgs/list-unordered.svg'
 import { $extractHeadingsFromRoot } from '@/lib/lexical/utils/toc'
+import { AccordionCard } from './accordion-item'
+import useDesktopSidebar from './use-desktop-sidebar'
 
-export default function Toc ({ text, readerRef }) {
+export default function Toc ({ text, readerRef, containerRef }) {
   const router = useRouter()
+  const desktopSidebar = useDesktopSidebar()
+  const [container, setContainer] = useState(null)
+
+  useEffect(() => {
+    setContainer(desktopSidebar ? containerRef?.current ?? null : null)
+  }, [desktopSidebar, containerRef])
 
   const toc = useMemo(() => {
     if (!readerRef || !text || text.length === 0) return []
@@ -18,71 +28,52 @@ export default function Toc ({ text, readerRef }) {
     return null
   }
 
-  return (
-    <Dropdown align='end' className='d-flex align-items-center mb-1'>
-      <Dropdown.Toggle as={CustomToggle} id='dropdown-custom-components'>
-        <TocIcon width={20} height={20} className='mx-2 fill-grey theme' />
-      </Dropdown.Toggle>
+  // Native anchors need this event to expand clipped post text before scrolling.
+  const onHeadingClick = slug => router.events.emit('hashChangeStart', `#${slug}`, { shallow: true })
 
-      <Dropdown.Menu as={CustomMenu}>
-        {toc.map(v => {
-          return (
-            <Dropdown.Item
-              className={v.depth === 1 ? 'fw-bold' : ''}
-              style={{
-                marginLeft: `${(v.depth - 1) * 5}px`
-              }}
-              href={`#${v.slug}`} key={v.slug}
-              // nextjs router doesn't emit hashChangeStart events
-              onClick={() => router.events.emit('hashChangeStart', `#${v.slug}`, { shallow: true })}
-            >{v.text || v.heading}
-            </Dropdown.Item>
-          )
-        })}
-      </Dropdown.Menu>
-    </Dropdown>
+  return (
+    <>
+      {container && createPortal(
+        <AccordionCard show header={<small className='text-muted font-bold'>table of contents</small>}>
+          <nav aria-label='table of contents'>
+            <ol className='m-0 list-none px-0 py-2'>
+              {toc.map(h => (
+                <li key={h.key} style={{ paddingLeft: `${(h.depth - 1) * 8}px` }}>
+                  <a
+                    href={`#${h.slug}`}
+                    className={cn('block py-1 text-sm text-muted hover:text-reset wrap-break-word', h.depth === 1 && 'font-bold')}
+                    onClick={() => onHeadingClick(h.slug)}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </AccordionCard>,
+        container
+      )}
+      <Combobox.Root items={toc} value={null} itemToStringLabel={h => h.text}>
+        <Combobox.Trigger aria-label='table of contents' nativeButton={false} render={<span className={cn('flex items-center', container && 'md:hidden')} />}>
+          <TocIcon width={20} height={20} className='mx-2 fill-muted theme' />
+        </Combobox.Trigger>
+        <ComboboxPopup align='end'>
+          <Combobox.Input placeholder='filter' className={inputClasses({ className: 'mx-4 my-2 w-auto' })} />
+          <ComboboxList>
+            {h => (
+              <ComboboxItem
+                key={h.key} value={h} render={<a href={`#${h.slug}`} />}
+                className={cn('w-auto', h.depth === 1 && 'font-bold')}
+                style={{ marginLeft: `${(h.depth - 1) * 5}px` }}
+                // This also fires for keyboard selection because Enter clicks the anchor.
+                onClick={() => onHeadingClick(h.slug)}
+              >
+                {h.text}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxPopup>
+      </Combobox.Root>
+    </>
   )
 }
-
-const CustomToggle = React.forwardRef(({ children, onClick }, ref) => (
-  <a
-    href=''
-    ref={ref}
-    onClick={(e) => {
-      e.preventDefault()
-      onClick(e)
-    }}
-  >
-    {children}
-  </a>
-))
-
-// forwardRef again here!
-// Dropdown needs access to the DOM of the Menu to measure it
-const CustomMenu = React.forwardRef(
-  ({ children, style, className, 'aria-labelledby': labeledBy }, ref) => {
-    const [value, setValue] = useState('')
-
-    return (
-      <div
-        ref={ref}
-        style={style}
-        className={className}
-        aria-labelledby={labeledBy}
-      >
-        <FormControl
-          className='mx-3 my-2 w-auto'
-          placeholder='filter'
-          onChange={(e) => setValue(e.target.value)}
-          value={value}
-        />
-        <ul className='list-unstyled'>
-          {React.Children.toArray(children).filter(
-            (child) =>
-              !value || child.props.children.toLowerCase().includes(value)
-          )}
-        </ul>
-      </div>
-    )
-  }
-)

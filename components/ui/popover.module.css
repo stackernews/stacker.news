@@ -1,0 +1,24 @@
+@layer components {
+
+.positioner {
+  z-index: var(--sn-z-popover);
+}
+
+/* the anchor scrolled out of its scroll box, so the popup would point at nothing */
+.positioner[data-anchor-hidden] {
+  visibility: hidden;
+}
+
+.popup {
+  /* anchors the arrow */
+  position: relative;
+  background-color: var(--sn-body-bg);
+  color: var(--sn-body-color);
+  border: 1px solid var(--sn-border-color);
+}
+
+.header {
+  border-bottom: 1px solid var(--sn-border-color);
+}
+
+}

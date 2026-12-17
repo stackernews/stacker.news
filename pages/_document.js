@@ -1,6 +1,5 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 import Script from 'next/script'
-import plexSansWoff2 from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2'
 import { getDomainBranding } from '@/lib/domains'
 import { buildSubBrandingCSS } from '@/lib/domains/custom-css'
 import { PUBLIC_MEDIA_URL } from '@/lib/constants'
@@ -59,7 +58,6 @@ class MyDocument extends Document {
       <Html lang='en' data-scroll-behavior='smooth'>
         <Head nonce={nonce}>
           <link rel='manifest' href={manifestHref} />
-          <link rel='preload' href={plexSansWoff2} as='font' type='font/woff2' crossOrigin='' />
           <link rel='preload' href={`${process.env.NEXT_PUBLIC_ASSET_PREFIX}/Lightningvolt-xoqm.woff2`} as='font' type='font/woff2' crossOrigin='' />
           <link rel='preload' href={`${process.env.NEXT_PUBLIC_ASSET_PREFIX}/Lightningvolt-xoqm.woff`} as='font' type='font/woff' crossOrigin='' />
           <style

@@ -10,7 +10,7 @@ export function ComboboxPopup ({ side, align, sideOffset = DROPDOWN_OFFSET, clas
   return (
     <BaseCombobox.Portal>
       <BaseCombobox.Positioner side={side} align={align} sideOffset={sideOffset} className={popoverStyles.positioner}>
-        <BaseCombobox.Popup className={menuClasses({ className })} {...props}>
+        <BaseCombobox.Popup className={menuClasses({ className: cn('flex flex-col', className) })} {...props}>
           {children}
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
@@ -19,7 +19,7 @@ export function ComboboxPopup ({ side, align, sideOffset = DROPDOWN_OFFSET, clas
 }
 
 export function ComboboxList ({ className, ...props }) {
-  return <BaseCombobox.List className={cn('list-none ps-0 mb-0', className)} {...props} />
+  return <BaseCombobox.List className={cn('list-none ps-0 mb-0 min-h-0 overflow-auto', className)} {...props} />
 }
 
 export function ComboboxItem ({ className, ...props }) {
@@ -32,7 +32,7 @@ export function ComboboxGroupLabel ({ className, ...props }) {
 
 export function ComboboxFilter ({ icon, className, ...props }) {
   return (
-    <label className={cn(menuStyles.filter, 'flex items-center gap-2 px-4 py-2 text-muted')}>
+    <label className={cn(menuStyles.filter, 'flex shrink-0 items-center gap-2 px-4 py-2 text-muted')}>
       {icon}
       <BaseCombobox.Input className={cn('grow min-w-0 max-md:text-touch', className)} {...props} />
     </label>

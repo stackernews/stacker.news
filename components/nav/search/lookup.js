@@ -1,5 +1,5 @@
 import { MAX_SEARCH_LENGTH } from '@/lib/constants'
-import { SCOPES } from '@/lib/search'
+import { SCOPES, isInSearchPhrase } from '@/lib/search'
 
 const MIN_LENGTH = 2
 
@@ -19,7 +19,7 @@ export function wordAt (text, caret) {
 export function toLookup (text, caret) {
   const { start, end, word } = wordAt(text, caret)
   const type = SCOPES.find(({ prefix }) => prefix === word[0])?.type
-  if (type) {
+  if (type && !isInSearchPhrase(text, start)) {
     return { mode: 'name', type, prefix: word[0], name: word.slice(1), start, end, key: `name|${word}` }
   }
 

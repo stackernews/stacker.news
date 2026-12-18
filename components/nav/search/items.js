@@ -3,6 +3,7 @@ import Link from 'next/link'
 import SearchIcon from '@/svgs/search-line.svg'
 import HistoryIcon from '@/svgs/history-line.svg'
 import ScopeArrow from '@/svgs/arrow-left-up-line.svg'
+import ArrowRight from '@/svgs/arrow-right-line.svg'
 import { cn } from '@/lib/cn'
 import UserImage from '@/components/user-image'
 import removeMd from 'remove-markdown'
@@ -17,6 +18,10 @@ import { keepFocus, scopeHint } from './bar'
 
 export function searchItem (href, text, after) {
   return { value: href, type: 'search', label: `search ${text} ${after}`.trim(), text, after }
+}
+
+export function jumpItem (id) {
+  return { value: `/items/${id}`, type: 'jump', label: `go to item #${id}` }
 }
 
 // links to the search without the filters of the page we're on
@@ -81,11 +86,13 @@ export function hitItem (type, hit) {
   }
 }
 
+const ICONS = { recent: HistoryIcon, jump: ArrowRight }
+
 function RowIcon ({ item }) {
   if (item.type === 'user') {
     return <UserImage photoId={item.photoId} className='shrink-0 self-center' />
   }
-  const Icon = item.type === 'recent' ? HistoryIcon : SearchIcon
+  const Icon = ICONS[item.type] ?? SearchIcon
   return <Icon width={16} height={16} className='fill-muted shrink-0 self-center' aria-hidden />
 }
 

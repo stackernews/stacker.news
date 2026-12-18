@@ -2,6 +2,7 @@ import { MAX_SEARCH_LENGTH } from '@/lib/constants'
 import { SCOPES } from '@/lib/search'
 
 const MIN_LENGTH = 2
+const ITEM_ID = /^#(\d+)$/
 
 function toQuery (text) {
   const query = text.trim().slice(0, MAX_SEARCH_LENGTH)
@@ -25,6 +26,9 @@ export function toLookup (text, caret) {
 
   const query = toQuery(text)
   if (!query) return { mode: 'browse' }
+
+  const id = query.match(ITEM_ID)?.[1]
+  if (id) return { mode: 'jump', id, text: query, key: `jump|${id}` }
 
   return {
     mode: 'search',

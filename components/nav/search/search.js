@@ -11,17 +11,18 @@ import BackArrow from '@/svgs/arrow-left-line.svg'
 import { filterWords, PLACEHOLDER, ScopeChips, searchBarClasses, keepFocus, scopeHint, scopeWords } from './bar'
 import { useSearchState } from './state'
 import { toLookup, appendPrefix, cutWord, emptyText } from './lookup'
-import { searchItem } from './items'
+import { searchItem, jumpItem } from './items'
 import { Results, Footer } from './results'
 import { useSearchGroups } from './search-groups'
 import styles from './search.module.css'
 
 const DEBOUNCE_MS = 150
 
-function toSearchRows ({ q, scope, text, router }) {
+function toSearchRows ({ q, scope, text, id, router }) {
   const where = [filterWords(router), scopeWords(scope)].filter(Boolean).join(' ')
   const typed = splitScope(text).scope
   return [
+    id && jumpItem(id),
     where && searchItem(searchHref(q, router), text, where),
     searchItem(searchHref(text, router, { everywhere: true }), text, typed.sub || typed.user ? '' : 'everywhere')
   ].filter(Boolean)
@@ -66,7 +67,7 @@ export default function Search ({ className, inline, open, setOpen, inputRef }) 
     e.preventDefault()
     if (!q) return
 
-    router.push(searchHref(q, router))
+    router.push(lookup.mode === 'jump' ? jumpItem(lookup.id).value : searchHref(q, router))
   }
 
   const onValueChange = value => {
@@ -74,8 +75,8 @@ export default function Search ({ className, inline, open, setOpen, inputRef }) 
     setCaret(inputRef.current?.selectionStart ?? value.length)
   }
 
-  const groups = lookup.mode === 'search'
-    ? [{ value: 'search', items: toSearchRows({ q, scope, text: lookup.text, router }) }, ...searchGroups]
+  const groups = lookup.mode === 'search' || lookup.mode === 'jump'
+    ? [{ value: 'search', items: toSearchRows({ q, scope, text: lookup.text, id: lookup.id, router }) }, ...searchGroups]
     : searchGroups
 
   // ios scrolls the page to center a focused input, even one in view

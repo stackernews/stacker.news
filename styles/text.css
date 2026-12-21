@@ -856,14 +856,17 @@ span + .sn-link {
   all: unset;
 }
 
+/* line-height 0 keeps the raised/lowered box from making its line taller */
 .sn-text__superscript, .sn-footnote-ref {
   vertical-align: super !important;
   font-size: 0.8em !important;
+  line-height: 0 !important;
 }
 
 .sn-text__subscript {
   vertical-align: sub !important;
   font-size: 0.8em !important;
+  line-height: 0 !important;
 }
 
 /* inline */

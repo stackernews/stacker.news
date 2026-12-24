@@ -145,6 +145,7 @@ export function Footer ({ mode, tabHint, enterHint, keyHints, onPrefix }) {
     <div className={cn(styles.footer, 'flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-muted')}>
       {mode === 'browse' && <Link href='/territory' className={cn(styles.action, 'whitespace-nowrap')} onMouseDown={keepFocus}>create a territory</Link>}
       {keyHints && mode === 'search' && <span className='whitespace-nowrap'>press <Kbd>↵</Kbd> for all results</span>}
+      {keyHints && mode === 'jump' && <span className='whitespace-nowrap'>press <Kbd>↵</Kbd> to go to the item</span>}
       {keyHints && tabHint && <span className='whitespace-nowrap'>{enterHint && <><Kbd>↵</Kbd>/</>}<Kbd>tab</Kbd> {tabHint}</span>}
       <span className='ms-auto whitespace-nowrap'>
         <PrefixHint prefix='~' onPrefix={onPrefix}>territories</PrefixHint> <PrefixHint prefix='@' onPrefix={onPrefix}>stackers</PrefixHint>

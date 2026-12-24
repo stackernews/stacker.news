@@ -1,4 +1,5 @@
 import { Mutex } from 'async-mutex'
+import { WALLET_SEND_PAYMENT_TIMEOUT_MS } from '@/lib/constants'
 import { walletAmountToMsatsOrUndefined, walletAmountToSats } from '@/wallets/lib/amount'
 import { isAbortLike, raceAbort, throwIfAborted } from '@/lib/time'
 import { WalletPaymentRejectedError, WalletPermissionsError, WalletBalanceProbeSkipped } from '@/wallets/client/errors'
@@ -6,58 +7,128 @@ import { verificationUnsupportedResult } from '@/wallets/lib/external-transactio
 import { walletBalance } from './util'
 
 export const name = 'LNC'
-// LND enforces routing fee caps via the feeLimit oneof on SendPaymentSync.
+// LND enforces routing fee caps via feeLimitSat on SendPaymentV2 (or feeLimit on SendPaymentSync).
 export const enforcesMaxFee = true
 
 const serverHost = 'mailbox.terminal.lightning.today:443'
-const LNC_SEND_PAYMENT_PERMISSION = 'lnrpc.Lightning.SendPaymentSync'
+const LNC_SEND_PAYMENT_V2_PERMISSION = 'routerrpc.Router.SendPaymentV2'
+const LNC_SEND_PAYMENT_SYNC_PERMISSION = 'lnrpc.Lightning.SendPaymentSync'
 const LNC_CHANNEL_BALANCE_PERMISSION = 'lnrpc.Lightning.ChannelBalance'
 const LNC_TRACK_PAYMENT_PERMISSION = 'routerrpc.Router.TrackPaymentV2'
 const LNC_SEND_COINS_PERMISSION = 'lnrpc.Lightning.SendCoins'
 // Disconnect an idle instance this long after the last call.
 const IDLE_DISCONNECT_MS = 4000
-// These SendPaymentSync payment_error values do not prove failure ("invoice is already
+const LNC_SEND_PAYMENT_TIMEOUT_SECONDS = Math.ceil(WALLET_SEND_PAYMENT_TIMEOUT_MS / 1000)
+// These payment error messages do not prove failure ("invoice is already
 // paid" actually SETTLED); TrackPaymentV2 resolves the true outcome.
 const LNC_NON_TERMINAL_PAYMENT_ERRORS = /payment is in transition|payment already exists|invoice is already paid|router shutting down|payment lifecycle exiting/
 
 export async function sendPayment (bolt11, credentials, { logger, maxFee, signal }) {
+  if (maxFee != null && (!Number.isSafeInteger(maxFee) || maxFee < 0)) {
+    throw new Error(`invalid maxFee: ${maxFee}`)
+  }
+
   return await connection.use(credentials, { logger, signal }, async lnc => {
-    const request = { paymentRequest: bolt11 }
-    if (maxFee != null) {
-      if (!Number.isSafeInteger(maxFee) || maxFee < 0) {
-        throw new Error(`invalid maxFee: ${maxFee}`)
-      }
-      // LND FeeLimit accepts fixed sats via the `fixed` oneof field; serialize
-      // as a string to avoid the 53-bit int safety ceiling.
-      request.feeLimit = { fixed: String(maxFee) }
+    if (lnc.hasPerms(LNC_SEND_PAYMENT_V2_PERMISSION)) {
+      return await sendPaymentV2(lnc, bolt11, { logger, maxFee, signal })
     }
-    // a transport drop after the RPC was transmitted may leave the payment in
-    // flight; classifyWalletPaymentError treats such errors as UNKNOWN by default
-    const result = await connection.call(lnc.lnd.lightning.sendPaymentSync(request), { logger, signal })
-    const { paymentError, paymentPreimage: preimage } = result
-    if (paymentError) {
-      // recorded as UNKNOWN; checkPayment/TrackPaymentV2 resolves the true outcome
-      if (LNC_NON_TERMINAL_PAYMENT_ERRORS.test(paymentError)) {
-        return { status: 'UNKNOWN', detail: paymentError }
-      }
-      throw new WalletPaymentRejectedError(paymentError) // all HTLC attempts resolved -> definitive
+    if (lnc.hasPerms(LNC_SEND_PAYMENT_SYNC_PERMISSION)) {
+      return await sendPaymentSync(lnc, bolt11, { logger, maxFee, signal })
     }
-    // A successful provider response is authoritative even without proof.
-    if (!preimage) {
-      return {
-        status: 'SETTLED',
-        actualFeeMsats: lndPaymentFeeMsats(result)
-      }
+    throw new WalletPermissionsError(`missing permission: ${LNC_SEND_PAYMENT_V2_PERMISSION}`)
+  })
+}
+
+async function sendPaymentV2 (lnc, bolt11, { logger, maxFee, signal }) {
+  throwIfAborted(signal)
+
+  const request = {
+    paymentRequest: bolt11,
+    timeoutSeconds: LNC_SEND_PAYMENT_TIMEOUT_SECONDS,
+    // SendPaymentV2 defaults to a 0-sat fee limit if omitted, which rejects any
+    // routed payment. Use MAX_SAFE_INTEGER when no cap was requested.
+    feeLimitSat: String(maxFee ?? Number.MAX_SAFE_INTEGER),
+    noInflightUpdates: true
+  }
+
+  // a transport drop after the RPC was transmitted may leave the payment in
+  // flight; classifyWalletPaymentError treats such errors as UNKNOWN by default
+  const stream = new Promise((resolve, reject) => {
+    let done = false
+    const finish = (err, value) => {
+      if (done) return
+      done = true
+      if (err) return reject(err)
+      resolve(value)
     }
-    // downstream verifyPreimage does the shape check plus sha256 verification;
-    // a malformed value should surface as "invalid proof of payment", not be dropped here
-    const preimageHex = Buffer.from(preimage, 'base64').toString('hex')
-    return {
-      status: 'SETTLED',
-      preimage: preimageHex,
-      actualFeeMsats: lndPaymentFeeMsats(result)
+
+    try {
+      lnc.lnd.router.sendPaymentV2(
+        request,
+        payment => {
+          if (lndPaymentSucceeded(payment)) {
+            const { paymentPreimage: preimage } = payment
+            // SendPaymentV2 returns Payment with a hex-encoded paymentPreimage string.
+            return finish(null, {
+              status: 'SETTLED',
+              ...(preimage && { preimage }),
+              actualFeeMsats: lndPaymentFeeMsats(payment)
+            })
+          }
+          if (lndPaymentFailed(payment)) {
+            // all HTLC attempts resolved -> definitive failure
+            return finish(new WalletPaymentRejectedError(lndPaymentFailureDetail(payment)))
+          }
+        },
+        err => {
+          const message = err?.message ?? err?.details ?? String(err)
+          if (LNC_NON_TERMINAL_PAYMENT_ERRORS.test(message)) {
+            return finish(null, { status: 'UNKNOWN', detail: message })
+          }
+          finish(err)
+        }
+      )
+    } catch (err) {
+      finish(err)
     }
   })
+
+  return await connection.call(stream, { logger, signal })
+}
+
+async function sendPaymentSync (lnc, bolt11, { logger, maxFee, signal }) {
+  const request = { paymentRequest: bolt11 }
+  if (maxFee != null) {
+    // LND FeeLimit accepts fixed sats via the `fixed` oneof field; serialize
+    // as a string to avoid the 53-bit int safety ceiling.
+    request.feeLimit = { fixed: String(maxFee) }
+  }
+  // a transport drop after the RPC was transmitted may leave the payment in
+  // flight; classifyWalletPaymentError treats such errors as UNKNOWN by default
+  const result = await connection.call(lnc.lnd.lightning.sendPaymentSync(request), { logger, signal })
+  const { paymentError, paymentPreimage: preimage } = result
+  if (paymentError) {
+    // recorded as UNKNOWN; checkPayment/TrackPaymentV2 resolves the true outcome
+    if (LNC_NON_TERMINAL_PAYMENT_ERRORS.test(paymentError)) {
+      return { status: 'UNKNOWN', detail: paymentError }
+    }
+    throw new WalletPaymentRejectedError(paymentError) // all HTLC attempts resolved -> definitive
+  }
+  // A successful provider response is authoritative even without proof.
+  if (!preimage) {
+    return {
+      status: 'SETTLED',
+      actualFeeMsats: lndPaymentFeeMsats(result)
+    }
+  }
+  // downstream verifyPreimage does the shape check plus sha256 verification;
+  // a malformed value should surface as "invalid proof of payment", not be dropped here
+  const preimageHex = Buffer.from(preimage, 'base64').toString('hex')
+  return {
+    status: 'SETTLED',
+    preimage: preimageHex,
+    actualFeeMsats: lndPaymentFeeMsats(result)
+  }
 }
 
 export async function testSendPayment (credentials, { logger, signal }) {
@@ -90,10 +161,9 @@ export async function checkPayment ({ hash }, credentials, { logger, signal }) {
       }
     }
     if (lndPaymentFailed(payment)) {
-      const reason = payment.failureReason && String(payment.failureReason)
       return {
         status: 'FAILED',
-        detail: reason && reason !== 'FAILURE_REASON_NONE' ? reason : 'lnd reports payment failed'
+        detail: lndPaymentFailureDetail(payment)
       }
     }
 
@@ -297,8 +367,8 @@ class LncConnection {
 const connection = new LncConnection()
 
 function validateNarrowPerms (lnc) {
-  if (!lnc.hasPerms(LNC_SEND_PAYMENT_PERMISSION)) {
-    throw new WalletPermissionsError(`missing permission: ${LNC_SEND_PAYMENT_PERMISSION}`)
+  if (!lnc.hasPerms(LNC_SEND_PAYMENT_V2_PERMISSION) && !lnc.hasPerms(LNC_SEND_PAYMENT_SYNC_PERMISSION)) {
+    throw new WalletPermissionsError(`missing permission: ${LNC_SEND_PAYMENT_V2_PERMISSION}`)
   }
   if (lnc.hasPerms(LNC_SEND_COINS_PERMISSION)) {
     throw new WalletPermissionsError(`too broad permission: ${LNC_SEND_COINS_PERMISSION}`)
@@ -372,6 +442,11 @@ const lndPaymentSucceeded = payment =>
   payment?.status === 2 || String(payment?.status).toUpperCase() === 'SUCCEEDED'
 const lndPaymentFailed = payment =>
   payment?.status === 3 || String(payment?.status).toUpperCase() === 'FAILED'
+
+function lndPaymentFailureDetail (payment) {
+  const reason = payment?.failureReason && String(payment.failureReason)
+  return reason && reason !== 'FAILURE_REASON_NONE' ? reason : 'lnd reports payment failed'
+}
 
 function lndAmountToSats (amount) {
   try {

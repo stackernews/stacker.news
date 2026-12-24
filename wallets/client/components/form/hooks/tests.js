@@ -5,7 +5,8 @@ export const TestStatus = {
   TESTING: 'testing',
   FAILED: 'failed',
   NOT_SET: 'not_set',
-  DISABLED: 'disabled'
+  DISABLED: 'disabled',
+  DISABLED_CHANGED: 'disabled_changed'
 }
 
 export const SAVEABLE_TEST_STATUSES = new Set([
@@ -17,7 +18,8 @@ export const SAVEABLE_TEST_STATUSES = new Set([
 export const DIRTY_TEST_STATUSES = new Set([
   TestStatus.NEEDS_TEST,
   TestStatus.TESTING,
-  TestStatus.FAILED
+  TestStatus.FAILED,
+  TestStatus.DISABLED_CHANGED
 ])
 
 // Formik owns the form values; the only thing that isn't in Formik is the test

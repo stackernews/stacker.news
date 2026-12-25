@@ -1,12 +1,36 @@
-import { FieldArray } from 'formik'
-import { useId } from 'react'
+import { FieldArray, useFormikContext } from 'formik'
+import { useContext, useEffect, useId } from 'react'
 import AddIcon from '@/svgs/add-fill.svg'
+import { getArrayDraftLength } from '@/lib/form-draft'
+import { StorageKeyPrefixContext } from './form'
 import { FormGroup, hintClasses, errorClasses } from './field'
 import { InputInner } from './input'
 import classNames from 'classnames'
 
+const cloneEmptyItem = (item) => item && typeof item === 'object' ? { ...item } : item
+
 export function VariableInput ({ label, groupClassName, name, hint, max, min, readOnlyLen, children, emptyItem = '', ...props }) {
   const labelId = useId()
+  const formik = useFormikContext()
+  const storageKeyPrefix = useContext(StorageKeyPrefixContext)
+
+  useEffect(() => {
+    const draftLen = getArrayDraftLength(storageKeyPrefix, name, { max })
+    if (draftLen <= 0) return
+    formik?.setFormikState(prev => {
+      const current = prev.values?.[name]
+      if (!Array.isArray(current) || current.length >= draftLen) return prev
+      const extra = Array.from({ length: draftLen - current.length }, () => cloneEmptyItem(emptyItem))
+      return {
+        ...prev,
+        values: {
+          ...prev.values,
+          [name]: [...current, ...extra]
+        }
+      }
+    })
+  }, [storageKeyPrefix, name, max])
+
   return (
     <FormGroup label={label} labelId={labelId} className={groupClassName}>
       <div role='group' aria-labelledby={label ? labelId : undefined}>
@@ -27,7 +51,7 @@ export function VariableInput ({ label, groupClassName, name, hint, max, min, re
                             aria-label='add another'
                             className='self-center justify-self-center'
                             onMouseDown={e => e.preventDefault()}
-                            onClick={() => fieldArrayHelpers.push(emptyItem)}
+                            onClick={() => fieldArrayHelpers.push(cloneEmptyItem(emptyItem))}
                           >
                             <AddIcon className='fill-muted' />
                           </button>

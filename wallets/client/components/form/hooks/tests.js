@@ -22,7 +22,8 @@ export const DIRTY_TEST_STATUSES = new Set([
 
 // Formik owns the form values; the only thing that isn't in Formik is the test
 // bookkeeping, and that's a single map: per protocolKey, the latest test attempt
-// — the draftHash it ran against plus an outcome (testing | passed | failed).
+// — the draftHash it ran against, the configHash of its connection fields (to compare
+// a config across an `enabled` toggle) plus an outcome (testing | passed | failed).
 // Status is derived by comparing this against the live draft's draftHash
 // (status.js): a match means the current draft is the one tested. SAVED is
 // derived from wallet.protocols, and "removed" is just an emptied draft, so
@@ -34,12 +35,16 @@ export function initialConfigureState () {
 export function configureReducer (state, action) {
   switch (action.type) {
     case 'TEST_STARTED':
-      return setTest(state, action.key, { draftHash: action.draftHash, outcome: 'testing' })
+      return setTest(state, action.key, { draftHash: action.draftHash, configHash: action.configHash, outcome: 'testing' })
 
     case 'TEST_PASSED':
       // Ignore a late ack if the user started a newer test for this protocol.
       if (state.tests.get(action.key)?.draftHash !== action.testedDraftHash) return state
-      return setTest(state, action.key, { draftHash: action.committedDraftHash, outcome: 'passed' })
+      return setTest(state, action.key, {
+        draftHash: action.committedDraftHash,
+        configHash: action.committedConfigHash,
+        outcome: 'passed'
+      })
 
     case 'TEST_FAILED':
       if (state.tests.get(action.key)?.draftHash !== action.draftHash) return state
@@ -53,8 +58,8 @@ export function configureReducer (state, action) {
   }
 }
 
-function failed ({ draftHash, error, details }) {
-  return { draftHash, outcome: 'failed', error, details }
+function failed ({ draftHash, configHash, error, details }) {
+  return { draftHash, configHash, outcome: 'failed', error, details }
 }
 
 function setTest (state, key, record) {

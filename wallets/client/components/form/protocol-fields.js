@@ -6,20 +6,22 @@ import Info from '@/components/info'
 import { parseNwcUrl } from '@/wallets/lib/validate'
 import { appendLightningAddressDomain, protocolKey, stripLightningAddressDomain, walletLud16Domain } from '@/wallets/lib/util'
 import { useFormikContext } from 'formik'
-import { useWallet } from './hooks/context'
+import { useProtocolStatus, useWallet } from './hooks/context'
+import { TestStatus } from './hooks/tests'
 import { fieldSchema } from './hooks/validation'
 
 // Fields live under the protocol's key in the single form (e.g. `NWC-send.url`),
 // so every input name and Formik mutation is prefixed by it.
 export function WalletProtocolFormField ({ protocol, type, onNwcLud16, ...props }) {
   const wallet = useWallet()
+  const cap = useProtocolStatus(protocol)
   const formik = useFormikContext()
   const key = protocolKey(protocol)
   // encrypt/share/generated are field-descriptor metadata, not DOM props — strip them.
   const { validate: fieldValidate, encrypt, editable, generated, help, share, ...fieldProps } = props
   const [upperHint, bottomHint] = Array.isArray(fieldProps.hint) ? fieldProps.hint : [null, fieldProps.hint]
   const parsedHelp = normalizeHelp(help)
-  const readOnly = generated || (editable === false && !!protocol.config?.[fieldProps.name])
+  const readOnly = generated || cap?.status === TestStatus.DISABLED || (editable === false && !!protocol.config?.[fieldProps.name])
   const name = `${key}.${fieldProps.name}`
   const validate = useMemo(
     () => makeFieldValidator(fieldSchema({ name: fieldProps.name, required: fieldProps.required, validate: fieldValidate })),

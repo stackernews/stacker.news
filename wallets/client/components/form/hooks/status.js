@@ -1,6 +1,6 @@
-import { isWallet, protocolKey } from '@/wallets/lib/util'
+import { isWallet, protocolFields, protocolKey } from '@/wallets/lib/util'
 import { DIRTY_TEST_STATUSES, SAVEABLE_TEST_STATUSES, TestStatus } from './tests'
-import { draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
+import { configHash, draftHash, isMeaningfulDraft, isSavedProtocol, draftConfig } from './draft'
 
 // One protocolStatus per visible protocol. Saved protocols are always visible
 // (you configure from a template), so this covers removals too.
@@ -26,9 +26,19 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   // wallet, since SAVED is never mirrored into the test map.
   const tested = test?.draftHash === hash
   const saved = hash === savedDraftHash(wallet, key)
+  const fields = protocolFields(protocol)
+  const allFieldsGenerated = fields.length > 0 && fields.every(field => field.generated)
+  const configSaved = configHash(protocol, draft) === savedConfigHash(wallet, key)
+  // Disabling skips live testing, so only allow it when connection details match
+  // the last saved config. An unsaved fully generated protocol (Spark setup) has no
+  // saved config, so it must match the config its test ran against instead; that
+  // keeps an untouched setup saveable while a value changed after the test (e.g.
+  // by a password manager) is blocked.
+  const configTested = test?.configHash === configHash(protocol, draft)
+  const canDisable = isSavedProtocol(protocol) ? configSaved : allFieldsGenerated && configTested
 
   const status = (() => {
-    if (enabled === false && meaningful) return TestStatus.DISABLED
+    if (enabled === false && meaningful && canDisable) return TestStatus.DISABLED
     if (!meaningful) return TestStatus.NOT_SET
     if (tested && test.outcome === 'testing') return TestStatus.TESTING
     if (saved) return TestStatus.SAVED
@@ -75,7 +85,7 @@ export function summarize (statuses) {
     // Any meaningful protocol that isn't saveable is in a dirty test state
     // (NEEDS_TEST/TESTING/FAILED), so the dirty check covers "untested" too.
     const dirty = statuses.find(s => DIRTY_TEST_STATUSES.has(s.status))
-    if (dirty) return statusBlockerMessage(dirty.status)
+    if (dirty) return statusBlockerMessage(dirty)
     if (meaningful.length === 0 && pendingRemoval.length === 0) {
       return 'configure at least one capability'
     }
@@ -100,17 +110,28 @@ export function summarize (statuses) {
 // config is immutable, so SAVED is derived straight from wallet.protocols. A
 // saved protocol comes from the DB possibly-sparse, so flatten it to a draft
 // ({ enabled, ...config }) before hashing.
-function savedDraftHash (wallet, key) {
+function findSavedDraft (wallet, key) {
   if (!isWallet(wallet)) return undefined
   const saved = wallet.protocols.find(p => protocolKey(p) === key)
   if (!saved) return undefined
   const draft = { enabled: saved.enabled, ...saved.config }
   if (!isMeaningfulDraft(saved, draft)) return undefined
-  return draftHash(saved, draft)
+  return { saved, draft }
 }
 
-function statusBlockerMessage (status) {
-  if (status === TestStatus.TESTING) return 'wait for test to finish'
-  if (status === TestStatus.FAILED) return 'fix failed test before saving'
+function savedDraftHash (wallet, key) {
+  const entry = findSavedDraft(wallet, key)
+  return entry && draftHash(entry.saved, entry.draft)
+}
+
+function savedConfigHash (wallet, key) {
+  const entry = findSavedDraft(wallet, key)
+  return entry && configHash(entry.saved, entry.draft)
+}
+
+function statusBlockerMessage (cap) {
+  if (cap.status === TestStatus.TESTING) return 'wait for test to finish'
+  if (cap.status === TestStatus.FAILED) return 'fix failed test before saving'
+  if (cap.enabled === false) return 'revert changes or re-enable and test before saving'
   return 'run capability tests before saving'
 }

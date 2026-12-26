@@ -4,7 +4,7 @@ import { isTemplate, protocolFields, protocolKey } from '@/wallets/lib/util'
 import { useTestSendPayment, useTestCreateInvoice } from '@/wallets/client/hooks'
 import { useSingleFlight } from '@/components/use-single-flight'
 import { useProtocolStatus, useTestDispatch, useWallet } from './context'
-import { draftHash, draftConfig } from './draft'
+import { configHash, draftHash, draftConfig } from './draft'
 import { validateCapability } from './validation'
 import { firstValidationError, testErrorDetails } from '../capability-test-status'
 import { TestStatus } from './tests'
@@ -30,6 +30,7 @@ export function useCapabilityTest (protocol) {
   const testCapability = useCallback(async () => {
     const draft = valuesRef.current[key]
     const testedHash = draftHash(protocol, draft)
+    const testedConfigHash = configHash(protocol, draft)
     // A fully generated configuration is created and validated by its test
     // rather than entered by the user.
     const allFieldsGenerated = fields.length > 0 && fields.every(field => field.generated)
@@ -43,11 +44,11 @@ export function useCapabilityTest (protocol) {
         { message: firstValidationError(errors) || 'fix validation errors before testing' },
         protocol
       )
-      dispatch({ type: 'RECORD_VALIDATION_FAILURE', key, error: message, details, draftHash: testedHash })
+      dispatch({ type: 'RECORD_VALIDATION_FAILURE', key, error: message, details, draftHash: testedHash, configHash: testedConfigHash })
       return
     }
 
-    dispatch({ type: 'TEST_STARTED', key, draftHash: testedHash })
+    dispatch({ type: 'TEST_STARTED', key, draftHash: testedHash, configHash: testedConfigHash })
     try {
       const additional = draft.enabled === false
         ? {}
@@ -74,11 +75,12 @@ export function useCapabilityTest (protocol) {
         type: 'TEST_PASSED',
         key,
         testedDraftHash: testedHash,
-        committedDraftHash: draftHash(protocol, committed)
+        committedDraftHash: draftHash(protocol, committed),
+        committedConfigHash: configHash(protocol, committed)
       })
     } catch (err) {
       const { message, details } = testErrorDetails(err, protocol)
-      dispatch({ type: 'TEST_FAILED', key, error: message, details, draftHash: testedHash })
+      dispatch({ type: 'TEST_FAILED', key, error: message, details, draftHash: testedHash, configHash: testedConfigHash })
     }
   }, [dispatch, key, fields, protocol, testProtocol, setFieldValue, setFieldTouched, setFieldError])
   const [onTest] = useSingleFlight(testCapability)

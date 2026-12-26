@@ -30,8 +30,12 @@ export function protocolStatus (wallet, draft, protocol, tests) {
   const allFieldsGenerated = fields.length > 0 && fields.every(field => field.generated)
   const configSaved = configHash(protocol, draft) === savedConfigHash(wallet, key)
   // Disabling skips live testing, so only allow it when connection details match
-  // the last saved config (or for generated template protocols like Spark setup).
-  const canDisable = isSavedProtocol(protocol) ? configSaved : allFieldsGenerated
+  // the last saved config. An unsaved fully generated protocol (Spark setup) has no
+  // saved config, so it must match the config its test ran against instead; that
+  // keeps an untouched setup saveable while a value changed after the test (e.g.
+  // by a password manager) is blocked.
+  const configTested = test?.configHash === configHash(protocol, draft)
+  const canDisable = isSavedProtocol(protocol) ? configSaved : allFieldsGenerated && configTested
 
   const status = (() => {
     if (enabled === false && meaningful && canDisable) return TestStatus.DISABLED

@@ -13,7 +13,21 @@ mock.module('@/wallets/lib/util', {
 })
 
 const { protocolStatus, summarize } = await import('./status')
-const { TestStatus } = await import('./tests')
+const { TestStatus, configureReducer, initialConfigureState } = await import('./tests')
+const { draftHash, configHash } = await import('./draft')
+const { protocolKey } = await import('@/wallets/lib/util')
+
+// The test map as the reducer builds it after one test attempt on `draft`.
+function recordTest (protocol, draft, outcome) {
+  const key = protocolKey(protocol)
+  const hash = draftHash(protocol, draft)
+  const cfg = configHash(protocol, draft)
+  const started = configureReducer(initialConfigureState(), { type: 'TEST_STARTED', key, draftHash: hash, configHash: cfg })
+  const next = outcome === 'passed'
+    ? configureReducer(started, { type: 'TEST_PASSED', key, testedDraftHash: hash, committedDraftHash: hash, committedConfigHash: cfg })
+    : configureReducer(started, { type: 'TEST_FAILED', key, draftHash: hash, configHash: cfg, error: 'test failed', details: '' })
+  return next.tests
+}
 
 const savedNwcProtocol = {
   id: 10,
@@ -119,14 +133,46 @@ describe('protocolStatus when disabling a wallet protocol', () => {
     assert.equal(summary.canSave, false)
   })
 
-  test('keeps generated Spark template capabilities saveable as disabled during initial setup', () => {
-    const draft = { enabled: false, identityPubkey: '02' + 'b'.repeat(64) }
-    const cap = protocolStatus(templateSparkWallet, draft, templateSparkRecvProtocol, new Map())
+  test('keeps an untouched tested Spark template saveable as disabled', () => {
+    const config = { identityPubkey: '02' + 'b'.repeat(64) }
+    const tests = recordTest(templateSparkRecvProtocol, { enabled: true, ...config }, 'passed')
+    const draft = { enabled: false, ...config }
+    const cap = protocolStatus(templateSparkWallet, draft, templateSparkRecvProtocol, tests)
     const summary = summarize([cap])
 
     assert.equal(cap.status, TestStatus.DISABLED)
     assert.equal(cap.canSave, true)
     assert.equal(summary.canSave, true)
+  })
+
+  test('keeps an untouched Spark template saveable as disabled when its test failed', () => {
+    const config = { identityPubkey: '02' + 'b'.repeat(64) }
+    const tests = recordTest(templateSparkRecvProtocol, { enabled: true, ...config }, 'failed')
+    const draft = { enabled: false, ...config }
+    const cap = protocolStatus(templateSparkWallet, draft, templateSparkRecvProtocol, tests)
+
+    assert.equal(cap.status, TestStatus.DISABLED)
+    assert.equal(cap.canSave, true)
+  })
+
+  test('blocks saving a Spark template as disabled if its generated field changed after its test', () => {
+    const tests = recordTest(templateSparkRecvProtocol, { enabled: true, identityPubkey: '02' + 'b'.repeat(64) }, 'passed')
+    const draft = { enabled: false, identityPubkey: '02' + 'd'.repeat(64) }
+    const cap = protocolStatus(templateSparkWallet, draft, templateSparkRecvProtocol, tests)
+    const summary = summarize([cap])
+
+    assert.equal(cap.status, TestStatus.NEEDS_TEST)
+    assert.equal(cap.canSave, false)
+    assert.equal(summary.canSave, false)
+    assert.equal(summary.blocker, 'revert changes or re-enable and test before saving')
+  })
+
+  test('blocks saving a Spark template as disabled when its generated field was never tested', () => {
+    const draft = { enabled: false, identityPubkey: '02' + 'b'.repeat(64) }
+    const cap = protocolStatus(templateSparkWallet, draft, templateSparkRecvProtocol, new Map())
+
+    assert.equal(cap.status, TestStatus.NEEDS_TEST)
+    assert.equal(cap.canSave, false)
   })
 
   test('blocks saving a saved Spark protocol as disabled if its generated field changed', () => {

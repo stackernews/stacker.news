@@ -23,42 +23,55 @@ test('four Central slots per normal day; summer offset and midnight correct', ()
   assert.equal(isCommentHour(new Date('2026-12-29T10:59:59-06:00')), true)
 })
 test('query is site-wide, bounded, paid, ranked, and excludes inactive/deleted/NSFW context', async () => {
-  await recentComments({ item: { findMany: async q => {
-    assert.equal(q.take, 20)
-    assert.deepEqual(q.orderBy, [{ ranktop: 'desc' }, { id: 'desc' }])
-    assert.deepEqual(q.where.createdAt, { gte: new Date('2026-12-28T16:00:00Z'), lte: now })
-    assert.deepEqual(q.where.parentId, { not: null })
-    assert.deepEqual(q.where.paidAt, { not: null })
-    assert.equal(q.where.deletedAt, null)
-    assert.equal(q.where.status, 'ACTIVE')
-    assert.equal(q.where.root.is.subs.none.sub.nsfw, true)
-    assert.equal(q.where.parent.is.status, 'ACTIVE')
-    assert.ok(q.where.Ancestors.none.AncestorItem.OR)
-    assert.equal(q.select.user.select.photoId, true)
-    assert.equal(q.select.user.select.email, undefined)
-    return []
-  } } }, now)
+  await recentComments({
+    item: {
+      findMany: async q => {
+        assert.equal(q.take, 20)
+        assert.deepEqual(q.orderBy, [{ ranktop: 'desc' }, { id: 'desc' }])
+        assert.deepEqual(q.where.createdAt, { gte: new Date('2026-12-28T16:00:00Z'), lte: now })
+        assert.deepEqual(q.where.parentId, { not: null })
+        assert.deepEqual(q.where.paidAt, { not: null })
+        assert.equal(q.where.deletedAt, null)
+        assert.equal(q.where.status, 'ACTIVE')
+        assert.equal(q.where.root.is.subs.none.sub.nsfw, true)
+        assert.equal(q.where.parent.is.status, 'ACTIVE')
+        assert.ok(q.where.Ancestors.none.AncestorItem.OR)
+        assert.equal(q.select.user.select.photoId, true)
+        assert.equal(q.select.user.select.email, undefined)
+        return []
+      }
+    }
+  }, now)
 })
 test('slot uses independent comment, exact quote, matching avatar and one PPQ request', async () => {
   let calls = 0
-  const post = await prepareScheduledTwitterPost({ models, item, message, env, now, log: quiet, fetcher: async (url, opts) => {
-    if (url === 'https://m.stacker.news/987') return new Response(png, { headers: { 'content-type': 'image/png' } })
-    assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
-    calls++
-    const input = JSON.parse(JSON.parse(opts.body).messages[1].content)
-    assert.equal(input.candidates[0].quote, quote)
-    assert.equal(input.candidates[0].sats, '310')
-    assert.equal(input.comments[0].rootTitle, comment.root.title)
-    assert.equal(input.comments[0].parentText, comment.parent.text)
-    assert.ok(!opts.body.includes('photoId'))
-    assert.ok(!opts.body.includes('test-key'))
-    return answer('q1')
-  }, renderCard: async (card, avatar) => {
-    assert.equal(card.quote, quote)
-    assert.equal(card.author, 'bob')
-    assert.deepEqual(avatar.bytes, png)
-    return { bytes: png, mime: 'image/png', alt: quote }
-  } })
+  const post = await prepareScheduledTwitterPost({
+    models,
+    item,
+    message,
+    env,
+    now,
+    log: quiet,
+    fetcher: async (url, opts) => {
+      if (url === 'https://m.stacker.news/987') return new Response(png, { headers: { 'content-type': 'image/png' } })
+      assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
+      calls++
+      const input = JSON.parse(JSON.parse(opts.body).messages[1].content)
+      assert.equal(input.candidates[0].quote, quote)
+      assert.equal(input.candidates[0].sats, '310')
+      assert.equal(input.comments[0].rootTitle, comment.root.title)
+      assert.equal(input.comments[0].parentText, comment.parent.text)
+      assert.ok(!opts.body.includes('photoId'))
+      assert.ok(!opts.body.includes('test-key'))
+      return answer('q1')
+    },
+    renderCard: async (card, avatar) => {
+      assert.equal(card.quote, quote)
+      assert.equal(card.author, 'bob')
+      assert.deepEqual(avatar.bytes, png)
+      return { bytes: png, mime: 'image/png', alt: quote }
+    }
+  })
   assert.equal(calls, 1)
   assert.equal(post.format, 'comment-spotlight')
   assert.equal(post.message, 'bob weighs in on “Wallet recovery”\n\n310 sats on this comment so far.\n\nhttps://stacker.news/items/456')

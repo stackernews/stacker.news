@@ -148,6 +148,7 @@ export async function discoverLogo (plan, fetcher = fetch) {
   const detail = await wiki('www.wikidata.org', { action: 'wbgetentities', ids: match.id, props: 'claims' }, fetcher)
   const claim = (detail.entities?.[match.id]?.claims?.P154 || []).find(c => c.rank !== 'deprecated' && typeof c.mainsnak?.datavalue?.value === 'string')
   const filename = claim?.mainsnak?.datavalue?.value
+  // eslint-disable-next-line no-control-regex -- Intentionally reject control characters.
   if (!filename || filename.length > 200 || /[|\x00-\x1f]/u.test(filename)) return null
   const data = await wiki('commons.wikimedia.org', { action: 'query', titles: `File:${filename}`, prop: 'imageinfo', iiprop: 'url|mime|thumbmime|extmetadata', iiurlwidth: '800' }, fetcher)
   const info = Object.values(data.query?.pages || {})[0]?.imageinfo?.[0]

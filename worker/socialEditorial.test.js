@@ -46,18 +46,25 @@ test('quote integrity and character budget; too-long hybrid becomes editorial', 
 })
 test('one PPQ request; only bounded public fields and shortlist, no secrets in payload', async () => {
   let calls = 0
-  const result = await prepareTwitterPost({ item, message: original, env, models, log: quiet, fetcher: async (url, opts) => {
-    calls++
-    assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
-    assert.equal(opts.redirect, 'error')
-    const payload = JSON.parse(opts.body)
-    assert.equal(payload.model, 'test-model')
-    const source = JSON.parse(payload.messages[1].content)
-    assert.equal(source.author, 'alice')
-    assert.equal(source.candidates[0].sats, '500')
-    assert.ok(!opts.body.includes('test-key'))
-    return answer(undefined, source.candidates[0].id)
-  } })
+  const result = await prepareTwitterPost({
+    item,
+    message: original,
+    env,
+    models,
+    log: quiet,
+    fetcher: async (url, opts) => {
+      calls++
+      assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
+      assert.equal(opts.redirect, 'error')
+      const payload = JSON.parse(opts.body)
+      assert.equal(payload.model, 'test-model')
+      const source = JSON.parse(payload.messages[1].content)
+      assert.equal(source.author, 'alice')
+      assert.equal(source.candidates[0].sats, '500')
+      assert.ok(!opts.body.includes('test-key'))
+      return answer(undefined, source.candidates[0].id)
+    }
+  })
   assert.equal(calls, 1)
   assert.equal(result.format, 'hybrid')
 })
@@ -111,17 +118,25 @@ test('ambiguous tweet failure never retries', async () => {
 test('quote-card uses exact comment and correct avatar, no duplicate quote in caption or extra PPQ call', async () => {
   const m = { item: { ...models.item, findMany: async () => [{ ...comment, user: { name: 'bob', photoId: 987 } }] } }
   let calls = 0
-  const post = await prepareTwitterPost({ item, message: original, env, models: m, log: quiet, fetcher: async url => {
-    if (url === 'https://m.stacker.news/987') return imageResponse()
-    assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
-    calls++
-    return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', candidateId: 'q1', cardId: 'q1', quote: 'invented' }) } }] })
-  }, renderCard: async (card, avatar) => {
-    assert.equal(card.author, 'bob')
-    assert.equal(card.quote, comment.text)
-    assert.deepEqual(avatar.bytes, png)
-    return { bytes: png, mime: 'image/png', alt: card.quote }
-  } })
+  const post = await prepareTwitterPost({
+    item,
+    message: original,
+    env,
+    models: m,
+    log: quiet,
+    fetcher: async url => {
+      if (url === 'https://m.stacker.news/987') return imageResponse()
+      assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
+      calls++
+      return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', candidateId: 'q1', cardId: 'q1', quote: 'invented' }) } }] })
+    },
+    renderCard: async (card, avatar) => {
+      assert.equal(card.author, 'bob')
+      assert.equal(card.quote, comment.text)
+      assert.deepEqual(avatar.bytes, png)
+      return { bytes: png, mime: 'image/png', alt: card.quote }
+    }
+  })
   assert.equal(calls, 1)
   assert.equal(post.format, 'quote-card')
   assert.ok(!post.message.includes(comment.text))
@@ -129,9 +144,17 @@ test('quote-card uses exact comment and correct avatar, no duplicate quote in ca
 })
 test('failed quote-card rendering preserves hybrid; invented IDs never render', async () => {
   for (const cardId of ['q1', 'invented']) {
-    const result = await prepareTwitterPost({ item, message: original, env, models, log: quiet, fetcher: async () => Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', candidateId: 'q1', cardId }) } }] }), renderCard: async () => {
-      assert.equal(cardId, 'q1'); throw Error('render failed')
-    } })
+    const result = await prepareTwitterPost({
+      item,
+      message: original,
+      env,
+      models,
+      log: quiet,
+      fetcher: async () => Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', candidateId: 'q1', cardId }) } }] }),
+      renderCard: async () => {
+        assert.equal(cardId, 'q1'); throw Error('render failed')
+      }
+    })
     assert.equal(result.format, 'hybrid')
     assert.ok(result.message.includes(comment.text))
   }
@@ -150,35 +173,51 @@ test('own post quote uses author avatar; link post body is not attributed to sha
   const m = { item: { ...models.item, findMany: async () => [] }, user: { findUnique: async ({ where }) => { assert.equal(where.id, 7); return { photoId: 987 } } } }
   const source = { ...item, userId: 7, text: comment.text, ncomments: 0 }
   for (const url of [null, 'https://example.test/article']) {
-    const result = await prepareTwitterPost({ item: { ...source, url }, message: original, env, models: m, log: quiet, fetcher: async (url, opts) => {
-      if (url === 'https://m.stacker.news/987') return imageResponse()
-      const payload = JSON.parse(JSON.parse(opts.body).messages[1].content)
-      assert.equal(payload.cardOptions.length, source.text && !payload.isLink ? 1 : 0)
-      assert.ok(!opts.body.includes('photoId'))
-      return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', cardId: 'p1' }) } }] })
-    }, renderCard: async (card, avatar) => {
-      renders++
-      assert.equal(card.author, 'alice')
-      assert.equal(card.kind, 'post')
-      assert.equal(card.quote, source.text)
-      assert.deepEqual(avatar.bytes, png)
-      return { bytes: png, mime: 'image/png' }
-    } })
+    const result = await prepareTwitterPost({
+      item: { ...source, url },
+      message: original,
+      env,
+      models: m,
+      log: quiet,
+      fetcher: async (url, opts) => {
+        if (url === 'https://m.stacker.news/987') return imageResponse()
+        const payload = JSON.parse(JSON.parse(opts.body).messages[1].content)
+        assert.equal(payload.cardOptions.length, source.text && !payload.isLink ? 1 : 0)
+        assert.ok(!opts.body.includes('photoId'))
+        return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice discusses wallets.', cardId: 'p1' }) } }] })
+      },
+      renderCard: async (card, avatar) => {
+        renders++
+        assert.equal(card.author, 'alice')
+        assert.equal(card.kind, 'post')
+        assert.equal(card.quote, source.text)
+        assert.deepEqual(avatar.bytes, png)
+        return { bytes: png, mime: 'image/png' }
+      }
+    })
     assert.equal(result.format, url ? 'editorial' : 'quote-card')
   }
   assert.equal(renders, 1)
 })
 test('recognized reusable logo wins over quote card; no generic publisher scraping', async () => {
   const logo = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Logo.png'
-  const post = await prepareTwitterPost({ item: { ...item, title: 'Phoenix update' }, message: original, env, models, log: quiet, renderCard: () => assert.fail('logo should win'), fetcher: async url => {
-    const u = new URL(url)
-    if (u.hostname === 'api.ppq.ai') return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice shares a wallet update.', cardId: 'q1', candidateId: 'q1', imagePlan: { type: 'logo', entity: 'Phoenix', context: 'Bitcoin wallet' } }) } }] })
-    if (url === logo) return imageResponse()
-    if (u.hostname === 'www.wikidata.org' && u.searchParams.get('action') === 'wbsearchentities') return Response.json({ search: [{ id: 'Q42', label: 'Phoenix', description: 'Bitcoin wallet' }] })
-    if (u.hostname === 'www.wikidata.org') return Response.json({ entities: { Q42: { claims: { P154: [{ mainsnak: { datavalue: { value: 'Logo.png' } } }] } } } })
-    assert.equal(u.hostname, 'commons.wikimedia.org')
-    return Response.json({ query: { pages: { 1: { imageinfo: [{ url: logo, mime: 'image/png', extmetadata: { LicenseShortName: { value: 'CC0' }, AttributionRequired: { value: 'false' } } }] } } } })
-  } })
+  const post = await prepareTwitterPost({
+    item: { ...item, title: 'Phoenix update' },
+    message: original,
+    env,
+    models,
+    log: quiet,
+    renderCard: () => assert.fail('logo should win'),
+    fetcher: async url => {
+      const u = new URL(url)
+      if (u.hostname === 'api.ppq.ai') return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice shares a wallet update.', cardId: 'q1', candidateId: 'q1', imagePlan: { type: 'logo', entity: 'Phoenix', context: 'Bitcoin wallet' } }) } }] })
+      if (url === logo) return imageResponse()
+      if (u.hostname === 'www.wikidata.org' && u.searchParams.get('action') === 'wbsearchentities') return Response.json({ search: [{ id: 'Q42', label: 'Phoenix', description: 'Bitcoin wallet' }] })
+      if (u.hostname === 'www.wikidata.org') return Response.json({ entities: { Q42: { claims: { P154: [{ mainsnak: { datavalue: { value: 'Logo.png' } } }] } } } })
+      assert.equal(u.hostname, 'commons.wikimedia.org')
+      return Response.json({ query: { pages: { 1: { imageinfo: [{ url: logo, mime: 'image/png', extmetadata: { LicenseShortName: { value: 'CC0' }, AttributionRequired: { value: 'false' } } }] } } } })
+    }
+  })
   assert.equal(post.format, 'logo')
   assert.ok(!post.message.includes(comment.text))
 })

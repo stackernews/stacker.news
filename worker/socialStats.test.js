@@ -88,14 +88,22 @@ test('missing latest day suppresses all stories; gaps suppress affected windows 
 })
 test('stats selection uses one PPQ call, only aggregate captions, exact selected story, repeatable without history', async () => {
   let calls = 0
-  const args = { models, message, now, env, log, fetcher: async (url, opts) => {
-    assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
-    calls++
-    const input = JSON.parse(JSON.parse(opts.body).messages[1].content)
-    assert.equal(input.length, 9)
-    assert.deepEqual(Object.keys(input[0]), ['id', 'message'])
-    return answer('compare-sats')
-  }, renderStats: async story => { assert.deepEqual(story, stories().find(s => s.id === 'compare-sats')); return { bytes: png, mime: 'image/png' } } }
+  const args = {
+    models,
+    message,
+    now,
+    env,
+    log,
+    fetcher: async (url, opts) => {
+      assert.equal(url, 'https://api.ppq.ai/v1/chat/completions')
+      calls++
+      const input = JSON.parse(JSON.parse(opts.body).messages[1].content)
+      assert.equal(input.length, 9)
+      assert.deepEqual(Object.keys(input[0]), ['id', 'message'])
+      return answer('compare-sats')
+    },
+    renderStats: async story => { assert.deepEqual(story, stories().find(s => s.id === 'compare-sats')); return { bytes: png, mime: 'image/png' } }
+  }
   const post = await prepareScheduledTwitterPost(args)
   assert.equal(post.format, 'statistics')
   assert.equal(post.message, stories().find(s => s.id === 'compare-sats').message)

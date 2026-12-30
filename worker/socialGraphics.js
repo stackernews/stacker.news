@@ -27,14 +27,14 @@ export function cardElement (card, avatar) {
     el('svg', { width: 86, height: 86, viewBox: '0 0 256 256', style: absolute(497, 1232, 86, 86) }, el('path', { d: logo, fill: '#191919', fillRule: 'evenodd' })))
 }
 
-export async function renderQuoteCard (card, avatar, { imageResponse } = {}) {
+export async function renderQuoteCard (card, avatar, { imageResponse: ImageResponse } = {}) {
   // Next.js is already a direct SN dependency. Load only when generating a card.
-  if (!imageResponse) {
+  if (!ImageResponse) {
     const mod = await import('next/og.js')
-    imageResponse = mod.ImageResponse || mod.default?.ImageResponse
+    ImageResponse = mod.ImageResponse || mod.default?.ImageResponse
   }
   const render = async (photo) => {
-    const response = new imageResponse(cardElement(card, photo), { width: CARD_WIDTH, height: CARD_HEIGHT, renderer: 'resvg' })
+    const response = new ImageResponse(cardElement(card, photo), { width: CARD_WIDTH, height: CARD_HEIGHT, renderer: 'resvg' })
     if (!response.ok) throw new Error('Quote-card renderer failed')
     const bytes = Buffer.from(await response.arrayBuffer())
     if (bytes.length > 4 * 1024 * 1024 || bytes.length < 24 || rasterMime(bytes) !== 'image/png' || bytes.readUInt32BE(16) !== CARD_WIDTH || bytes.readUInt32BE(20) !== CARD_HEIGHT) throw new Error('Invalid quote-card PNG')
@@ -122,12 +122,12 @@ export function statsElement (story) {
   return box({ width: CARD_WIDTH, height: CARD_HEIGHT, backgroundColor: '#ffffff', color: '#191919', position: 'relative' }, ...parts)
 }
 
-export async function renderStatsCard (story, { imageResponse } = {}) {
-  if (!imageResponse) {
+export async function renderStatsCard (story, { imageResponse: ImageResponse } = {}) {
+  if (!ImageResponse) {
     const mod = await import('next/og.js')
-    imageResponse = mod.ImageResponse || mod.default?.ImageResponse
+    ImageResponse = mod.ImageResponse || mod.default?.ImageResponse
   }
-  const response = new imageResponse(statsElement(story), { width: CARD_WIDTH, height: CARD_HEIGHT, renderer: 'resvg' })
+  const response = new ImageResponse(statsElement(story), { width: CARD_WIDTH, height: CARD_HEIGHT, renderer: 'resvg' })
   if (!response.ok) throw Error('Statistics renderer failed')
   const bytes = Buffer.from(await response.arrayBuffer())
   if (bytes.length > 4 * 1024 * 1024 || bytes.length < 24 || rasterMime(bytes) !== 'image/png' || bytes.readUInt32BE(16) !== CARD_WIDTH || bytes.readUInt32BE(20) !== CARD_HEIGHT) throw Error('Invalid statistics PNG')

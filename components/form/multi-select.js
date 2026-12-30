@@ -36,6 +36,13 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
   const id = props.id || props.name
   const icons = ICONS[size]
 
+  const onKeyDown = e => {
+    // base ui keeps the popup open and the typed text in the field when Tab moves on
+    if (e.key === 'Tab') setOpen(false)
+    // with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open
+    if (e.key === 'Enter' && open) e.preventDefault()
+  }
+
   return (
     <FormGroup label={label} htmlFor={id} className={groupClassName}>
       <span className='flex items-center'>
@@ -73,8 +80,7 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                       </Combobox.Chip>
                     ))}
                     {/* size=1 so the input grows with the row instead of its default 20ch */}
-                    {/* with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open */}
-                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={e => { if (e.key === 'Enter' && open) e.preventDefault() }} />
+                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={onKeyDown} />
                   </>
                 )}
               </Combobox.Value>

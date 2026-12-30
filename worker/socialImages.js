@@ -96,7 +96,7 @@ export async function downloadAvatar (photoId, fetcher = fetch) {
 }
 
 // Ground the model's requested subject in the title, not in publisher URLs.
-export function logoPlan (raw, item) {
+function subjectPlan (raw, item, type) {
   const entity = raw?.entity
   const context = raw?.context
   if (typeof entity !== 'string' || typeof context !== 'string' || entity.length > 80 || context.length > 100 || !/^[\p{L}\p{N} ._-]+$/u.test(entity) || !/^[\p{L}\p{N} ._-]+$/u.test(context) || norm(entity).length < 2) return null
@@ -104,9 +104,17 @@ export function logoPlan (raw, item) {
   const words = entity.trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
   if (!new RegExp(`(?:^|[^\\p{L}\\p{N}])${words}(?:$|[^\\p{L}\\p{N}])`, 'iu').test(title)) return null
   // The model must explicitly classify the main subject, not an incidental host.
-  if (raw.type !== 'logo') return null
+  if (raw.type !== type) return null
   if (platforms.has(norm(entity)) && !new RegExp(`^${words}(?:$|\\s|:)`, 'iu').test(title.trim())) return null
   return { entity, context }
+}
+
+export function logoPlan (raw, item) {
+  return subjectPlan(raw, item, 'logo')
+}
+
+export function photoPlan (raw, item) {
+  return subjectPlan(raw, item, 'photograph')
 }
 
 async function wiki (host, params, fetcher) {
@@ -140,20 +148,31 @@ export function reusableLogo (info) {
   } catch { return null }
 }
 
-export async function discoverLogo (plan, fetcher = fetch) {
+async function discoverWikimedia (plan, fetcher, property) {
   if (!plan) return null
   const results = await wiki('www.wikidata.org', { action: 'wbsearchentities', search: plan.entity, language: 'en', limit: '8', type: 'item' }, fetcher)
   const match = matchEntity(results.search || [], plan)
   if (!match) return null
   const detail = await wiki('www.wikidata.org', { action: 'wbgetentities', ids: match.id, props: 'claims' }, fetcher)
-  const claim = (detail.entities?.[match.id]?.claims?.P154 || []).find(c => c.rank !== 'deprecated' && typeof c.mainsnak?.datavalue?.value === 'string')
+  const claim = (detail.entities?.[match.id]?.claims?.[property] || []).find(c => c.rank !== 'deprecated' && typeof c.mainsnak?.datavalue?.value === 'string')
   const filename = claim?.mainsnak?.datavalue?.value
   // eslint-disable-next-line no-control-regex -- Intentionally reject control characters.
   if (!filename || filename.length > 200 || /[|\x00-\x1f]/u.test(filename)) return null
   const data = await wiki('commons.wikimedia.org', { action: 'query', titles: `File:${filename}`, prop: 'imageinfo', iiprop: 'url|mime|thumbmime|extmetadata', iiurlwidth: '800' }, fetcher)
   const info = Object.values(data.query?.pages || {})[0]?.imageinfo?.[0]
+  // Restrict illustrative photographs to JPEG originals (not SVG artwork).
+  if (property === 'P18' && info?.mime !== 'image/jpeg') return null
   const url = reusableLogo(info)
   if (!url) return null
   const image = await downloadRaster(url, { fetcher })
-  return { ...image, alt: `${match.label} logo` }
+  if (property === 'P18' && !boundedAvatar(image)) return null
+  return { ...image, alt: property === 'P18' ? `Illustrative image of ${match.label} (Wikimedia Commons)` : `${match.label} logo` }
+}
+
+export function discoverLogo (plan, fetcher = fetch) {
+  return discoverWikimedia(plan, fetcher, 'P154')
+}
+
+export function discoverPhoto (plan, fetcher = fetch) {
+  return discoverWikimedia(plan, fetcher, 'P18')
 }

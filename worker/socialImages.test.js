@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { logoPlan, matchEntity, reusableLogo, discoverLogo, downloadAvatar, boundedAvatar } from './socialImages.js'
+import { logoPlan, matchEntity, reusableLogo, discoverLogo, photoPlan, discoverPhoto, downloadAvatar, boundedAvatar } from './socialImages.js'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=', 'base64')
 const plan = { entity: 'Phoenix', context: 'Bitcoin Lightning wallet' }
@@ -56,4 +56,53 @@ test('avatar MIME mismatch uses raster signature, blocks non-raster and oversize
   assert.equal(boundedAvatar({ ...a, bytes: large }), false)
   await assert.rejects(downloadAvatar(42, async () => new Response('<svg/>', { headers: { 'content-type': 'image/png' } })), /Unsupported/)
   assert.equal(await downloadAvatar('https://other.test', () => assert.fail('unexpected network')), null)
+})
+
+const photoURL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Capitol.jpg/800px-Capitol.jpg'
+const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z', 'base64')
+const photoSubject = { entity: 'United States Capitol', context: 'Washington legislative building' }
+const photoInfo = { ...info, thumburl: photoURL, thumbmime: 'image/jpeg', mime: 'image/jpeg' }
+
+test('photo plan requires a title-grounded named subject, not a URL or incidental publisher', () => {
+  const p = { ...photoSubject, type: 'photograph' }
+  assert.deepEqual(photoPlan(p, { title: 'Debate at the United States Capitol' }), photoSubject)
+  assert.equal(photoPlan(p, { title: 'A debate in Congress', text: photoSubject.entity }), null)
+  assert.equal(photoPlan({ ...p, entity: 'https://evil.test' }, { title: 'https://evil.test' }), null)
+  assert.equal(photoPlan({ ...p, type: 'logo' }, { title: photoSubject.entity }), null)
+  assert.equal(photoPlan({ type: 'photograph', entity: 'Substack', context: 'publishing platform' }, { title: 'An essay on Substack' }), null)
+})
+
+test('photographs use only P18, existing licensed raster checks and four fixed-host requests', async () => {
+  const calls = []
+  const result = await discoverPhoto(photoSubject, async (url, opts) => {
+    calls.push(url)
+    assert.equal(opts.redirect, 'error')
+    assert.equal(opts.headers.Authorization, undefined)
+    if (url === photoURL) return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } })
+    const u = new URL(url)
+    if (u.hostname === 'www.wikidata.org' && u.searchParams.get('action') === 'wbsearchentities') return Response.json({ search: [{ id: 'Q1', label: photoSubject.entity, description: photoSubject.context }] })
+    if (u.hostname === 'www.wikidata.org') return Response.json({ entities: { Q1: { claims: { P154: [{ mainsnak: { datavalue: { value: 'Logo.svg' } } }], P18: [{ mainsnak: { datavalue: { value: 'Capitol.jpg' } } }] } } } })
+    assert.equal(u.hostname, 'commons.wikimedia.org')
+    assert.equal(u.searchParams.get('titles'), 'File:Capitol.jpg')
+    return Response.json({ query: { pages: { 1: { imageinfo: [photoInfo] } } } })
+  })
+  assert.equal(calls.length, 4)
+  assert.equal(result.alt, 'Illustrative image of United States Capitol (Wikimedia Commons)')
+  assert.deepEqual(result.bytes, jpeg)
+})
+
+test('photographs reject attribution-required images, missing P18, unsafe URLs and non-JPEG originals', async () => {
+  for (const change of [{ extmetadata: { LicenseShortName: { value: 'CC BY 4.0' }, AttributionRequired: { value: 'true' } } }, { thumburl: 'https://evil.test/photo.jpg' }, { mime: 'image/svg+xml' }, null]) {
+    let calls = 0
+    const result = await discoverPhoto(photoSubject, async url => {
+      calls++
+      const u = new URL(url)
+      if (calls === 1) return Response.json({ search: [{ id: 'Q1', label: photoSubject.entity, description: photoSubject.context }] })
+      if (calls === 2) return Response.json({ entities: { Q1: { claims: change ? { P18: [{ mainsnak: { datavalue: { value: 'Capitol.jpg' } } }] } : {} } } })
+      assert.equal(u.hostname, 'commons.wikimedia.org')
+      return Response.json({ query: { pages: { 1: { imageinfo: [{ ...photoInfo, ...change }] } } } })
+    })
+    assert.equal(result, null)
+    assert.equal(calls, change ? 3 : 2)
+  }
 })

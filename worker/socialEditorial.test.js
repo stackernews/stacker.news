@@ -58,6 +58,7 @@ test('one PPQ request; only bounded public fields and shortlist, no secrets in p
       assert.equal(opts.redirect, 'error')
       const payload = JSON.parse(opts.body)
       assert.equal(payload.model, 'test-model')
+      assert.equal(payload.max_tokens, 4096)
       const source = JSON.parse(payload.messages[1].content)
       assert.equal(source.author, 'alice')
       assert.equal(source.candidates[0].sats, '500')
@@ -220,4 +221,31 @@ test('recognized reusable logo wins over quote card; no generic publisher scrapi
   })
   assert.equal(post.format, 'logo')
   assert.ok(!post.message.includes(comment.text))
+})
+
+
+test('photograph plan uses the existing single PPQ call and falls back to a quote card if unavailable', async () => {
+  let ppqCalls = 0
+  let cardRenders = 0
+  const post = await prepareTwitterPost({
+    item: { ...item, title: 'United States Capitol debate' },
+    message: original,
+    env,
+    models,
+    log: quiet,
+    renderCard: async () => { cardRenders++; return { bytes: png, mime: 'image/png' } },
+    fetcher: async (url, opts) => {
+      const u = new URL(url)
+      if (u.hostname === 'api.ppq.ai') {
+        ppqCalls++
+        assert.match(JSON.parse(opts.body).messages[0].content, /type photograph/)
+        return Response.json({ choices: [{ message: { content: JSON.stringify({ text: 'alice shares a discussion.', cardId: 'q1', imagePlan: { type: 'photograph', entity: 'United States Capitol', context: 'Washington legislative building' } }) } }] })
+      }
+      assert.equal(u.hostname, 'www.wikidata.org')
+      return Response.json({ search: [] })
+    }
+  })
+  assert.equal(ppqCalls, 1)
+  assert.equal(cardRenders, 1)
+  assert.equal(post.format, 'quote-card')
 })

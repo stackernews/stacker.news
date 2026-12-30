@@ -223,7 +223,6 @@ test('recognized reusable logo wins over quote card; no generic publisher scrapi
   assert.ok(!post.message.includes(comment.text))
 })
 
-
 test('photograph plan uses the existing single PPQ call and falls back to a quote card if unavailable', async () => {
   let ppqCalls = 0
   let cardRenders = 0

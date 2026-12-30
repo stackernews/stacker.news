@@ -1,6 +1,7 @@
 import { candidates, fits, prepareTwitterPost, requestEditorial } from './socialEditorial.js'
 import { downloadAvatar } from './socialImages.js'
 import { renderQuoteCard } from './socialGraphics.js'
+import { isStatsHour, prepareStatsPost } from './socialStats.js'
 
 const COMMENT_HOURS = new Set([4, 10, 16, 22])
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' })
@@ -84,6 +85,8 @@ export async function prepareCommentSpotlight ({ models, now = new Date(), env =
 // extra model request on a failed spotlight: use the original popular post.
 export async function prepareScheduledTwitterPost (args) {
   const { now = new Date(), env = process.env, message } = args
-  if (!env.SOCIAL_LLM_API_KEY?.trim() || !isCommentHour(now)) return prepareTwitterPost(args)
-  return (await prepareCommentSpotlight({ ...args, now, env })) || { message, format: 'original' }
+  if (!env.SOCIAL_LLM_API_KEY?.trim()) return prepareTwitterPost(args)
+  if (isStatsHour(now)) return (await prepareStatsPost({ ...args, now, env })) || { message, format: 'original' }
+  if (isCommentHour(now)) return (await prepareCommentSpotlight({ ...args, now, env })) || { message, format: 'original' }
+  return prepareTwitterPost(args)
 }

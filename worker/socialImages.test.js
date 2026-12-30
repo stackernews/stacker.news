@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { logoPlan, matchEntity, reusableLogo, discoverLogo, downloadAvatar, boundedAvatar } from './socialImages.js'
+
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=', 'base64')
+const plan = { entity: 'Phoenix', context: 'Bitcoin Lightning wallet' }
+const imageURL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Phoenix.svg/800px-Phoenix.svg.png'
+const info = { thumburl: imageURL, thumbmime: 'image/png', mime: 'image/svg+xml', extmetadata: { LicenseShortName: { value: 'Public domain' }, AttributionRequired: { value: 'false' } } }
+const entity = { id: 'Q42', label: 'Phoenix', description: 'Bitcoin Lightning wallet' }
+
+test('logo must match principal title subject, never a passing Substack link', () => {
+  assert.deepEqual(logoPlan({ ...plan, type: 'logo' }, { title: 'Phoenix 2.9.0 released' }), plan)
+  for (const name of ['Substack', 'GitHub', 'YouTube']) assert.equal(logoPlan({ type: 'logo', entity: name, context: 'publisher' }, { title: 'Paying bills with Bitcoin', text: `Shared on ${name}`, url: 'https://example.substack.com/p/post' }), null)
+  assert.ok(logoPlan({ type: 'logo', entity: 'Substack', context: 'publishing platform' }, { title: 'Substack introduces a new feature' }))
+  assert.equal(logoPlan({ ...plan, type: 'photograph' }, { title: 'Phoenix release' }), null)
+})
+test('entity disambiguation rejects weak and tied matches', () => {
+  assert.deepEqual(matchEntity([{ id: 'Q2', label: 'Phoenix', description: 'city in Arizona' }, entity], plan), entity)
+  assert.equal(matchEntity([{ ...entity, id: 'Q2' }, entity], plan), null)
+  assert.equal(matchEntity([{ ...entity, description: 'city' }], plan), null)
+})
+test('only explicit public-domain or CC0 reuse metadata and approved raster URL', () => {
+  assert.equal(reusableLogo(info), imageURL)
+  for (const change of [{ LicenseShortName: { value: 'CC BY-SA 4.0' } }, { AttributionRequired: { value: 'true' } }, { Restrictions: { value: 'trademark' } }, { AttributionRequired: undefined }]) assert.equal(reusableLogo({ ...info, extmetadata: { ...info.extmetadata, ...change } }), null)
+  assert.equal(reusableLogo({ ...info, thumburl: 'https://upload.wikimedia.org.evil.test/image.png' }), null)
+  assert.equal(reusableLogo({ ...info, thumburl: 'https://upload.wikimedia.org/wikipedia/commons/image.svg', thumbmime: 'image/svg+xml' }), null)
+})
+test('logo discovery makes bounded requests only to fixed services', async () => {
+  const calls = []
+  const result = await discoverLogo(plan, async (url, opts) => {
+    calls.push(url)
+    assert.equal(opts.redirect, 'error')
+    assert.equal(opts.headers.Authorization, undefined)
+    assert.ok(opts.headers['User-Agent'].includes('stacker.news'))
+    if (url === imageURL) return new Response(png, { headers: { 'content-type': 'image/png' } })
+    const u = new URL(url)
+    if (u.hostname === 'www.wikidata.org' && u.searchParams.get('action') === 'wbsearchentities') return Response.json({ search: [entity] })
+    if (u.hostname === 'www.wikidata.org') return Response.json({ entities: { Q42: { claims: { P154: [{ mainsnak: { datavalue: { value: 'Phoenix.svg' } } }] } } } })
+    assert.equal(u.hostname, 'commons.wikimedia.org')
+    return Response.json({ query: { pages: { 1: { imageinfo: [info] } } } })
+  })
+  assert.equal(calls.length, 4)
+  assert.equal(result.alt, 'Phoenix logo')
+  assert.deepEqual(result.bytes, png)
+  assert.equal(await discoverLogo(null, () => assert.fail('unexpected network')), null)
+})
+test('avatar MIME mismatch uses raster signature, blocks non-raster and oversized decoded dimensions', async () => {
+  const a = await downloadAvatar(42, async (url, opts) => {
+    assert.equal(url, 'https://m.stacker.news/42')
+    assert.equal(opts.redirect, 'error')
+    return new Response(png, { headers: { 'content-type': 'image/jpeg' } })
+  })
+  assert.equal(a.mime, 'image/png')
+  assert.equal(boundedAvatar(a), true)
+  const large = Buffer.from(png); large.writeUInt32BE(100000, 16)
+  assert.equal(boundedAvatar({ ...a, bytes: large }), false)
+  await assert.rejects(downloadAvatar(42, async () => new Response('<svg/>', { headers: { 'content-type': 'image/png' } })), /Unsupported/)
+  assert.equal(await downloadAvatar('https://other.test', () => assert.fail('unexpected network')), null)
+})

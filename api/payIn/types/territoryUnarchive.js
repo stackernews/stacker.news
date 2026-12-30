@@ -31,7 +31,7 @@ export async function getInitial (models, { billingType, uploadIds }, { me }) {
   }
 }
 
-export async function onBegin (tx, payInId, { name, billingType, uploadIds, ...data }) {
+export async function onBegin (tx, payInId, { name, billingType, uploadIds, allowlist, ...data }) {
   const payIn = await tx.payIn.findUnique({ where: { id: payInId } })
   const sub = await tx.sub.findUnique({
     where: {
@@ -84,7 +84,11 @@ export async function onBegin (tx, payInId, { name, billingType, uploadIds, ...d
     data: {
       ...data,
       billingType,
-      subPayIn: { create: [{ payInId }] }
+      subPayIn: { create: [{ payInId }] },
+      SubAllowlist: {
+        deleteMany: {},
+        create: allowlist
+      }
     },
     // optimistic concurrency control
     // make sure none of the relevant fields have changed since we fetched the sub

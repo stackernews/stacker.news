@@ -21,6 +21,7 @@ import uu from 'url-unshort'
 import { getAgent } from '@/lib/proxy'
 import { actSchema, bountySchema, commentSchema, discussionSchema, jobSchema, linkSchema, pollSchema, validateSchema } from '@/lib/validate'
 import { defaultCommentSort, isJob, deleteItemByAuthor } from '@/lib/item'
+import { subsDiff } from '@/lib/subs'
 import { datePivot, whenRange } from '@/lib/time'
 import { uploadIdsFromText } from './upload'
 import assertGofacYourself from './ofac'
@@ -1428,6 +1429,21 @@ export default {
   }
 }
 
+export async function assertCanPostInSubs (models, subNames, userId) {
+  if (!subNames?.length) return
+
+  const closed = await models.sub.findFirst({
+    where: {
+      name: { in: subNames },
+      allowlistOnly: true,
+      userId: { not: userId },
+      SubAllowlist: { none: { userId } }
+    },
+    select: { name: true }
+  })
+  if (closed) throw new GqlInputError(`only allowed stackers can post in ~${closed.name}`)
+}
+
 export const updateItem = async (parent, { forward, hash, hmac, sendProtocolId, ...item }, { me, models, lnd }) => {
   // update iff this item belongs to me
   const old = await models.item.findUnique({
@@ -1496,6 +1512,7 @@ export const updateItem = async (parent, { forward, hash, hmac, sendProtocolId, 
     // prevent editing a comment like a post
     item = { id: Number(item.id), text: item.text }
   } else {
+    await assertCanPostInSubs(models, subsDiff(item.subNames, old.subNames), old.userId)
     item.forwardUsers = await getForwardUsers(models, forward)
   }
   // note for the future: could also check MediaNodes directly via Lexical
@@ -1509,6 +1526,7 @@ export const updateItem = async (parent, { forward, hash, hmac, sendProtocolId, 
 
 export const createItem = async (parent, { forward, sendProtocolId, ...item }, { me, models, lnd }) => {
   item.userId = me ? Number(me.id) : USER_ID.anon
+  await assertCanPostInSubs(models, item.subNames, item.userId)
 
   item.forwardUsers = await getForwardUsers(models, forward)
   item.uploadIds = uploadIdsFromText(item.text)

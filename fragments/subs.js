@@ -71,7 +71,7 @@ export const SUB = gql`
     }
   }`
 
-// territory edit with domain and branding forms
+// territory edit with the allowlist and the domain and branding forms
 export const SUB_EDIT = gql`
   ${SUB_FIELDS}
   ${SUB_BRANDING_FIELDS}
@@ -81,6 +81,8 @@ export const SUB_EDIT = gql`
       ...SubFields
       domain { ...DomainFullFields }
       branding { ...SubBrandingFields }
+      allowlistOnly
+      allowlist
     }
   }`
 

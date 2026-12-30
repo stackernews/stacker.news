@@ -229,6 +229,7 @@ export default {
       await validateSchema(territorySchema, data, { models, me, sub: { name: data.oldName } })
 
       data.uploadIds = uploadIdsFromText(data.desc)
+      data.allowlist = await getAllowedUsers(models, data.allowlist)
 
       if (data.oldName) {
         return await updateSub(parent, data, { me, models, lnd })
@@ -348,6 +349,7 @@ export default {
       }
 
       data.uploadIds = uploadIdsFromText(data.desc)
+      data.allowlist = await getAllowedUsers(models, data.allowlist)
 
       return await pay('TERRITORY_UNARCHIVE', data, { me, models, lnd, sendProtocolId })
     },
@@ -439,6 +441,17 @@ export default {
     branding: async (sub, args, { me, models }) => {
       if (!canAccessDomainSettings({ sub, me })) return null
       return await models.subBranding.findUnique({ where: { subName: sub.name } })
+    },
+    allowlist: async (sub, args, { me, models }) => {
+      if (!me) return null
+
+      // a saved payment result can still have the previous founder, so check the current one
+      const allowed = await models.subAllowlist.findMany({
+        where: { sub: { name: sub.name, userId: me.id } },
+        select: { user: { select: { name: true } } },
+        orderBy: { user: { name: 'asc' } }
+      })
+      return allowed.map(({ user }) => user.name)
     }
   }
 }
@@ -449,6 +462,16 @@ function canAccessDomainSettings ({ sub, me }) {
   if (!DOMAIN_BETA_IDS.includes(Number(me.id))) return false
   if (Number(sub.userId) !== Number(me.id)) return false
   return true
+}
+
+async function getAllowedUsers (models, allowlist) {
+  const users = await models.user.findMany({ where: { name: { in: allowlist } }, select: { id: true, name: true } })
+
+  // a listed user can have changed their nym since the form was loaded
+  const unknown = allowlist.find(name => !users.some(user => user.name.toLowerCase() === name.toLowerCase()))
+  if (unknown) throw new GqlInputError(`stacker does not exist: ${unknown}`)
+
+  return users.map(user => ({ userId: user.id }))
 }
 
 async function createSub (parent, { sendProtocolId, ...data }, { me, models, lnd }) {

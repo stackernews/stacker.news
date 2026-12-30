@@ -11,7 +11,7 @@ import { useFormikField } from './use-formik-field'
 
 const ICONS = { sm: { trigger: 16, clear: 14 }, md: { trigger: 20, clear: 16 } }
 
-export function MultiSelect ({ label, items, size = 'md', info, groupClassName, className, onChange, noForm, overrideValue, hint, placeholder, emptyText = 'no matches', onValueClick, ...props }) {
+export function MultiSelect ({ label, items, size = 'md', info, groupClassName, className, onChange, noForm, overrideValue, hint, placeholder, emptyText = 'no matches', onValueClick, onSearch, itemIcon, ...props }) {
   const { field, meta, helpers, formik, invalid } = useFormikField(props, { noForm })
   // base ui keeps a multiple popup open across picks, react-select closed it
   const [open, setOpen] = useState(false)
@@ -36,12 +36,22 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
   const id = props.id || props.name
   const icons = ICONS[size]
 
+  const onKeyDown = e => {
+    // base ui keeps the popup open and the typed text in the field when Tab moves on
+    if (e.key === 'Tab') setOpen(false)
+    // with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open.
+    // a search never submits, because Enter is pressed after every name
+    if (e.key === 'Enter' && (open || onSearch)) e.preventDefault()
+  }
+
   return (
     <FormGroup label={label} htmlFor={id} className={groupClassName}>
       <span className='flex items-center'>
         <Combobox.Root
           multiple autoHighlight name={field.name} items={options} value={currentValue}
           open={open} onOpenChange={setOpen}
+          // with onSearch the items are already the matches for the typed text
+          filter={onSearch ? null : undefined} onInputValueChange={onSearch}
           onValueChange={(vals, { reason }) => {
             // base ui clears every chip on escape while the popup is closed
             if (reason === 'escape-key') return
@@ -73,8 +83,7 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                       </Combobox.Chip>
                     ))}
                     {/* size=1 so the input grows with the row instead of its default 20ch */}
-                    {/* with no row highlighted base ui lets Enter submit the form; react-select kept Enter while open */}
-                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={e => { if (e.key === 'Enter' && open) e.preventDefault() }} />
+                    <Combobox.Input id={id} size={1} placeholder={vals.length ? '' : placeholder} className='flex-1 min-w-16 outline-none' onKeyDown={onKeyDown} />
                   </>
                 )}
               </Combobox.Value>
@@ -102,6 +111,7 @@ export function MultiSelect ({ label, items, size = 'md', info, groupClassName, 
                     {sub => (
                       <ComboboxItem key={sub} value={sub}>
                         <Combobox.ItemIndicator render={<CheckIcon width={16} height={16} className='shrink-0' />} />
+                        {itemIcon?.(sub)}
                         <span className='truncate' title={sub}>{sub}</span>
                       </ComboboxItem>
                     )}

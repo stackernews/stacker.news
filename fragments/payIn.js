@@ -125,6 +125,8 @@ export const PAY_IN_FIELDS = gql`
         }
         ... on Sub {
           ...SubFullFields
+          allowlistOnly
+          allowlist
         }
       }
     }
@@ -431,11 +433,13 @@ export const UPSERT_SUB = gql`
   mutation upsertSub($oldName: String, $name: String!, $desc: String, $baseCost: Int!,
     $replyCost: Int!, $postsSatsFilter: Int,
     $postTypes: [String!]!, $billingType: String!,
-    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $sendProtocolId: Int) {
+    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $allowlistOnly: Boolean!,
+    $allowlist: [String!]!, $sendProtocolId: Int) {
       upsertSub(oldName: $oldName, name: $name, desc: $desc, baseCost: $baseCost,
         replyCost: $replyCost, postsSatsFilter: $postsSatsFilter,
         postTypes: $postTypes, billingType: $billingType,
-        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, sendProtocolId: $sendProtocolId) {
+        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, allowlistOnly: $allowlistOnly,
+        allowlist: $allowlist, sendProtocolId: $sendProtocolId) {
       ...PayInFields
     }
   }`
@@ -445,11 +449,13 @@ export const UNARCHIVE_TERRITORY = gql`
   mutation unarchiveTerritory($name: String!, $desc: String, $baseCost: Int!,
     $replyCost: Int!, $postsSatsFilter: Int,
     $postTypes: [String!]!, $billingType: String!,
-    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $sendProtocolId: Int) {
+    $billingAutoRenew: Boolean!, $nsfw: Boolean!, $allowlistOnly: Boolean!,
+    $allowlist: [String!]!, $sendProtocolId: Int) {
       unarchiveTerritory(name: $name, desc: $desc, baseCost: $baseCost,
         replyCost: $replyCost, postsSatsFilter: $postsSatsFilter,
         postTypes: $postTypes, billingType: $billingType,
-        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, sendProtocolId: $sendProtocolId) {
+        billingAutoRenew: $billingAutoRenew, nsfw: $nsfw, allowlistOnly: $allowlistOnly,
+        allowlist: $allowlist, sendProtocolId: $sendProtocolId) {
       ...PayInFields
     }
   }`

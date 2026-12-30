@@ -1,10 +1,11 @@
 import AccordionItem from './accordion-item'
 import Badge from '@/components/ui/badge'
-import { Checkbox, CheckboxGroup, Form, Input, InputAddon, SNInput, Range, RadioGroup, Radio, labelClasses } from './form'
+import { Checkbox, CheckboxGroup, Form, Input, InputAddon, SNInput, Range, RadioGroup, Radio, MultiSelect, labelClasses } from './form'
+import UserImage from './user-image'
 import { useFormikContext } from 'formik'
 import FeeButton, { FeeButtonProvider } from './fee-button'
 import { gql } from '@apollo/client'
-import { useApolloClient, useLazyQuery } from '@apollo/client/react'
+import { useApolloClient, useLazyQuery, useQuery } from '@apollo/client/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import { MAX_TERRITORY_DESC_LENGTH, POST_TYPES, DOMAIN_BETA_IDS, TERRITORY_BILLING_OPTIONS, TERRITORY_PERIOD_COST } from '@/lib/constants'
@@ -14,6 +15,7 @@ import Info from './info'
 import { abbrNum } from '@/lib/format'
 import { purchasedType } from '@/lib/territory'
 import { SUB } from '@/fragments/subs'
+import { USER_SUGGESTIONS } from '@/fragments/users'
 import TerritoryBranding, { useBranding } from './territory-branding'
 import Link from 'next/link'
 import usePayInMutation from '@/components/payIn/hooks/use-pay-in-mutation'
@@ -49,6 +51,29 @@ function SatFilterRanges () {
       min={baseCost}
       max={Math.max(1000, 2 * baseCost)}
       suffix=' sats'
+    />
+  )
+}
+
+function AllowlistInput () {
+  const { values } = useFormikContext()
+  const [q, setQ] = useState('')
+  const { data, loading } = useQuery(USER_SUGGESTIONS, { variables: { q, limit: 5 }, skip: !values.allowlistOnly })
+  const users = data?.userSuggestions ?? []
+
+  if (!values.allowlistOnly) return null
+
+  return (
+    <MultiSelect
+      label='allowed stackers'
+      name='allowlist'
+      className='grow'
+      placeholder='add stackers'
+      hint='comments are enabled for everyone'
+      items={users.map(user => user.name)}
+      itemIcon={name => <UserImage photoId={users.find(user => user.name === name)?.photoId} />}
+      onSearch={value => setQ(value.replace(/^[@ ]+|[ ]+$/g, ''))}
+      emptyText={loading ? 'searching...' : 'no stackers found'}
     />
   )
 }
@@ -140,7 +165,9 @@ export default function TerritoryForm ({ sub }) {
           postTypes: sub?.postTypes || POST_TYPES,
           billingType: sub?.billingType || 'MONTHLY',
           billingAutoRenew: sub?.billingAutoRenew || false,
-          nsfw: sub?.nsfw || false
+          nsfw: sub?.nsfw || false,
+          allowlistOnly: sub?.allowlistOnly || false,
+          allowlist: sub?.allowlist || []
         }}
         schema={schema}
         onSubmit={onSubmit}
@@ -297,6 +324,13 @@ export default function TerritoryForm ({ sub }) {
                 name='nsfw'
                 groupClassName='ms-1'
               />
+              <div className={labelClasses()}>who can post</div>
+              <Checkbox
+                label='only me and allowed stackers'
+                name='allowlistOnly'
+                groupClassName='ms-1'
+              />
+              <AllowlistInput />
             </>
 
 }

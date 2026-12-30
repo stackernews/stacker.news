@@ -31,7 +31,7 @@ export async function getInitial (models, { billingType, uploadIds }, { me }) {
   }
 }
 
-export async function onBegin (tx, payInId, { billingType, uploadIds, ...data }) {
+export async function onBegin (tx, payInId, { billingType, uploadIds, allowlist, ...data }) {
   const payIn = await tx.payIn.findUnique({ where: { id: payInId } })
   const billingCost = TERRITORY_PERIOD_COST(billingType)
   const billedLastAt = new Date()
@@ -53,6 +53,9 @@ export async function onBegin (tx, payInId, { billingType, uploadIds, ...data })
         create: {
           userId: payIn.userId
         }
+      },
+      SubAllowlist: {
+        create: allowlist
       }
     }
   })

@@ -1,7 +1,8 @@
 import Nostr, { getNostrProfile } from '@/lib/nostr'
 import { TwitterApi } from 'twitter-api-v2'
 import { msatsToSats, numWithUnits } from '@/lib/format'
-import { prepareTwitterPost, sendTwitterPost } from './socialEditorial'
+import { sendTwitterPost } from './socialEditorial'
+import { prepareScheduledTwitterPost } from './socialSpotlight'
 
 const isProd = process.env.NODE_ENV === 'production'
 const WEIGHTED_VOTE_THRESHOLD = 3
@@ -24,7 +25,7 @@ async function postToTwitter ({ message, item, models }) {
       accessSecret: process.env.TWITTER_POSTER_ACCESS_TOKEN_SECRET
     })
     await client.appLogin()
-    const post = await prepareTwitterPost({ models, item, message })
+    const post = await prepareScheduledTwitterPost({ models, item, message })
     console.log('Twitter format:', post.format)
     await sendTwitterPost(client, post)
     console.log('Successfully posted to Twitter')

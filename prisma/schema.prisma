@@ -114,6 +114,7 @@ model User {
   muteds                    Mute[]                 @relation("muted")
   Sub                       Sub[]
   MuteSub                   MuteSub[]
+  SubAllowlist              SubAllowlist[]
   wallets                   Wallet[]
   TerritoryTransfers        TerritoryTransfer[]    @relation("TerritoryTransfer_oldUser")
   TerritoryReceives         TerritoryTransfer[]    @relation("TerritoryTransfer_newUser")
@@ -692,11 +693,13 @@ model Sub {
   billPaidUntil    DateTime?
   postsSatsFilter  Int         @default(10)
   nsfw             Boolean     @default(false)
+  allowlistOnly    Boolean     @default(false)
 
   parent                  Sub?                      @relation("ParentChildren", fields: [parentName], references: [name])
   children                Sub[]                     @relation("ParentChildren")
   user                    User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   MuteSub                 MuteSub[]
+  SubAllowlist            SubAllowlist[]
   SubSubscription         SubSubscription[]
   TerritoryTransfer       TerritoryTransfer[]
   UserSubTrust            UserSubTrust[]
@@ -755,6 +758,17 @@ model MuteSub {
   @@id([userId, subName])
   @@index([subName])
   @@index([createdAt])
+}
+
+model SubAllowlist {
+  subName   String   @db.Citext
+  userId    Int
+  createdAt DateTime @default(now()) @map("created_at")
+  sub       Sub      @relation(fields: [subName], references: [name], onDelete: Cascade, onUpdate: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([subName, userId])
+  @@index([userId])
 }
 
 model Pin {

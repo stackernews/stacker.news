@@ -37,7 +37,7 @@ export async function getInitial (models, { oldName, billingType, uploadIds }, {
   }
 }
 
-export async function onBegin (tx, payInId, { oldName, billingType, uploadIds, ...data }) {
+export async function onBegin (tx, payInId, { oldName, billingType, uploadIds, allowlist, ...data }) {
   const payIn = await tx.payIn.findUnique({ where: { id: payInId } })
   const oldSub = await tx.sub.findUnique({
     where: {
@@ -70,6 +70,10 @@ export async function onBegin (tx, payInId, { oldName, billingType, uploadIds, .
       billingType,
       subPayIn: {
         create: [{ payInId }]
+      },
+      SubAllowlist: {
+        deleteMany: {},
+        create: allowlist
       }
     },
     where: {

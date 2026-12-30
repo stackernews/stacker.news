@@ -7,7 +7,7 @@ import { GqlInputError } from '@/lib/error'
 import { getRedistributedPayOutCustodialTokens } from '../lib/payOutCustodialTokens'
 import * as MEDIA_UPLOAD from './mediaUpload'
 import { getBeneficiariesMcost } from '../lib/beneficiaries'
-import { getItem } from '@/api/resolvers/item'
+import { getItem, assertCanPostInSubs } from '@/api/resolvers/item'
 import { getTempImgproxyUrls } from '../lib/upload'
 import { checkFreebieEligibility, incrementFreeCommentCount } from '../lib/freebie'
 
@@ -217,6 +217,12 @@ export async function onBegin (tx, payInId, args) {
   await performBotBehavior(tx, { ...item, userId: payIn.userId })
 
   return await getItem(null, { id: item.id }, { models: tx, me: { id: payIn.userId } })
+}
+
+export async function validateRetry (models, payInFailedInitial) {
+  // the territory can have closed since the post was started
+  const item = await models.item.findUnique({ where: { id: payInFailedInitial.itemPayIn.itemId } })
+  await assertCanPostInSubs(models, item.subNames, item.userId)
 }
 
 export async function onRetry (tx, oldPayInId, newPayInId) {
